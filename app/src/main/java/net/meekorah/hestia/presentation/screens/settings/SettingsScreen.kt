@@ -1,0 +1,280 @@
+package net.meekorah.hestia.presentation.screens.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.FolderShared
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.NotificationImportant
+import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import net.meekorah.hestia.R
+import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.getAppVersion
+import net.meekorah.forma.component.FormaExpressiveGroup
+import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaSwitchListItem
+import net.meekorah.forma.component.FormaSelectionDialog
+import com.ramcosta.composedestinations.annotation.Destination
+import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.PrivateContactsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
+import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import org.koin.compose.koinInject
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Destination<RootGraph>
+@Composable
+fun SettingsScreen(
+    navigator: DestinationsNavigator
+) {
+    val context = LocalContext.current
+    val prefs = koinInject<PreferenceManager>()
+    val settingsState by prefs.settingsChanged.collectAsState()
+    val listState = rememberLazyListState()
+    val appInfo = remember { getAppVersion(context) }
+
+    // Sort order: 0 = First Name, 1 = Last Name
+    val sortOrder = remember(settingsState) {
+        prefs.getInt(PreferenceManager.KEY_CONTACT_SORT_ORDER, 0)
+    }
+    // Display order: 0 = First Name First, 1 = Last Name First
+    val displayOrder = remember(settingsState) {
+        prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0)
+    }
+    val showSectionHeaders = remember(settingsState) {
+        prefs.isShowContactSectionHeaders()
+    }
+    val showCountryCode = remember(settingsState) {
+        prefs.isShowCountryCodeEnabled()
+    }
+
+    var showSortOrderDialog by remember { mutableStateOf(false) }
+    var showDisplayOrderDialog by remember { mutableStateOf(false) }
+
+    Scaffold(
+        topBar = {
+            MenuTopAppBar(
+                text = stringResource(R.string.settings_title),
+                navigator = navigator
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.surface
+    ) { padding ->
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            // ── Contact Settings ─────────────────────────────────────────
+            item {
+                FormaExpressiveGroup(
+                    title = stringResource(R.string.settings_group_contact_settings),
+                    icon = Icons.Outlined.Contacts
+                ) {
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_manage_sort_by),
+                            supporting = if (sortOrder == 0) {
+                                stringResource(R.string.settings_manage_sort_first_name)
+                            } else {
+                                stringResource(R.string.settings_manage_sort_last_name)
+                            },
+                            leadingIcon = Icons.AutoMirrored.Outlined.Sort,
+                            onClick = { showSortOrderDialog = true }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_manage_name_format),
+                            supporting = if (displayOrder == 0) {
+                                stringResource(R.string.settings_manage_name_format_first_first)
+                            } else {
+                                stringResource(R.string.settings_manage_name_format_last_first)
+                            },
+                            leadingIcon = Icons.Outlined.Badge,
+                            onClick = { showDisplayOrderDialog = true }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_contact_section_headers),
+                            supporting = stringResource(R.string.settings_contact_section_headers_supporting),
+                            leadingIcon = Icons.AutoMirrored.Outlined.Sort,
+                            checked = showSectionHeaders,
+                            onCheckedChange = { prefs.setShowContactSectionHeaders(it) }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_show_country_code),
+                            supporting = stringResource(R.string.settings_show_country_code_supporting),
+                            leadingIcon = Icons.Outlined.Phone,
+                            checked = showCountryCode,
+                            onCheckedChange = { prefs.setShowCountryCodeEnabled(it) }
+                        )
+                    }
+                }
+            }
+
+            // ── Contact Management ───────────────────────────────────────
+            item {
+                FormaExpressiveGroup(
+                    title = stringResource(R.string.settings_group_contact_management),
+                    icon = Icons.Outlined.ManageAccounts
+                ) {
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_manage_visibility),
+                            supporting = stringResource(R.string.settings_manage_visibility_supporting),
+                            leadingIcon = Icons.Outlined.Visibility,
+                            onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_priority_contacts),
+                            supporting = stringResource(R.string.settings_priority_contacts_supporting),
+                            leadingIcon = Icons.Outlined.NotificationImportant,
+                            onClick = { navigator.navigate(PriorityContactsScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_manage_private_contacts),
+                            supporting = stringResource(R.string.settings_manage_private_contacts_supporting),
+                            leadingIcon = Icons.Outlined.FolderShared,
+                            onClick = { navigator.navigate(PrivateContactsScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_trash_contacts),
+                            supporting = stringResource(R.string.settings_trash_contacts_supporting),
+                            leadingIcon = Icons.Outlined.Delete,
+                            onClick = { navigator.navigate(TrashContactsScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_contact_management_headline),
+                            supporting = stringResource(R.string.settings_contact_management_supporting),
+                            leadingIcon = Icons.Outlined.ManageAccounts,
+                            onClick = { navigator.navigate(ContactManagementScreenDestination) }
+                        )
+                    }
+                }
+            }
+
+            // ── Backup & Restore ─────────────────────────────────────────
+            item {
+                FormaExpressiveGroup(
+                    title = stringResource(R.string.settings_group_backup_restore),
+                    icon = Icons.Outlined.Backup
+                ) {
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_backup_restore_headline),
+                            supporting = stringResource(R.string.settings_backup_restore_supporting),
+                            leadingIcon = Icons.Outlined.Backup,
+                            onClick = { navigator.navigate(BackupRestoreScreenDestination) }
+                        )
+                    }
+                }
+            }
+
+            // ── About ────────────────────────────────────────────────────
+            item {
+                FormaExpressiveGroup(
+                    title = stringResource(R.string.settings_group_about),
+                    icon = Icons.Outlined.Info
+                ) {
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.about_version),
+                            supporting = "v${appInfo.first} (${appInfo.second})",
+                            leadingIcon = Icons.Outlined.Info
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // ── Sort Order Dialog ────────────────────────────────────────────────
+    if (showSortOrderDialog) {
+        val sortOptions = listOf(
+            stringResource(R.string.settings_manage_sort_first_name),
+            stringResource(R.string.settings_manage_sort_last_name)
+        )
+        FormaSelectionDialog(
+            onDismissRequest = { showSortOrderDialog = false },
+            title = stringResource(R.string.settings_manage_sort_by),
+            items = sortOptions,
+            itemLabel = { it },
+            onItemSelected = { selected ->
+                val newOrder = sortOptions.indexOf(selected)
+                if (newOrder >= 0) {
+                    prefs.setInt(PreferenceManager.KEY_CONTACT_SORT_ORDER, newOrder)
+                }
+                showSortOrderDialog = false
+            },
+            icon = Icons.AutoMirrored.Outlined.Sort,
+            isSelected = { it == sortOptions[sortOrder] }
+        )
+    }
+
+    // ── Display Order Dialog ─────────────────────────────────────────────
+    if (showDisplayOrderDialog) {
+        val displayOptions = listOf(
+            stringResource(R.string.settings_manage_name_format_first_first),
+            stringResource(R.string.settings_manage_name_format_last_first)
+        )
+        FormaSelectionDialog(
+            onDismissRequest = { showDisplayOrderDialog = false },
+            title = stringResource(R.string.settings_manage_name_format),
+            items = displayOptions,
+            itemLabel = { it },
+            onItemSelected = { selected ->
+                val newOrder = displayOptions.indexOf(selected)
+                if (newOrder >= 0) {
+                    prefs.setInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, newOrder)
+                }
+                showDisplayOrderDialog = false
+            },
+            icon = Icons.Outlined.Badge,
+            isSelected = { it == displayOptions[displayOrder] }
+        )
+    }
+}

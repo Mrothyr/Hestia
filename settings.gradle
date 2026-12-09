@@ -1,0 +1,50 @@
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+    }
+}
+
+rootProject.name = "Hestia"
+include ':app'
+
+def formaDir = providers.gradleProperty("formaDir").getOrElse("../forma")
+includeBuild(formaDir) {
+    dependencySubstitution {
+        substitute module('net.meekorah.forma:forma-core') using project(':forma-core')
+        substitute module('net.meekorah.forma:forma-theme') using project(':forma-theme')
+        substitute module('net.meekorah.forma:forma-components') using project(':forma-components')
+        substitute module('net.meekorah.forma:forma-screens') using project(':forma-screens')
+        substitute module('net.meekorah.forma:forma-provider') using project(':forma-provider')
+    }
+}
+
+def externalBuildDir = System.getenv("GRADLE_BUILD_DIR")
+def useDefaultBuildDir = providers.gradleProperty("defaultBuildDir").isPresent()
+if (!externalBuildDir && !useDefaultBuildDir && System.getenv("CI") == null && System.getenv("GITHUB_ACTIONS") == null) {
+    externalBuildDir = "${System.getProperty("user.home")}/.gradle-builds/${rootProject.name}"
+}
+if (externalBuildDir) {
+    gradle.beforeProject { proj ->
+        if (proj == proj.rootProject) {
+            proj.layout.buildDirectory.set(new File(externalBuildDir, "root"))
+        } else {
+            proj.layout.buildDirectory.set(new File(externalBuildDir, proj.name))
+        }
+    }
+}

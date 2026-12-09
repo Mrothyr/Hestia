@@ -1,0 +1,161 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+}
+
+// --- Semver ---
+def versionMajor = 1
+def versionMinor = 0
+def versionPatch = 0
+
+def buildNumber = (System.getenv("BUILD_NUMBER") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "0") as int
+def isPreviewBuild = System.getenv("PREVIEW_BUILD") == "true"
+
+android {
+    namespace = 'net.meekorah.hestia'
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "net.meekorah.hestia"
+        minSdk = 31
+        targetSdk = 37
+        versionCode = versionMajor * 10000 + versionMinor * 100 + versionPatch
+        versionName = isPreviewBuild
+            ? "${versionMajor}.${versionMinor}.${versionPatch}-preview.${buildNumber}"
+            : "${versionMajor}.${versionMinor}.${versionPatch}"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+            storeFile = file(System.getenv("KEYSTORE_PATH") ?: "${System.getProperty("user.home")}/.android/debug.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "android"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "androiddebugkey"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "android"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            if (System.getenv("KEYSTORE_PATH")) {
+                signingConfig = signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = signingConfigs.release
+            debuggable = false
+        }
+        debug {
+            debuggable = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+
+            freeCompilerArgs.addAll(
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
+                "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api"
+            )
+        }
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    def includeDependencyInfo = !project.hasProperty("disableDependencyInfo")
+
+    dependenciesInfo {
+        includeInApk = includeDependencyInfo
+        includeInBundle = includeDependencyInfo
+    }
+
+    bundle {
+        language {
+            enableSplit = true
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            def buildTypeSuffix = (variant.buildType.name == "debug") ? "-debug" : ""
+            outputFileName = "Hestia${buildTypeSuffix}.apk"
+        }
+    }
+}
+
+afterEvaluate {
+    tasks.matching { it.name.startsWith("ksp") && it.name.endsWith("Kotlin") }.configureEach { task ->
+        task.doFirst {
+            def variantName = task.name.substring(3, task.name.length() - 6).uncapitalize()
+            def kspGenDir = layout.buildDirectory.dir("generated/ksp/${variantName}").get().asFile
+            if (kspGenDir.exists()) {
+                project.delete(kspGenDir)
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'net.meekorah.forma:forma-screens:1.0.0'
+    implementation 'net.meekorah.forma:forma-provider:1.0.0'
+
+    implementation platform(libs.compose.bom)
+    implementation libs.activity.compose
+
+    implementation libs.core.ktx
+    implementation libs.core.splashscreen
+    implementation libs.lifecycle.runtime
+
+    implementation libs.navigation.compose
+    implementation libs.preference.ktx
+    implementation libs.documentfile
+    implementation libs.kotlinx.serialization.json
+
+    implementation libs.compose.destinations.core
+    ksp libs.compose.destinations.ksp
+
+    implementation libs.accompanist.permissions
+
+    implementation platform(libs.koin.bom)
+    implementation libs.koin.android
+    implementation libs.koin.compose
+
+    implementation libs.room.runtime
+    implementation libs.room.ktx
+    ksp libs.room.compiler
+
+    implementation libs.coil.compose
+    implementation libs.zxing.core
+
+    testImplementation libs.junit
+    androidTestImplementation libs.junit.ext
+    androidTestImplementation libs.espresso.core
+
+    debugImplementation libs.compose.ui.tooling
+}
