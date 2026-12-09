@@ -96,6 +96,7 @@ data class Contact(
     val accountType: String? = null,
     val isPrivate: Boolean = false,
     val isHidden: Boolean = false,
+    val isOwnProfile: Boolean = false,
     val notes: String? = null,
     val linkedAccounts: List<AccountEntry> = emptyList()
 ) {

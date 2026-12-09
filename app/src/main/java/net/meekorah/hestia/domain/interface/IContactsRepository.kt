@@ -35,4 +35,8 @@ interface IContactsRepository {
     fun emptyTrash()
     fun pruneOldTrash()
     fun invalidateCache() {}
+
+    // Own profile
+    fun getOwnProfile(): Contact?
+    fun getOwnProfileContactIds(): Set<String>
 }

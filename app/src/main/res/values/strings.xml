@@ -989,6 +989,15 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="settings_trash_contacts">Trash</string>
     <string name="settings_trash_contacts_supporting">View and restore recently deleted contacts</string>
 
+    <!-- Own Profile / Me Card -->
+    <string name="me_card_label">Me</string>
+    <string name="me_card_setup_title">Set up your profile</string>
+    <string name="me_card_setup_description">Add your name and contact info</string>
+    <string name="settings_own_profile_sync">Own profile card</string>
+    <string name="settings_own_profile_sync_supporting">Show your profile card at the top of the contact list and sync across accounts</string>
+    <string name="loc_own_profile_sync">Own Profile Card</string>
+    <string name="loc_own_profile_sync_desc">Display your profile above contacts and keep it in sync across accounts</string>
+
     <string name="action_swap">Swap</string>
     <string name="priority_contacts_title">Priority Contacts</string>
     <string name="priority_contacts_supporting">Always ring, even when Do Not Disturb is on</string>

@@ -54,6 +54,7 @@ import net.meekorah.forma.component.FormaPullToRefreshIndicator
 import net.meekorah.forma.component.FormaScrollToTopButton
 import net.meekorah.forma.component.LocalScrollToTopBottomPadding
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
+import net.meekorah.hestia.presentation.components.MeCard
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -484,6 +485,8 @@ fun ContactContent(
     val groupedContacts by contactsVM.groupedContacts.collectAsState()
     val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
     val isMerging by contactsVM.isMerging.collectAsState()
+    val ownProfile by contactsVM.ownProfile.collectAsState()
+    val isProfileSyncEnabled = remember(settingsState) { prefs.isOwnProfileSyncEnabled() }
 
     var showMergeAllDialog by remember { mutableStateOf(false) }
 
@@ -496,21 +499,36 @@ fun ContactContent(
     val pullToRefreshState = rememberPullToRefreshState()
 
     val showTopCard = selectedIds.isEmpty() && isContactCardEnabled
-    val topCardHeader: (@Composable () -> Unit)? = if (showTopCard) {
+    val topCardHeader: (@Composable () -> Unit)? = if (showTopCard || isProfileSyncEnabled) {
         {
-            ContactManagementTopCard(
-                duplicateGroups = duplicateGroups,
-                isMerging = isMerging,
-                onOpenManagement = {
-                    navigator.navigate(ContactManagementScreenDestination)
-                },
-                onMergeAll = {
-                    showMergeAllDialog = true
-                },
-                onHideCard = {
-                    prefs.setContactManagementCardEnabled(false)
-                }
-            )
+            if (isProfileSyncEnabled && selectedIds.isEmpty()) {
+                MeCard(
+                    profile = ownProfile,
+                    onClick = {
+                        val profileId = ownProfile?.id
+                        if (profileId != null) {
+                            navigator.navigate(ContactDetailsScreenDestination(contactId = profileId))
+                        } else {
+                            navigator.navigate(ContactEditScreenDestination())
+                        }
+                    }
+                )
+            }
+            if (showTopCard) {
+                ContactManagementTopCard(
+                    duplicateGroups = duplicateGroups,
+                    isMerging = isMerging,
+                    onOpenManagement = {
+                        navigator.navigate(ContactManagementScreenDestination)
+                    },
+                    onMergeAll = {
+                        showMergeAllDialog = true
+                    },
+                    onHideCard = {
+                        prefs.setContactManagementCardEnabled(false)
+                    }
+                )
+            }
         }
     } else null
 

@@ -2355,4 +2355,169 @@ class ContactsRepository(
             Log.e("ContactsRepository", "Error: \${e.message}", e)
         }
     }
+
+    // ── Own Profile ──────────────────────────────────────────────────────
+
+    override fun getOwnProfile(): Contact? {
+        return try {
+            val profileUri = ContactsContract.Profile.CONTENT_URI
+            val cursor = contentResolver.query(
+                profileUri,
+                arrayOf(
+                    ContactsContract.Profile._ID,
+                    ContactsContract.Profile.DISPLAY_NAME_PRIMARY,
+                    ContactsContract.Profile.PHOTO_URI,
+                    ContactsContract.Profile.STARRED
+                ),
+                null, null, null
+            ) ?: return null
+
+            cursor.use {
+                if (!it.moveToFirst()) return null
+                val id = it.getString(0) ?: return null
+                val name = it.getString(1) ?: ""
+                val photoUri = it.getString(2)
+                val starred = it.getInt(3) == 1
+
+                // Load structured name
+                val dataUri = ContactsContract.Profile.CONTENT_URI.buildUpon()
+                    .appendPath("data").build()
+                var givenName: String? = null
+                var middleName: String? = null
+                var familyName: String? = null
+                var prefix: String? = null
+                var suffix: String? = null
+                var nickname: String? = null
+                val phones = mutableListOf<PhoneNumberEntry>()
+                val emails = mutableListOf<EmailEntry>()
+                var notes: String? = null
+
+                contentResolver.query(
+                    dataUri,
+                    arrayOf(
+                        ContactsContract.Data.MIMETYPE,
+                        ContactsContract.Data.DATA1,
+                        ContactsContract.Data.DATA2,
+                        ContactsContract.Data.DATA3,
+                        ContactsContract.Data.DATA4,
+                        ContactsContract.Data.DATA5,
+                        ContactsContract.Data.DATA6
+                    ),
+                    null, null, null
+                )?.use { dataCursor ->
+                    while (dataCursor.moveToNext()) {
+                        when (dataCursor.getString(0)) {
+                            ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE -> {
+                                givenName = dataCursor.getString(1)
+                                familyName = dataCursor.getString(2)?.takeIf { s -> s.isNotBlank() }
+                                    ?: dataCursor.getString(3)
+                                prefix = dataCursor.getString(4)
+                                middleName = dataCursor.getString(5)
+                                suffix = dataCursor.getString(6)
+                            }
+                            ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE -> {
+                                val number = dataCursor.getString(1) ?: continue
+                                val type = dataCursor.getInt(2)
+                                phones.add(PhoneNumberEntry(number, type))
+                            }
+                            ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE -> {
+                                val address = dataCursor.getString(1) ?: continue
+                                val type = dataCursor.getInt(2)
+                                emails.add(EmailEntry(address, type))
+                            }
+                            ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE -> {
+                                notes = dataCursor.getString(1)
+                            }
+                            ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE -> {
+                                nickname = dataCursor.getString(1)
+                            }
+                        }
+                    }
+                }
+
+                Contact(
+                    id = id,
+                    name = name,
+                    givenName = givenName,
+                    middleName = middleName,
+                    familyName = familyName,
+                    prefix = prefix,
+                    suffix = suffix,
+                    nickname = nickname,
+                    phoneNumbers = phones.map { p -> p.number },
+                    phones = phones,
+                    emails = emails.map { e -> e.address },
+                    emailEntries = emails,
+                    photoUri = photoUri,
+                    isFavorite = starred,
+                    isOwnProfile = true,
+                    notes = notes
+                )
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error reading own profile", e)
+            null
+        }
+    }
+
+    override fun getOwnProfileContactIds(): Set<String> {
+        val ids = mutableSetOf<String>()
+        try {
+            // Find contacts with "own_profile" group membership
+            val groupIds = findOwnProfileGroupIds()
+            if (groupIds.isNotEmpty()) {
+                val placeholders = groupIds.joinToString(",") { "?" }
+                contentResolver.query(
+                    ContactsContract.Data.CONTENT_URI,
+                    arrayOf(ContactsContract.Data.CONTACT_ID),
+                    "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID} IN ($placeholders)",
+                    arrayOf(ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE) + groupIds.map { it.toString() }.toTypedArray(),
+                    null
+                )?.use { cursor ->
+                    while (cursor.moveToNext()) {
+                        cursor.getString(0)?.let { ids.add(it) }
+                    }
+                }
+            }
+
+            // Also check note-based fallback: [own_profile] token
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(ContactsContract.Data.CONTACT_ID),
+                "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.Data.DATA1} LIKE ?",
+                arrayOf(
+                    ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE,
+                    "%[own_profile]%"
+                ),
+                null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    cursor.getString(0)?.let { ids.add(it) }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error finding own profile contact IDs", e)
+        }
+        return ids
+    }
+
+    private fun findOwnProfileGroupIds(): List<Long> {
+        val groupIds = mutableListOf<Long>()
+        try {
+            contentResolver.query(
+                ContactsContract.Groups.CONTENT_URI,
+                arrayOf(ContactsContract.Groups._ID),
+                "${ContactsContract.Groups.TITLE} = ? AND ${ContactsContract.Groups.DELETED} = 0",
+                arrayOf("own_profile"),
+                null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    groupIds.add(cursor.getLong(0))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error finding own_profile groups", e)
+        }
+        return groupIds
+    }
 }

@@ -11,6 +11,7 @@ import net.meekorah.hestia.data.db.TrashedContactDao
 import net.meekorah.hestia.data.db.TrashedContactEntity
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.data.backup.ContactBackupManager
+import net.meekorah.hestia.domain.profile.OwnProfileManager
 import net.meekorah.hestia.domain.repository.ContactsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +38,8 @@ class ContactsViewModel(
     private val preferenceManager: PreferenceManager,
     private val trashedContactDao: TrashedContactDao,
     private val context: android.content.Context,
-    private val contactBackupManager: ContactBackupManager
+    private val contactBackupManager: ContactBackupManager,
+    private val ownProfileManager: OwnProfileManager
 ) : ViewModel() {
 
     private val recentlyDeletedIds = Collections.synchronizedSet(mutableSetOf<String>())
@@ -127,6 +129,11 @@ class ContactsViewModel(
     private val _displayOrder = MutableStateFlow(preferenceManager.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0))
     val displayOrder = _displayOrder.asStateFlow()
 
+    private val _ownProfile = MutableStateFlow<Contact?>(null)
+    val ownProfile: StateFlow<Contact?> = _ownProfile.asStateFlow()
+
+    private val _ownProfileContactIds = MutableStateFlow<Set<String>>(emptySet())
+
     val filteredContacts = combine(
         _allContacts,
         _selectedAccount,
@@ -147,12 +154,17 @@ class ContactsViewModel(
         @Suppress("UNCHECKED_CAST")
         val availableAccountsList = args[6] as List<Account>
 
+        // Filter out own_profile tagged contacts from normal list
+        val ownProfileIds = _ownProfileContactIds.value
+        val nonProfileContacts = if (ownProfileIds.isEmpty()) contacts
+            else contacts.filter { it.id !in ownProfileIds }
+
         val baseFiltered = when {
-            privateOnly -> contacts.filter { it.isPrivate }
-            localOnly -> contacts.filter { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccountsList) }
+            privateOnly -> nonProfileContacts.filter { it.isPrivate }
+            localOnly -> nonProfileContacts.filter { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccountsList) }
             account == null -> {
-                if (visibleAccounts == null) contacts
-                else contacts.filter { contact ->
+                if (visibleAccounts == null) nonProfileContacts
+                else nonProfileContacts.filter { contact ->
                     if (contact.isPrivate) {
                         true
                     } else {
@@ -174,7 +186,7 @@ class ContactsViewModel(
                     }
                 }
             }
-            else -> contacts.filter { contact ->
+            else -> nonProfileContacts.filter { contact ->
                 (contact.accountName == account.name && contact.accountType == account.type) ||
                         contact.linkedAccounts.any { it.name == account.name && it.type == account.type }
             }
@@ -250,6 +262,7 @@ class ContactsViewModel(
         fetchAccounts()
         registerObserver()
         fetchContacts()
+        refreshOwnProfile()
     }
 
     fun fetchContacts(forceRefresh: Boolean = false) {
@@ -278,6 +291,7 @@ class ContactsViewModel(
                 _allContacts.value = filteredResult
                 _isLoading.value = false
                 refreshDuplicates()
+                refreshOwnProfile()
             } catch (e: Exception) {
                 _isLoading.value = false
                 android.util.Log.e("ContactsVM", "Error in fetchContactsInternal", e)
@@ -301,6 +315,28 @@ class ContactsViewModel(
     suspend fun getFullContactByNumber(number: String): Contact? {
         return withContext(Dispatchers.IO) {
             contactsRepo.getContactByNumber(number)
+        }
+    }
+
+    fun refreshOwnProfile() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                _ownProfile.value = ownProfileManager.getOwnProfile()
+                _ownProfileContactIds.value = ownProfileManager.getOwnProfileContactIds()
+            } catch (e: Exception) {
+                android.util.Log.e("ContactsVM", "Error refreshing own profile", e)
+            }
+        }
+    }
+
+    fun triggerProfileSync() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                ownProfileManager.performSync()
+                refreshOwnProfile()
+            } catch (e: Exception) {
+                android.util.Log.e("ContactsVM", "Error syncing profile", e)
+            }
         }
     }
 

@@ -3,6 +3,7 @@ package net.meekorah.hestia
 import androidx.room.Room
 import net.meekorah.hestia.data.db.HestiaDatabase
 import net.meekorah.hestia.data.backup.ContactBackupManager
+import net.meekorah.hestia.domain.profile.OwnProfileManager
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
@@ -19,11 +20,12 @@ val appModule = module {
             HestiaDatabase::class.java,
             "hestia_database"
         ).allowMainThreadQueries()
-            .fallbackToDestructiveMigration()
+            .addMigrations(HestiaDatabase.MIGRATION_1_2)
             .build()
     }
     single { get<HestiaDatabase>().privateContactDao() }
     single { get<HestiaDatabase>().trashedContactDao() }
+    single { get<HestiaDatabase>().profileSyncStateDao() }
 
     single<IContactsRepository> {
         ContactsRepository(androidContext(), get(), get())
@@ -32,6 +34,7 @@ val appModule = module {
         PreferenceManager(androidContext())
     }
     single { ContactBackupManager(get(), get()) }
-    viewModel { ContactsViewModel(get(), get(), get(), androidContext(), get()) }
+    single { OwnProfileManager(androidContext(), get(), get(), get()) }
+    viewModel { ContactsViewModel(get(), get(), get(), androidContext(), get(), get()) }
     viewModel { BackupViewModel(get(), get(), get()) }
 }

@@ -287,6 +287,14 @@ class PreferenceManager(context: Context) {
         setInt(KEY_FONT_SIZE, legacy)
     }
 
+    // ── Own profile sync ────────────────────────────────────────────────
+
+    fun isOwnProfileSyncEnabled(): Boolean = getBoolean(KEY_OWN_PROFILE_SYNC_ENABLED, true)
+    fun setOwnProfileSyncEnabled(enabled: Boolean) = setBoolean(KEY_OWN_PROFILE_SYNC_ENABLED, enabled)
+
+    fun getOwnProfileContactId(): String? = getString(KEY_OWN_PROFILE_CONTACT_ID, null)
+    fun setOwnProfileContactId(contactId: String?) = setString(KEY_OWN_PROFILE_CONTACT_ID, contactId)
+
     // ── Predictive back ─────────────────────────────────────────────────
 
     fun isPredictiveBackEnabled(): Boolean = getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true)
@@ -575,6 +583,10 @@ class PreferenceManager(context: Context) {
         // ── Video app (contact video call button) ───────────────────────
         const val KEY_DEFAULT_VIDEO_APP = "default_video_call_app"
 
+        // ── Own profile sync ─────────────────────────────────────────────
+        const val KEY_OWN_PROFILE_SYNC_ENABLED = "own_profile_sync_enabled"
+        const val KEY_OWN_PROFILE_CONTACT_ID = "own_profile_contact_id"
+
         // ── Excluded keys for backup ────────────────────────────────────
         val EXCLUDED_KEYS = setOf(
             KEY_ONBOARDING_SHOWN,
@@ -609,7 +621,8 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_BACKUP_ENCRYPTION to false,
             KEY_CONTACT_AUTO_BACKUP_ENCRYPTION to false,
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,
-            KEY_SHOW_COUNTRY_CODE to true
+            KEY_SHOW_COUNTRY_CODE to true,
+            KEY_OWN_PROFILE_SYNC_ENABLED to true
         )
 
         fun getKnownDefaultIntegers(): Map<String, Int> = mapOf(

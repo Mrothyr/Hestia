@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderShared
@@ -75,6 +76,9 @@ fun SettingsScreen(
     }
     val showCountryCode = remember(settingsState) {
         prefs.isShowCountryCodeEnabled()
+    }
+    val profileSyncEnabled = remember(settingsState) {
+        prefs.isOwnProfileSyncEnabled()
     }
 
     var showSortOrderDialog by remember { mutableStateOf(false) }
@@ -143,6 +147,15 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.Phone,
                             checked = showCountryCode,
                             onCheckedChange = { prefs.setShowCountryCodeEnabled(it) }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_own_profile_sync),
+                            supporting = stringResource(R.string.settings_own_profile_sync_supporting),
+                            leadingIcon = Icons.Outlined.AccountCircle,
+                            checked = profileSyncEnabled,
+                            onCheckedChange = { prefs.setOwnProfileSyncEnabled(it) }
                         )
                     }
                 }
