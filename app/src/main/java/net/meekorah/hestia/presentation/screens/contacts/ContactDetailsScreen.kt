@@ -1128,7 +1128,7 @@ fun ContactDetailsScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
                                                 rowApps.forEach { app ->
-                                                    val painter = rememberAsyncImagePainter(app.assetIcon ?: app.iconDrawable)
+                                                    val painter = rememberAsyncImagePainter(app.iconDrawable ?: app.assetIcon)
                                                     FormaExpressiveButton(
                                                         painter = painter,
                                                         label = app.name,
