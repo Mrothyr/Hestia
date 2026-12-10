@@ -65,7 +65,12 @@ data class RelationEntry(
 data class PostalAddressEntry(
     val address: String,
     val type: Int = ContactsContract.CommonDataKinds.StructuredPostal.TYPE_HOME,
-    val label: String? = null
+    val label: String? = null,
+    val street: String? = null,
+    val city: String? = null,
+    val region: String? = null,
+    val postcode: String? = null,
+    val country: String? = null
 )
 
 @Immutable

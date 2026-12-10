@@ -1,0 +1,15 @@
+package net.meekorah.hestia.domain.label
+
+import androidx.compose.runtime.Immutable
+
+enum class LabelSource {
+    COMMUNITY, MESSENGER, CITY, COUNTRY, ORGANIZATION
+}
+
+@Immutable
+data class SyntheticLabel(
+    val id: String,
+    val displayName: String,
+    val source: LabelSource,
+    val iconHint: String? = null
+)

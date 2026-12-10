@@ -8,6 +8,12 @@ import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
 import net.meekorah.hestia.domain.repository.ContactsRepository
+import net.meekorah.hestia.domain.label.CityLabelProvider
+import net.meekorah.hestia.domain.label.CommunityLabelProvider
+import net.meekorah.hestia.domain.label.CountryLabelProvider
+import net.meekorah.hestia.domain.label.MessengerLabelProvider
+import net.meekorah.hestia.domain.label.OrganizationLabelProvider
+import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -32,6 +38,17 @@ val appModule = module {
     }
     single {
         PreferenceManager(androidContext())
+    }
+    single {
+        SyntheticLabelEngine(
+            providers = listOf(
+                CommunityLabelProvider(),
+                MessengerLabelProvider(),
+                CityLabelProvider(),
+                CountryLabelProvider(),
+                OrganizationLabelProvider()
+            )
+        )
     }
     single { ContactBackupManager(get(), get()) }
     single { OwnProfileManager(androidContext(), get(), get(), get()) }

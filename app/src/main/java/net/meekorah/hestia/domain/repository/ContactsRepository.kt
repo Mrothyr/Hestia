@@ -472,6 +472,10 @@ class ContactsRepository(
             ContactsContract.Data.DATA4,
             ContactsContract.Data.DATA5,
             ContactsContract.Data.DATA6,
+            ContactsContract.Data.DATA7,
+            ContactsContract.Data.DATA8,
+            ContactsContract.Data.DATA9,
+            ContactsContract.Data.DATA10,
             ContactsContract.Data.STARRED,
             ContactsContract.Data.CUSTOM_RINGTONE
         )
@@ -496,6 +500,10 @@ class ContactsRepository(
                 val data4Idx = cursor.getColumnIndex(ContactsContract.Data.DATA4)
                 val data5Idx = cursor.getColumnIndex(ContactsContract.Data.DATA5)
                 val data6Idx = cursor.getColumnIndex(ContactsContract.Data.DATA6)
+                val data7Idx = cursor.getColumnIndex(ContactsContract.Data.DATA7)
+                val data8Idx = cursor.getColumnIndex(ContactsContract.Data.DATA8)
+                val data9Idx = cursor.getColumnIndex(ContactsContract.Data.DATA9)
+                val data10Idx = cursor.getColumnIndex(ContactsContract.Data.DATA10)
                 val starredIdx = cursor.getColumnIndex(ContactsContract.Data.STARRED)
                 val ringtoneIdx = cursor.getColumnIndex(ContactsContract.Data.CUSTOM_RINGTONE)
 
@@ -580,7 +588,16 @@ class ContactsRepository(
                             if (data1.isNullOrBlank()) currentContact else {
                                 val type = if (data2Idx != -1) cursor.getInt(data2Idx) else ContactsContract.CommonDataKinds.StructuredPostal.TYPE_HOME
                                 val label = if (data3Idx != -1) cursor.getString(data3Idx) else null
-                                val entry = PostalAddressEntry(address = data1, type = type, label = label)
+                                val street = if (data4Idx != -1) cursor.getString(data4Idx) else null
+                                val city = if (data7Idx != -1) cursor.getString(data7Idx) else null
+                                val region = if (data8Idx != -1) cursor.getString(data8Idx) else null
+                                val postcode = if (data9Idx != -1) cursor.getString(data9Idx) else null
+                                val country = if (data10Idx != -1) cursor.getString(data10Idx) else null
+                                val entry = PostalAddressEntry(
+                                    address = data1, type = type, label = label,
+                                    street = street, city = city, region = region,
+                                    postcode = postcode, country = country
+                                )
                                 currentContact.copy(
                                     addresses = (currentContact.addresses + data1).distinct(),
                                     addressEntries = (currentContact.addressEntries + entry).distinct()
