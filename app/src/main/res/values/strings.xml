@@ -115,6 +115,8 @@
     <string name="web_community_url_hint">URL prefix (e.g. https://xdaforums.com/)</string>
     <string name="web_community_empty">No communities configured</string>
     <string name="web_community_delete_confirm">Remove %s?</string>
+    <string name="settings_show_community_screenname">Show screen name</string>
+    <string name="settings_show_community_screenname_supporting">Show user\'s screen name instead of community name under forum buttons</string>
     <string name="label_local_memory">Device</string>
     <string name="option_standard">Standard</string>
     <string name="ringtone_default">Default</string>

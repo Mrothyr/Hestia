@@ -275,6 +275,7 @@ fun ContactDetailsScreen(
 
     val settingsState by prefs.settingsChanged.collectAsState()
     val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val showCommunityScreenName = remember(settingsState) { prefs.isShowCommunityScreenName() }
     val matchedCommunities = remember(fullContact, webCommunities) {
         val fc = fullContact ?: return@remember emptyList()
         WebCommunityUtils.getMatchedCommunities(fc, webCommunities)
@@ -1207,9 +1208,14 @@ fun ContactDetailsScreen(
                                             ) {
                                                 rowItems.forEach { match ->
                                                     val painter = rememberAsyncImagePainter(match.faviconUrl)
+                                                    val communityLabel = if (showCommunityScreenName && match.screenName.isNotBlank()) {
+                                                        match.screenName
+                                                    } else {
+                                                        match.community.name
+                                                    }
                                                     FormaExpressiveButton(
                                                         painter = painter,
-                                                        label = match.community.name,
+                                                        label = communityLabel,
                                                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                                         size = 52.dp,
                                                         iconSize = 32.dp,

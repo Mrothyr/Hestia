@@ -82,6 +82,9 @@ fun SettingsScreen(
     val profileSyncEnabled = remember(settingsState) {
         prefs.isOwnProfileSyncEnabled()
     }
+    val showCommunityScreenName = remember(settingsState) {
+        prefs.isShowCommunityScreenName()
+    }
 
     var showSortOrderDialog by remember { mutableStateOf(false) }
     var showDisplayOrderDialog by remember { mutableStateOf(false) }
@@ -158,6 +161,15 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.AccountCircle,
                             checked = profileSyncEnabled,
                             onCheckedChange = { prefs.setOwnProfileSyncEnabled(it) }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_show_community_screenname),
+                            supporting = stringResource(R.string.settings_show_community_screenname_supporting),
+                            leadingIcon = Icons.Outlined.Forum,
+                            checked = showCommunityScreenName,
+                            onCheckedChange = { prefs.setShowCommunityScreenName(it) }
                         )
                     }
                 }

@@ -305,6 +305,9 @@ class PreferenceManager(context: Context) {
 
     // ── Web Communities ──────────────────────────────────────────────────
 
+    fun isShowCommunityScreenName(): Boolean = getBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, false)
+    fun setShowCommunityScreenName(enabled: Boolean) = setBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, enabled)
+
     fun getWebCommunities(): List<WebCommunity> {
         val raw = getString(KEY_WEB_COMMUNITIES, null)
         if (raw.isNullOrBlank()) return emptyList()
@@ -596,6 +599,7 @@ class PreferenceManager(context: Context) {
         const val KEY_WEB_COMMUNITIES = "web_communities"
         const val KEY_SHOW_CONTACT_MANAGEMENT_CARD = "show_contact_management_card"
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
+        const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
 
         // ── App icon ────────────────────────────────────────────────────
         const val KEY_SELECTED_APP_ICON = "selected_app_icon"
@@ -642,6 +646,7 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_AUTO_BACKUP_ENCRYPTION to false,
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,
             KEY_SHOW_COUNTRY_CODE to true,
+            KEY_SHOW_COMMUNITY_SCREENNAME to false,
             KEY_OWN_PROFILE_SYNC_ENABLED to true
         )
 
