@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import net.meekorah.hestia.domain.model.SettingsBackupEnvelope
 import net.meekorah.hestia.domain.model.SettingsData
+import net.meekorah.hestia.domain.model.WebCommunity
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -300,6 +303,22 @@ class PreferenceManager(context: Context) {
     fun isPredictiveBackEnabled(): Boolean = getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true)
     fun setPredictiveBackEnabled(enabled: Boolean) = setBoolean(KEY_PREDICTIVE_BACK_ENABLED, enabled)
 
+    // ── Web Communities ──────────────────────────────────────────────────
+
+    fun getWebCommunities(): List<WebCommunity> {
+        val raw = getString(KEY_WEB_COMMUNITIES, null)
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            Json.decodeFromString<List<WebCommunity>>(raw)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun setWebCommunities(communities: List<WebCommunity>) {
+        setString(KEY_WEB_COMMUNITIES, Json.encodeToString(communities))
+    }
+
     // ── Settings history ────────────────────────────────────────────────
 
     fun getSettingsHistory(): List<String> {
@@ -574,6 +593,7 @@ class PreferenceManager(context: Context) {
         const val CONTACT_BACKUP_RETENTION_DEFAULT = 3
 
         // ── Contact management ──────────────────────────────────────────
+        const val KEY_WEB_COMMUNITIES = "web_communities"
         const val KEY_SHOW_CONTACT_MANAGEMENT_CARD = "show_contact_management_card"
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
 

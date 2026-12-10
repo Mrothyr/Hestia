@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.SimCard
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material3.*
@@ -270,6 +271,16 @@ fun ContactDetailsScreen(
     val availableSocialApps = remember(fullContact, installedSocialApps) {
         fullContact?.let { SocialUtils.getAvailableAppsForContact(it, installedSocialApps) }
             ?: installedSocialApps
+    }
+
+    val settingsState by prefs.settingsChanged.collectAsState()
+    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val matchedCommunities = remember(fullContact, webCommunities) {
+        val fc = fullContact ?: return@remember emptyList()
+        WebCommunityUtils.getMatchedCommunities(fc, webCommunities)
+    }
+    val matchedCommunityPrefixes = remember(matchedCommunities) {
+        matchedCommunities.map { it.community.urlPrefix }.toSet()
     }
 
     val shareContactText = stringResource(R.string.contact_share_text, displayName, displayPhone)
@@ -1015,7 +1026,9 @@ fun ContactDetailsScreen(
                                     }
                                 }
 
-                                fullContact?.websites?.filter { it.url.isNotBlank() }?.forEach { website ->
+                                fullContact?.websites?.filter { it.url.isNotBlank() }
+                                    ?.filter { website -> matchedCommunityPrefixes.none { prefix -> website.url.startsWith(prefix, ignoreCase = true) } }
+                                    ?.forEach { website ->
                                     item {
                                         FormaListItem(
                                             headline = website.url,
@@ -1165,6 +1178,56 @@ fun ContactDetailsScreen(
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold
                                             )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Web Communities section
+                    if (matchedCommunities.isNotEmpty()) {
+                        item {
+                            FormaExpressiveGroup(
+                                title = stringResource(R.string.label_web_communities),
+                                icon = Icons.Outlined.Forum
+                            ) {
+                                item {
+                                    val rows = matchedCommunities.chunked(4)
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        rows.forEach { rowItems ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                rowItems.forEach { match ->
+                                                    val painter = rememberAsyncImagePainter(match.faviconUrl)
+                                                    FormaExpressiveButton(
+                                                        painter = painter,
+                                                        label = match.community.name,
+                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        size = 52.dp,
+                                                        iconSize = 32.dp,
+                                                        onClick = {
+                                                            val intent = Intent(
+                                                                Intent.ACTION_VIEW,
+                                                                Uri.parse(match.contactUrl)
+                                                            )
+                                                            context.startActivity(intent)
+                                                        },
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                }
+                                                val placeholders = 4 - rowItems.size
+                                                repeat(placeholders) {
+                                                    Spacer(modifier = Modifier.weight(1f))
+                                                }
+                                            }
                                         }
                                     }
                                 }

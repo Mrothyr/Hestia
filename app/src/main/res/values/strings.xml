@@ -107,6 +107,14 @@
     <string name="label_notes">Notes</string>
     <string name="label_sms">SMS</string>
     <string name="label_social_apps">Social Apps</string>
+    <string name="label_web_communities">Web Communities</string>
+    <string name="settings_web_communities">Web Communities</string>
+    <string name="settings_web_communities_supporting">Show forum buttons on contact details</string>
+    <string name="web_community_add">Add Community</string>
+    <string name="web_community_name_hint">Name (e.g. XDA Forums)</string>
+    <string name="web_community_url_hint">URL prefix (e.g. https://xdaforums.com/)</string>
+    <string name="web_community_empty">No communities configured</string>
+    <string name="web_community_delete_confirm">Remove %s?</string>
     <string name="label_local_memory">Device</string>
     <string name="option_standard">Standard</string>
     <string name="ringtone_default">Default</string>

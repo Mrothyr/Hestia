@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Visibility
@@ -48,6 +49,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactVisibility
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PrivateContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.WebCommunitiesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import org.koin.compose.koinInject
 
@@ -181,6 +183,14 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_priority_contacts_supporting),
                             leadingIcon = Icons.Outlined.NotificationImportant,
                             onClick = { navigator.navigate(PriorityContactsScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_web_communities),
+                            supporting = stringResource(R.string.settings_web_communities_supporting),
+                            leadingIcon = Icons.Outlined.Forum,
+                            onClick = { navigator.navigate(WebCommunitiesScreenDestination) }
                         )
                     }
                     item {
