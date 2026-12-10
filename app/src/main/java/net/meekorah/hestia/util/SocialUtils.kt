@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.telephony.PhoneNumberUtils
 import android.telephony.TelephonyManager
+import net.meekorah.hestia.domain.model.Contact
 import java.util.Locale
 
 data class SocialAppInfo(
@@ -18,6 +19,38 @@ data class SocialAppInfo(
 )
 
 object SocialUtils {
+
+    private val ACCOUNT_TYPE_TO_SOCIAL_ID = mapOf(
+        "whatsapp" to "whatsapp",
+        "telegram" to "telegram",
+        "securesms" to "signal",
+        "signal" to "signal",
+        "viber" to "viber",
+        "skype" to "skype",
+    )
+
+    private val APPS_WITHOUT_SYNC_ADAPTER = setOf("wechat", "line", "meet", "truecaller")
+
+    fun getAvailableAppsForContact(
+        contact: Contact,
+        installedApps: List<SocialAppInfo>
+    ): List<SocialAppInfo> {
+        val linkedTypes = contact.linkedAccounts.mapNotNull { it.type?.lowercase() }
+
+        val contactSocialIds = buildSet {
+            for (accountType in linkedTypes) {
+                for ((substring, socialId) in ACCOUNT_TYPE_TO_SOCIAL_ID) {
+                    if (substring in accountType) {
+                        add(socialId)
+                    }
+                }
+            }
+        }
+
+        return installedApps.filter { app ->
+            app.id in APPS_WITHOUT_SYNC_ADAPTER || app.id in contactSocialIds
+        }
+    }
 
     fun formatInternationalNumber(context: Context, rawNumber: String): String {
         val trimmed = rawNumber.trim()

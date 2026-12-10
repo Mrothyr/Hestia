@@ -267,6 +267,10 @@ fun ContactDetailsScreen(
     }
 
     val installedSocialApps = remember(context) { SocialUtils.getInstalledSocialApps(context) }
+    val availableSocialApps = remember(fullContact, installedSocialApps) {
+        fullContact?.let { SocialUtils.getAvailableAppsForContact(it, installedSocialApps) }
+            ?: installedSocialApps
+    }
 
     val shareContactText = stringResource(R.string.contact_share_text, displayName, displayPhone)
     val shareContact = {
@@ -1101,14 +1105,14 @@ fun ContactDetailsScreen(
                     }
 
                     // Social / messaging apps section
-                    if (installedSocialApps.isNotEmpty()) {
+                    if (availableSocialApps.isNotEmpty()) {
                         item {
                             FormaExpressiveGroup(
                                 title = stringResource(R.string.label_social_apps),
                                 icon = Icons.AutoMirrored.Filled.Chat
                             ) {
                                 item {
-                                    val visibleApps = if (isSocialExpanded) installedSocialApps else installedSocialApps.take(4)
+                                    val visibleApps = if (isSocialExpanded) availableSocialApps else availableSocialApps.take(4)
                                     val rows = visibleApps.chunked(4)
 
                                     Column(
@@ -1146,7 +1150,7 @@ fun ContactDetailsScreen(
                                     }
                                 }
 
-                                if (installedSocialApps.size > 4) {
+                                if (availableSocialApps.size > 4) {
                                     item {
                                         TextButton(
                                             onClick = { isSocialExpanded = !isSocialExpanded },
@@ -1156,7 +1160,7 @@ fun ContactDetailsScreen(
                                                 text = if (isSocialExpanded) {
                                                     stringResource(R.string.contact_show_less)
                                                 } else {
-                                                    stringResource(R.string.contact_show_all_social_apps, installedSocialApps.size)
+                                                    stringResource(R.string.contact_show_all_social_apps, availableSocialApps.size)
                                                 },
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold
