@@ -70,9 +70,14 @@ jobs:
         run: |
           cd outputs
           sha256sum * > SHA256SUMS.txt || true
+          for f in *; do
+            if [[ "$f" != *.sha256 && "$f" != "SHA256SUMS.txt" ]]; then
+              sha256sum "$f" > "$f.sha256"
+            fi
+          done
 
       - name: Upload Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Hestia-debug-apk
           path: outputs/
