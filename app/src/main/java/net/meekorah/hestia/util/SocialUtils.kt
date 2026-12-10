@@ -47,6 +47,11 @@ object SocialUtils {
             }
         }
 
+        // If no messenger accounts detected at all, we can't determine
+        // availability — show all installed apps (pre-filter behavior)
+        val hasAnyMessengerAccount = contactSocialIds.isNotEmpty()
+        if (!hasAnyMessengerAccount) return installedApps
+
         return installedApps.filter { app ->
             app.id in APPS_WITHOUT_SYNC_ADAPTER || app.id in contactSocialIds
         }
