@@ -13,6 +13,7 @@ import net.meekorah.hestia.domain.label.CommunityLabelProvider
 import net.meekorah.hestia.domain.label.CountryLabelProvider
 import net.meekorah.hestia.domain.label.MessengerLabelProvider
 import net.meekorah.hestia.domain.label.OrganizationLabelProvider
+import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.koin.androidContext
@@ -52,6 +53,7 @@ val appModule = module {
     }
     single { ContactBackupManager(get(), get()) }
     single { OwnProfileManager(androidContext(), get(), get(), get()) }
-    viewModel { ContactsViewModel(get(), get(), get(), androidContext(), get(), get()) }
+    single { LabelGroupSyncManager(androidContext(), get(), get(), get()) }
+    viewModel { ContactsViewModel(get(), get(), get(), androidContext(), get(), get(), get()) }
     viewModel { BackupViewModel(get(), get(), get()) }
 }

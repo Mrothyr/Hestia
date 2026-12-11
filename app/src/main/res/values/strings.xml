@@ -1008,6 +1008,14 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="loc_own_profile_sync">Own Profile Card</string>
     <string name="loc_own_profile_sync_desc">Display your profile above contacts and keep it in sync across accounts</string>
 
+    <!-- Label group sync -->
+    <string name="settings_label_group_sync">Export labels as groups</string>
+    <string name="settings_label_group_sync_supporting">Write messenger and community labels as contact groups visible to other apps</string>
+    <string name="label_group_cleanup_title">Remove Hestia groups?</string>
+    <string name="label_group_cleanup_message">Delete all contact groups created by Hestia (prefixed with \"Hestia:\") from all accounts?</string>
+    <string name="label_group_cleanup_confirm">Remove</string>
+    <string name="label_group_cleanup_dismiss">Keep</string>
+
     <string name="action_swap">Swap</string>
     <string name="priority_contacts_title">Priority Contacts</string>
     <string name="priority_contacts_supporting">Always ring, even when Do Not Disturb is on</string>

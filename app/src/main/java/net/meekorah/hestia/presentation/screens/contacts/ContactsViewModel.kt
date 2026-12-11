@@ -11,6 +11,7 @@ import net.meekorah.hestia.data.db.TrashedContactDao
 import net.meekorah.hestia.data.db.TrashedContactEntity
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.data.backup.ContactBackupManager
+import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.profile.OwnProfileManager
 import net.meekorah.hestia.domain.repository.ContactsRepository
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,8 @@ class ContactsViewModel(
     private val trashedContactDao: TrashedContactDao,
     private val context: android.content.Context,
     private val contactBackupManager: ContactBackupManager,
-    private val ownProfileManager: OwnProfileManager
+    private val ownProfileManager: OwnProfileManager,
+    private val labelGroupSyncManager: LabelGroupSyncManager
 ) : ViewModel() {
 
     private val recentlyDeletedIds = Collections.synchronizedSet(mutableSetOf<String>())
@@ -274,6 +276,7 @@ class ContactsViewModel(
             _isLoading.value = true
         }
         fetchContactsInternal()
+        triggerLabelGroupSync()
     }
 
     private fun fetchContactsInternal() {
@@ -336,6 +339,16 @@ class ContactsViewModel(
                 refreshOwnProfile()
             } catch (e: Exception) {
                 android.util.Log.e("ContactsVM", "Error syncing profile", e)
+            }
+        }
+    }
+
+    fun triggerLabelGroupSync() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                labelGroupSyncManager.performSync()
+            } catch (e: Exception) {
+                android.util.Log.e("ContactsVM", "Error syncing label groups", e)
             }
         }
     }

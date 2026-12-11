@@ -17,23 +17,29 @@ import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
+import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.getAppVersion
@@ -51,6 +57,8 @@ import com.ramcosta.composedestinations.generated.destinations.PrivateContactsSc
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WebCommunitiesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,9 +93,15 @@ fun SettingsScreen(
     val showCommunityScreenName = remember(settingsState) {
         prefs.isShowCommunityScreenName()
     }
+    val labelGroupSyncEnabled = remember(settingsState) {
+        prefs.isLabelGroupSyncEnabled()
+    }
+    val labelGroupSyncManager = koinInject<LabelGroupSyncManager>()
+    val scope = rememberCoroutineScope()
 
     var showSortOrderDialog by remember { mutableStateOf(false) }
     var showDisplayOrderDialog by remember { mutableStateOf(false) }
+    var showLabelGroupCleanupDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -170,6 +184,24 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.Forum,
                             checked = showCommunityScreenName,
                             onCheckedChange = { prefs.setShowCommunityScreenName(it) }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_label_group_sync),
+                            supporting = stringResource(R.string.settings_label_group_sync_supporting),
+                            leadingIcon = Icons.AutoMirrored.Outlined.Label,
+                            checked = labelGroupSyncEnabled,
+                            onCheckedChange = { enabled ->
+                                prefs.setLabelGroupSyncEnabled(enabled)
+                                if (enabled) {
+                                    scope.launch(Dispatchers.IO) {
+                                        labelGroupSyncManager.performSync()
+                                    }
+                                } else {
+                                    showLabelGroupCleanupDialog = true
+                                }
+                            }
                         )
                     }
                 }
@@ -310,6 +342,30 @@ fun SettingsScreen(
             },
             icon = Icons.Outlined.Badge,
             isSelected = { it == displayOptions[displayOrder] }
+        )
+    }
+
+    // ── Label Group Cleanup Dialog ───────────────────────────────────────
+    if (showLabelGroupCleanupDialog) {
+        AlertDialog(
+            onDismissRequest = { showLabelGroupCleanupDialog = false },
+            title = { Text(stringResource(R.string.label_group_cleanup_title)) },
+            text = { Text(stringResource(R.string.label_group_cleanup_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLabelGroupCleanupDialog = false
+                    scope.launch(Dispatchers.IO) {
+                        labelGroupSyncManager.removeAllHestiaGroups()
+                    }
+                }) {
+                    Text(stringResource(R.string.label_group_cleanup_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLabelGroupCleanupDialog = false }) {
+                    Text(stringResource(R.string.label_group_cleanup_dismiss))
+                }
+            }
         )
     }
 }

@@ -303,6 +303,11 @@ class PreferenceManager(context: Context) {
     fun isPredictiveBackEnabled(): Boolean = getBoolean(KEY_PREDICTIVE_BACK_ENABLED, true)
     fun setPredictiveBackEnabled(enabled: Boolean) = setBoolean(KEY_PREDICTIVE_BACK_ENABLED, enabled)
 
+    // ── Label group sync ────────────────────────────────────────────────
+
+    fun isLabelGroupSyncEnabled(): Boolean = getBoolean(KEY_LABEL_GROUP_SYNC_ENABLED, false)
+    fun setLabelGroupSyncEnabled(enabled: Boolean) = setBoolean(KEY_LABEL_GROUP_SYNC_ENABLED, enabled)
+
     // ── Web Communities ──────────────────────────────────────────────────
 
     fun isShowCommunityScreenName(): Boolean = getBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, false)
@@ -600,6 +605,7 @@ class PreferenceManager(context: Context) {
         const val KEY_SHOW_CONTACT_MANAGEMENT_CARD = "show_contact_management_card"
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
         const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
+        const val KEY_LABEL_GROUP_SYNC_ENABLED = "label_group_sync_enabled"
 
         // ── App icon ────────────────────────────────────────────────────
         const val KEY_SELECTED_APP_ICON = "selected_app_icon"
@@ -647,6 +653,7 @@ class PreferenceManager(context: Context) {
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,
             KEY_SHOW_COUNTRY_CODE to true,
             KEY_SHOW_COMMUNITY_SCREENNAME to false,
+            KEY_LABEL_GROUP_SYNC_ENABLED to false,
             KEY_OWN_PROFILE_SYNC_ENABLED to true
         )
 
