@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
@@ -96,12 +97,16 @@ fun SettingsScreen(
     val labelGroupSyncEnabled = remember(settingsState) {
         prefs.isLabelGroupSyncEnabled()
     }
+    val socialAppsDisplayMode = remember(settingsState) {
+        prefs.getSocialAppsDisplayMode()
+    }
     val labelGroupSyncManager = koinInject<LabelGroupSyncManager>()
     val scope = rememberCoroutineScope()
 
     var showSortOrderDialog by remember { mutableStateOf(false) }
     var showDisplayOrderDialog by remember { mutableStateOf(false) }
     var showLabelGroupCleanupDialog by remember { mutableStateOf(false) }
+    var showSocialAppsDisplayDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -184,6 +189,19 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.Forum,
                             checked = showCommunityScreenName,
                             onCheckedChange = { prefs.setShowCommunityScreenName(it) }
+                        )
+                    }
+                    item {
+                        val modeLabels = listOf(
+                            stringResource(R.string.settings_social_apps_mode_all),
+                            stringResource(R.string.settings_social_apps_mode_linked),
+                            stringResource(R.string.settings_social_apps_mode_distinguish)
+                        )
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_social_apps_display),
+                            supporting = modeLabels.getOrElse(socialAppsDisplayMode) { modeLabels[0] },
+                            leadingIcon = Icons.Outlined.Apps,
+                            onClick = { showSocialAppsDisplayDialog = true }
                         )
                     }
                     item {
@@ -342,6 +360,30 @@ fun SettingsScreen(
             },
             icon = Icons.Outlined.Badge,
             isSelected = { it == displayOptions[displayOrder] }
+        )
+    }
+
+    // ── Social Apps Display Mode Dialog ─────────────────────────────────
+    if (showSocialAppsDisplayDialog) {
+        val modeOptions = listOf(
+            stringResource(R.string.settings_social_apps_mode_all),
+            stringResource(R.string.settings_social_apps_mode_linked),
+            stringResource(R.string.settings_social_apps_mode_distinguish)
+        )
+        FormaSelectionDialog(
+            onDismissRequest = { showSocialAppsDisplayDialog = false },
+            title = stringResource(R.string.settings_social_apps_display),
+            items = modeOptions,
+            itemLabel = { it },
+            onItemSelected = { selected ->
+                val newMode = modeOptions.indexOf(selected)
+                if (newMode >= 0) {
+                    prefs.setSocialAppsDisplayMode(newMode)
+                }
+                showSocialAppsDisplayDialog = false
+            },
+            icon = Icons.Outlined.Apps,
+            isSelected = { it == modeOptions[socialAppsDisplayMode] }
         )
     }
 

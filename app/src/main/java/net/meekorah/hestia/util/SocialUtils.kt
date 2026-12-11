@@ -31,13 +31,9 @@ object SocialUtils {
 
     private val APPS_WITHOUT_SYNC_ADAPTER = setOf("wechat", "line", "meet", "truecaller")
 
-    fun getAvailableAppsForContact(
-        contact: Contact,
-        installedApps: List<SocialAppInfo>
-    ): List<SocialAppInfo> {
+    fun getLinkedSocialIds(contact: Contact): Set<String> {
         val linkedTypes = contact.linkedAccounts.mapNotNull { it.type?.lowercase() }
-
-        val contactSocialIds = buildSet {
+        return buildSet {
             for (accountType in linkedTypes) {
                 for ((substring, socialId) in ACCOUNT_TYPE_TO_SOCIAL_ID) {
                     if (substring in accountType) {
@@ -46,13 +42,31 @@ object SocialUtils {
                 }
             }
         }
+    }
 
-        // If no messenger accounts detected at all, we can't determine
-        // availability — show all installed apps (pre-filter behavior)
-        if (contactSocialIds.isEmpty()) return installedApps
+    fun getAvailableAppsForContact(
+        contact: Contact,
+        installedApps: List<SocialAppInfo>,
+        displayMode: Int = 0
+    ): List<SocialAppInfo> {
+        val contactSocialIds = getLinkedSocialIds(contact)
 
-        return installedApps.filter { app ->
-            app.id in APPS_WITHOUT_SYNC_ADAPTER || app.id in contactSocialIds
+        return when (displayMode) {
+            1 -> {
+                // Linked only: hide everything when no linked accounts
+                if (contactSocialIds.isEmpty()) return emptyList()
+                installedApps.filter { app ->
+                    app.id in APPS_WITHOUT_SYNC_ADAPTER || app.id in contactSocialIds
+                }
+            }
+            else -> {
+                // Mode 0 (all) and mode 2 (distinguish) — return all when empty,
+                // otherwise filter to linked + sync-adapterless
+                if (contactSocialIds.isEmpty()) return installedApps
+                installedApps.filter { app ->
+                    app.id in APPS_WITHOUT_SYNC_ADAPTER || app.id in contactSocialIds
+                }
+            }
         }
     }
 

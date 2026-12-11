@@ -313,6 +313,9 @@ class PreferenceManager(context: Context) {
     fun isShowCommunityScreenName(): Boolean = getBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, false)
     fun setShowCommunityScreenName(enabled: Boolean) = setBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, enabled)
 
+    fun getSocialAppsDisplayMode(): Int = getInt(KEY_SOCIAL_APPS_DISPLAY_MODE, 0)
+    fun setSocialAppsDisplayMode(mode: Int) = setInt(KEY_SOCIAL_APPS_DISPLAY_MODE, mode)
+
     fun getWebCommunities(): List<WebCommunity> {
         val raw = getString(KEY_WEB_COMMUNITIES, null)
         if (raw.isNullOrBlank()) return emptyList()
@@ -606,6 +609,7 @@ class PreferenceManager(context: Context) {
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
         const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
         const val KEY_LABEL_GROUP_SYNC_ENABLED = "label_group_sync_enabled"
+        const val KEY_SOCIAL_APPS_DISPLAY_MODE = "social_apps_display_mode"
 
         // ── App icon ────────────────────────────────────────────────────
         const val KEY_SELECTED_APP_ICON = "selected_app_icon"
@@ -663,7 +667,8 @@ class PreferenceManager(context: Context) {
             KEY_SEARCH_MATCH_MODE to 0,
             KEY_CONTACT_SORT_ORDER to 0,
             KEY_CONTACT_DISPLAY_ORDER to 0,
-            KEY_CONTACT_BACKUP_RETENTION_COUNT to CONTACT_BACKUP_RETENTION_DEFAULT
+            KEY_CONTACT_BACKUP_RETENTION_COUNT to CONTACT_BACKUP_RETENTION_DEFAULT,
+            KEY_SOCIAL_APPS_DISPLAY_MODE to 0
         )
 
         fun getKnownDefaultFloats(): Map<String, Float> = emptyMap()

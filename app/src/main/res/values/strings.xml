@@ -1009,6 +1009,12 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="loc_own_profile_sync_desc">Display your profile above contacts and keep it in sync across accounts</string>
 
     <!-- Label group sync -->
+    <string name="settings_social_apps_display">Messenger buttons</string>
+    <string name="settings_social_apps_display_supporting">Control which messenger buttons appear on contact cards</string>
+    <string name="settings_social_apps_mode_all">Show all installed</string>
+    <string name="settings_social_apps_mode_linked">Linked only</string>
+    <string name="settings_social_apps_mode_distinguish">Distinguish unlinked</string>
+
     <string name="settings_label_group_sync">Export labels as groups</string>
     <string name="settings_label_group_sync_supporting">Write messenger and community labels as contact groups visible to other apps</string>
     <string name="label_group_cleanup_title">Remove Hestia groups?</string>

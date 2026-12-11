@@ -38,6 +38,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -267,13 +268,17 @@ fun ContactDetailsScreen(
         }
     }
 
+    val settingsState by prefs.settingsChanged.collectAsState()
+
     val installedSocialApps = remember(context) { SocialUtils.getInstalledSocialApps(context) }
-    val availableSocialApps = remember(fullContact, installedSocialApps) {
-        fullContact?.let { SocialUtils.getAvailableAppsForContact(it, installedSocialApps) }
+    val socialAppsDisplayMode = remember(settingsState) { prefs.getSocialAppsDisplayMode() }
+    val availableSocialApps = remember(fullContact, installedSocialApps, socialAppsDisplayMode) {
+        fullContact?.let { SocialUtils.getAvailableAppsForContact(it, installedSocialApps, socialAppsDisplayMode) }
             ?: installedSocialApps
     }
-
-    val settingsState by prefs.settingsChanged.collectAsState()
+    val linkedSocialIds = remember(fullContact) {
+        fullContact?.let { SocialUtils.getLinkedSocialIds(it) } ?: emptySet()
+    }
     val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
     val showCommunityScreenName = remember(settingsState) { prefs.isShowCommunityScreenName() }
     val matchedCommunities = remember(fullContact, webCommunities) {
@@ -1142,6 +1147,8 @@ fun ContactDetailsScreen(
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                                             ) {
                                                 rowApps.forEach { app ->
+                                                    val isLinked = app.id in linkedSocialIds
+                                                    val isDimmed = socialAppsDisplayMode == 2 && !isLinked && linkedSocialIds.isNotEmpty()
                                                     val painter = rememberAsyncImagePainter(app.iconDrawable ?: app.assetIcon)
                                                     FormaExpressiveButton(
                                                         painter = painter,
@@ -1152,7 +1159,9 @@ fun ContactDetailsScreen(
                                                         onClick = {
                                                             onNumberActionClick({ num -> app.action(context, num) }, app.name)
                                                         },
-                                                        modifier = Modifier.weight(1f)
+                                                        modifier = Modifier
+                                                            .weight(1f)
+                                                            .then(if (isDimmed) Modifier.alpha(0.4f) else Modifier)
                                                     )
                                                 }
                                                 val placeholders = 4 - rowApps.size
