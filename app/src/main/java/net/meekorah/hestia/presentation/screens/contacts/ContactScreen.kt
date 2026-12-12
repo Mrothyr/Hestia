@@ -237,13 +237,6 @@ fun ContactScreenContent(
                 contactsVM.moveContacts(selectedIds.toList(), account)
                 selectedIds = emptySet()
             },
-            onMoveToPrivate = {
-                contactsVM.moveContacts(
-                    selectedIds.toList(),
-                    android.accounts.Account("private", "net.meekorah.hestia.private")
-                )
-                selectedIds = emptySet()
-            },
             availableAccounts = availableAccounts
         )
     }
@@ -444,7 +437,6 @@ fun BatchActionBar(
     onClear: () -> Unit,
     onDelete: () -> Unit,
     onMove: (Account?) -> Unit,
-    onMoveToPrivate: () -> Unit,
     availableAccounts: List<Account>,
     onSelectAll: (() -> Unit)? = null,
     allSelected: Boolean = false
@@ -525,46 +517,6 @@ fun BatchActionBar(
                 onClick = { showMoveDialog = false }
             )
         ) {
-            Surface(
-                onClick = {
-                    onMoveToPrivate()
-                    showMoveDialog = false
-                },
-                shape = RoundedCornerShape(16.dp),
-                color = Color.Transparent,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp, horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Lock, null, modifier = Modifier.size(20.dp))
-                        }
-                    }
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            stringResource(R.string.contact_move_private_storage_title),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            stringResource(R.string.contact_move_private_storage_supporting),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-
             Surface(
                 onClick = {
                     onMove(null)
@@ -1200,27 +1152,6 @@ fun ContactGridCard(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
-                }
-
-                if (contact.isHidden || contact.isPrivate) {
-                    Surface(
-                        modifier = Modifier
-                            .size(20.dp)
-                            .align(Alignment.TopEnd),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (contact.isHidden) Icons.Outlined.VisibilityOff
-                                else Icons.Outlined.Lock,
-                                contentDescription = null,
-                                tint = if (contact.isHidden) MaterialTheme.colorScheme.tertiary
-                                else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(12.dp)
                             )
                         }
                     }

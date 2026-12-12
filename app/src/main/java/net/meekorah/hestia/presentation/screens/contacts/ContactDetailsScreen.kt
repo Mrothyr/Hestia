@@ -509,45 +509,6 @@ fun ContactDetailsScreen(
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            if (fc.isPrivate) stringResource(R.string.contact_move_to_public_storage)
-                                            else stringResource(R.string.contact_move_to_private_storage)
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            if (fc.isPrivate) Icons.Default.LockOpen else Icons.Default.Lock,
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        showOverflowMenu = false
-                                        if (fc.isPrivate) {
-                                            contactsViewModel.makeContactPublic(fc.id)
-                                        } else {
-                                            contactsViewModel.makeContactPrivate(fc.id)
-                                        }
-                                        navigator.navigateUp()
-                                    }
-                                )
-                                if (fc.isPrivate) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(if (fc.isHidden) R.string.contact_unhide else R.string.contact_hide_completely)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                if (fc.isHidden) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            showOverflowMenu = false
-                                            contactsViewModel.setContactHidden(fc.id, !fc.isHidden)
-                                            navigator.navigateUp()
-                                        }
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
                                             if (contactBlocked) stringResource(R.string.contact_unblock)
                                             else stringResource(R.string.contact_block)
                                         )
@@ -769,7 +730,7 @@ fun ContactDetailsScreen(
                                     iconSize = 22.dp,
                                     onClick = {
                                         fullContact?.let { contact ->
-                                            if (contact.isPrivate || ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+                                            if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
                                                 val newFavorite = !contact.isFavorite
                                                 fullContact = contact.copy(isFavorite = newFavorite)
                                                 contactsViewModel.toggleFavorite(contact)

@@ -12,8 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -237,23 +235,7 @@ fun AZListScroll(
                                     )
                                 }
                             } } else null,
-                            trailingContent = {
-                                if (contact.isHidden) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.VisibilityOff,
-                                        contentDescription = stringResource(R.string.loc_private_storage_hidden),
-                                        tint = MaterialTheme.colorScheme.tertiary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                } else if (contact.isPrivate) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Lock,
-                                        contentDescription = stringResource(R.string.loc_private_storage),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            },
+                            trailingContent = null,
                             onClick = {
                                 if (selectedIds.isNotEmpty()) {
                                     onToggleSelection(contact.id)

@@ -7,17 +7,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
-        PrivateContactEntity::class,
-        TrashedContactEntity::class,
-        ProfileSyncStateEntity::class
+        TrashedContactEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 abstract class HestiaDatabase : RoomDatabase() {
-    abstract fun privateContactDao(): PrivateContactDao
     abstract fun trashedContactDao(): TrashedContactDao
-    abstract fun profileSyncStateDao(): ProfileSyncStateDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -30,6 +26,18 @@ abstract class HestiaDatabase : RoomDatabase() {
                         rawContactId INTEGER
                     )"""
                 )
+            }
+        }
+
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS private_contacts")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS profile_sync_state")
             }
         }
     }

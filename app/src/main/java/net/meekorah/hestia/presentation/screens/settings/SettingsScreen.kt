@@ -14,7 +14,6 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Apps
@@ -55,7 +54,6 @@ import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScre
 import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.PrivateContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TagManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WebCommunitiesScreenDestination
@@ -315,14 +313,6 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_web_communities_supporting),
                             leadingIcon = Icons.Outlined.Forum,
                             onClick = { navigator.navigate(WebCommunitiesScreenDestination) }
-                        )
-                    }
-                    item {
-                        FormaListItem(
-                            headline = stringResource(R.string.settings_manage_private_contacts),
-                            supporting = stringResource(R.string.settings_manage_private_contacts_supporting),
-                            leadingIcon = Icons.Outlined.FolderShared,
-                            onClick = { navigator.navigate(PrivateContactsScreenDestination) }
                         )
                     }
                     item {

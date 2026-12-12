@@ -15,10 +15,8 @@ import net.meekorah.hestia.domain.model.ContactEvent
 import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
-import net.meekorah.hestia.data.db.PrivateContactDao
 import net.meekorah.hestia.data.db.TrashedContactDao
 import net.meekorah.hestia.data.db.TrashedContactEntity
-import net.meekorah.hestia.data.db.PrivateContactEntity
 import net.meekorah.hestia.domain.model.AccountEntry
 import net.meekorah.hestia.domain.model.OrganizationEntry
 import net.meekorah.hestia.domain.model.PostalAddressEntry
@@ -29,8 +27,6 @@ import net.meekorah.hestia.util.deduplicateNumbers
 import net.meekorah.hestia.util.areNumbersEqual
 import net.meekorah.hestia.util.normalizePhoneNumber
 import net.meekorah.hestia.util.formatPhoneNumber
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import android.util.Log
 
 private data class StructuredNameData(
@@ -43,7 +39,6 @@ private data class StructuredNameData(
 
 class ContactsRepository(
     private val context: Context,
-    private val privateContactDao: PrivateContactDao,
     private val trashedContactDao: TrashedContactDao
 ) : IContactsRepository {
 
@@ -53,12 +48,9 @@ class ContactsRepository(
 
     @Volatile
     private var cachedContactsList: List<Contact>? = null
-    @Volatile
-    private var cachedIncludeHidden: Boolean? = null
 
     override fun invalidateCache() {
         cachedContactsList = null
-        cachedIncludeHidden = null
     }
 
     private fun formatName(rawName: String): String {
@@ -85,21 +77,12 @@ class ContactsRepository(
         return Pair(null, null)
     }
 
-    override fun getContacts(includePrivate: Boolean, includeHidden: Boolean): List<Contact> {
+    override fun getContacts(): List<Contact> {
         val cached = cachedContactsList
-        if (cached != null && cachedIncludeHidden == includeHidden) {
-            return if (includePrivate) cached else cached.filter { !it.isPrivate }
+        if (cached != null) {
+            return cached
         }
         val contactsMap = LinkedHashMap<String, Contact>()
-
-        if (includePrivate) {
-            privateContactDao.getAll().forEach {
-                val contact = it.toContact()
-                if (!contact.isHidden || includeHidden) {
-                    contactsMap[contact.id] = contact
-                }
-            }
-        }
 
         val availableAccountsList = getAvailableAccounts()
         val rawAccountsMap = mutableMapOf<String, MutableList<AccountEntry>>()
@@ -536,8 +519,7 @@ class ContactsRepository(
 
         val sorted = finalList.sortedBy { it.name.lowercase() }
         cachedContactsList = sorted
-        cachedIncludeHidden = includeHidden
-        return if (includePrivate) sorted else sorted.filter { !it.isPrivate }
+        return sorted
     }
 
     private fun resolveLookupKey(lookupKey: String): String? {
@@ -583,10 +565,6 @@ class ContactsRepository(
     }
 
     override fun getContactById(contactId: String): Contact? {
-        if (contactId.startsWith("p")) {
-            val id = contactId.substring(1).toLongOrNull() ?: return null
-            return privateContactDao.getById(id)?.toContact()
-        }
         val resolvedId = if (contactId.toLongOrNull() != null) {
             contactId
         } else {
@@ -797,13 +775,6 @@ class ContactsRepository(
     }
 
     override fun toggleFavorite(contactId: String, isFavorite: Boolean) {
-        if (contactId.startsWith("p")) {
-            val id = contactId.substring(1).toLongOrNull() ?: return
-            privateContactDao.getById(id)?.let {
-                privateContactDao.update(it.copy(isFavorite = isFavorite))
-            }
-            return
-        }
         val resolvedId = if (contactId.toLongOrNull() != null) {
             contactId
         } else {
@@ -994,7 +965,7 @@ class ContactsRepository(
     }
 
     private fun getAllRawContactIds(contactId: String): List<String> {
-        if (contactId.startsWith("p") || contactId.isBlank() || contactId == "0" || contactId == "null") {
+        if (contactId.isBlank() || contactId == "0" || contactId == "null") {
             return emptyList()
         }
         val ids = mutableSetOf<String>()
@@ -1089,31 +1060,6 @@ class ContactsRepository(
     }
 
     override fun saveContactWithResult(contact: Contact): Pair<Boolean, String?> {
-        if (contact.isPrivate) {
-            return try {
-                val wasPublic = contact.id.isNotBlank() && contact.id != "0" && contact.id != "null" && !contact.id.startsWith("p")
-                val safePhotoUri = if (wasPublic || contact.photoUri?.contains("com.android.contacts") == true) {
-                    persistPhotoLocally(contact.photoUri)
-                } else {
-                    contact.photoUri
-                }
-                val entity = PrivateContactEntity.fromContact(contact.copy(photoUri = safePhotoUri))
-                val id = if (entity.localId == 0L) {
-                    privateContactDao.insert(entity)
-                } else {
-                    privateContactDao.update(entity)
-                    entity.localId
-                }
-                if (wasPublic && id > 0L) {
-                    deleteContactInternal(contact.id, false)
-                }
-                Pair(true, "p$id")
-            } catch (e: Exception) {
-                android.util.Log.e("ContactsRepo", "Error saving private contact", e)
-                Pair(false, null)
-            }
-        }
-        val wasPrivate = contact.id.startsWith("p")
         val isSim = contact.accountType?.contains("sim", ignoreCase = true) == true
         val ops = ArrayList<ContentProviderOperation>()
         val photoBytes = if (isSim) null else contact.photoUri?.let { getPhotoBytes(it) }
@@ -1160,7 +1106,7 @@ class ContactsRepository(
             null
         }
 
-        val resolvedContactId = if (wasPrivate || contact.id.isBlank() || contact.id == "0" || contact.id == "null") {
+        val resolvedContactId = if (contact.id.isBlank() || contact.id == "0" || contact.id == "null") {
             null
         } else if (contact.id.toLongOrNull() != null) {
             contact.id
@@ -1660,10 +1606,7 @@ class ContactsRepository(
         }
 
         if (success) {
-            if (wasPrivate) {
-                val lid = contact.id.substring(1).toLongOrNull()
-                if (lid != null) privateContactDao.deleteById(lid)
-            } else if (accountChanged && oldRawIdsOnAccountChange.isNotEmpty()) {
+            if (accountChanged && oldRawIdsOnAccountChange.isNotEmpty()) {
                 for (rawId in oldRawIdsOnAccountChange) {
                     try {
                         val rawUri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId.toLong())
@@ -1704,11 +1647,6 @@ class ContactsRepository(
     private fun deleteContactInternal(contactId: String, clearBackground: Boolean) {
         if (contactId.isBlank() || contactId == "0" || contactId == "null") {
             android.util.Log.w("ContactsRepo", "Aborted deleteContactInternal: invalid contactId '$contactId'")
-            return
-        }
-        if (contactId.startsWith("p")) {
-            val id = contactId.substring(1).toLongOrNull() ?: return
-            privateContactDao.deleteById(id)
             return
         }
         val resolvedId = if (contactId.toLongOrNull() != null) {
@@ -1809,11 +1747,6 @@ class ContactsRepository(
         validIds.chunked(50).forEach { chunk ->
             val ops = ArrayList<ContentProviderOperation>()
             chunk.forEach { id ->
-                if (id.startsWith("p")) {
-                    val lid = id.substring(1).toLongOrNull()
-                    if (lid != null) privateContactDao.deleteById(lid)
-                    return@forEach
-                }
                 val resolvedId = if (id.toLongOrNull() != null) id else resolveLookupKey(id)
                 if (resolvedId.isNullOrBlank() || resolvedId == "0" || resolvedId == "null") {
                     return@forEach
@@ -1854,52 +1787,36 @@ class ContactsRepository(
     }
 
     override fun moveContacts(contactIds: List<String>, accountName: String?, accountType: String?) {
-        val isTargetPrivate = accountType == "net.meekorah.hestia.private" || accountName == "private"
-
         contactIds.forEach { id ->
             try {
-                if (isTargetPrivate) {
-                    if (!id.startsWith("p")) {
-                        makeContactPrivate(id)
+                val contact = getContactById(id) ?: return@forEach
+                if (contact.accountName == accountName && contact.accountType == accountType) {
+                    return@forEach
+                }
+
+                val oldRawContactIds = getAllRawContactIds(id)
+                val targetContact = contact.copy(
+                    id = "",
+                    accountName = accountName,
+                    accountType = accountType
+                )
+                val (saved, newContactId) = saveContactWithResult(targetContact)
+                if (saved) {
+                    for (rawId in oldRawContactIds) {
+                        try {
+                            val rawUri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId.toLong())
+                            contentResolver.delete(rawUri, null, null)
+                            contentResolver.delete(
+                                ContactsContract.Data.CONTENT_URI,
+                                "${ContactsContract.Data.RAW_CONTACT_ID} = ?",
+                                arrayOf(rawId)
+                            )
+                        } catch (e: Exception) {
+                            android.util.Log.e("ContactsRepo", "Error deleting old raw contact $rawId during move", e)
+                        }
                     }
                 } else {
-                    val contact = getContactById(id) ?: return@forEach
-                    // If contact is already in target account, nothing to do
-                    if (!contact.isPrivate && contact.accountName == accountName && contact.accountType == accountType) {
-                        return@forEach
-                    }
-
-                    val oldRawContactIds = if (!contact.isPrivate) getAllRawContactIds(id) else emptyList()
-                    val targetContact = contact.copy(
-                        id = "",
-                        accountName = accountName,
-                        accountType = accountType,
-                        isPrivate = false
-                    )
-                    val (saved, newContactId) = saveContactWithResult(targetContact)
-                    if (saved) {
-                        if (contact.isPrivate) {
-                            val lid = id.substring(1).toLongOrNull()
-                            if (lid != null) privateContactDao.deleteById(lid)
-                        } else {
-                            // Safely delete ONLY the old raw contacts by their explicit RawContact IDs
-                            for (rawId in oldRawContactIds) {
-                                try {
-                                    val rawUri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId.toLong())
-                                    contentResolver.delete(rawUri, null, null)
-                                    contentResolver.delete(
-                                        ContactsContract.Data.CONTENT_URI,
-                                        "${ContactsContract.Data.RAW_CONTACT_ID} = ?",
-                                        arrayOf(rawId)
-                                    )
-                                } catch (e: Exception) {
-                                    android.util.Log.e("ContactsRepo", "Error deleting old raw contact $rawId during move", e)
-                                }
-                            }
-                        }
-                    } else {
-                        android.util.Log.e("ContactsRepo", "Failed to save moved contact: ${contact.name} (id: $id) to $accountName/$accountType")
-                    }
+                    android.util.Log.e("ContactsRepo", "Failed to save moved contact: ${contact.name} (id: $id) to $accountName/$accountType")
                 }
             } catch (t: Throwable) {
                 android.util.Log.e("ContactsRepo", "Error moving contact $id", t)
@@ -1953,13 +1870,6 @@ class ContactsRepository(
     }
 
     override fun getContactByNumber(number: String): Contact? {
-        privateContactDao.getAll().forEach {
-            val contact = it.toContact()
-            if (contact.phoneNumbers.any { num -> areNumbersEqual(num, number) }) {
-                return contact
-            }
-        }
-
         val projection = arrayOf(
             ContactsContract.PhoneLookup.CONTACT_ID,
             ContactsContract.PhoneLookup.DISPLAY_NAME,
@@ -2040,7 +1950,7 @@ class ContactsRepository(
 
         // 4. Fallback: Search all contacts (including accounts and local) using areNumbersEqual
         try {
-            val allContacts = getContacts(includePrivate = true, includeHidden = preferenceManager.isHiddenContactsVisible())
+            val allContacts = getContacts()
             allContacts.firstOrNull { c -> c.phoneNumbers.any { areNumbersEqual(it, number) } }?.let { matched ->
                 return getContactById(matched.id) ?: matched
             }
@@ -2050,26 +1960,18 @@ class ContactsRepository(
     }
 
     override fun findDuplicates(): List<List<Contact>> {
-        val allContacts = getContacts(includePrivate = true, includeHidden = preferenceManager.isHiddenContactsVisible())
+        val allContacts = getContacts()
         return ContactUtils.findContactDuplicates(allContacts, unknownLabel)
     }
 
     override fun mergeContacts(targetContactId: String, sourceContactIds: List<String>) {
         val targetContact = getContactById(targetContactId) ?: return
-        val targetResolvedId = if (targetContactId.startsWith("p")) {
-            targetContactId
-        } else {
-            if (targetContactId.toLongOrNull() != null) targetContactId else (resolveLookupKey(targetContactId) ?: targetContactId)
-        }
+        val targetResolvedId = if (targetContactId.toLongOrNull() != null) targetContactId else (resolveLookupKey(targetContactId) ?: targetContactId)
 
         val sources = sourceContactIds
             .filter { it != targetContactId }
             .mapNotNull { srcId ->
-                val srcResolvedId = if (srcId.startsWith("p")) {
-                    srcId
-                } else {
-                    if (srcId.toLongOrNull() != null) srcId else (resolveLookupKey(srcId) ?: srcId)
-                }
+                val srcResolvedId = if (srcId.toLongOrNull() != null) srcId else (resolveLookupKey(srcId) ?: srcId)
                 if (srcResolvedId == targetResolvedId) null else getContactById(srcId)
             }
         if (sources.isEmpty()) return
@@ -2129,11 +2031,7 @@ class ContactsRepository(
         val mergedNotes = if (notesList.isNotEmpty()) notesList.joinToString("\n---\n") else null
 
         val rawMergedPhoto = targetContact.photoUri ?: sources.firstNotNullOfOrNull { it.photoUri }
-        val mergedPhoto = if (targetContact.isPrivate && rawMergedPhoto != null) {
-            persistPhotoLocally(rawMergedPhoto)
-        } else {
-            rawMergedPhoto
-        }
+        val mergedPhoto = rawMergedPhoto
         val isFav = targetContact.isFavorite || sources.any { it.isFavorite }
         val mergedNickname = targetContact.nickname?.takeIf { it.isNotBlank() } ?: sources.firstNotNullOfOrNull { it.nickname?.takeIf { n -> n.isNotBlank() } }
         val mergedRingtone = targetContact.customRingtone?.takeIf { it.isNotBlank() } ?: sources.firstNotNullOfOrNull { it.customRingtone?.takeIf { r -> r.isNotBlank() } }
@@ -2168,39 +2066,27 @@ class ContactsRepository(
         }
 
         // Target raw contact IDs must never be deleted
-        val targetRawIds = if (!targetContact.isPrivate) getAllRawContactIds(targetContactId).toSet() else emptySet()
+        val targetRawIds = getAllRawContactIds(targetContactId).toSet()
 
         sources.forEach { source ->
-            if (source.isPrivate) {
-                val lid = source.id.substring(1).toLongOrNull()
-                if (lid != null) privateContactDao.deleteById(lid)
-            } else {
-                val sourceRawIds = getAllRawContactIds(source.id).filter { it !in targetRawIds }
-                for (rawId in sourceRawIds) {
-                    try {
-                        val rawUri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId.toLong())
-                        contentResolver.delete(rawUri, null, null)
-                        contentResolver.delete(
-                            ContactsContract.Data.CONTENT_URI,
-                            "${ContactsContract.Data.RAW_CONTACT_ID} = ?",
-                            arrayOf(rawId)
-                        )
-                    } catch (e: Exception) {
-                        android.util.Log.e("ContactsRepo", "Error deleting source raw contact $rawId during merge", e)
-                    }
+            val sourceRawIds = getAllRawContactIds(source.id).filter { it !in targetRawIds }
+            for (rawId in sourceRawIds) {
+                try {
+                    val rawUri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawId.toLong())
+                    contentResolver.delete(rawUri, null, null)
+                    contentResolver.delete(
+                        ContactsContract.Data.CONTENT_URI,
+                        "${ContactsContract.Data.RAW_CONTACT_ID} = ?",
+                        arrayOf(rawId)
+                    )
+                } catch (e: Exception) {
+                    android.util.Log.e("ContactsRepo", "Error deleting source raw contact $rawId during merge", e)
                 }
             }
         }
     }
 
     override fun setCustomRingtone(contactId: String, ringtoneUri: String?) {
-        if (contactId.startsWith("p")) {
-            val id = contactId.substring(1).toLongOrNull() ?: return
-            privateContactDao.getById(id)?.let {
-                privateContactDao.update(it.copy(customRingtone = ringtoneUri))
-            }
-            return
-        }
         val resolvedId = if (contactId.toLongOrNull() != null) {
             contactId
         } else {
@@ -2220,7 +2106,7 @@ class ContactsRepository(
     }
 
     override fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)?) {
-        val allContacts = getContacts(true)
+        val allContacts = getContacts()
         val ops = ArrayList<ContentProviderOperation>()
         val total = allContacts.size
 
@@ -2228,26 +2114,17 @@ class ContactsRepository(
             onProgress?.invoke(index + 1, total)
             val updatedNumbers = contact.phoneNumbers.map { it.replace(" ", "") }
             if (updatedNumbers != contact.phoneNumbers) {
-                if (contact.isPrivate) {
-                    val id = contact.id.substring(1).toLongOrNull()
-                    if (id != null) {
-                        privateContactDao.getById(id)?.let {
-                            privateContactDao.update(it.copy(phoneNumbersJson = Json.encodeToString(updatedNumbers)))
-                        }
-                    }
-                } else {
-                    val resolvedId = if (contact.id.toLongOrNull() != null) contact.id else (resolveLookupKey(contact.id) ?: contact.id)
-                    contact.phoneNumbers.forEachIndexed { i, oldNum ->
-                        val newNum = updatedNumbers[i]
-                        if (newNum != oldNum) {
-                            ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
-                                .withSelection(
-                                    "${ContactsContract.Data.CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=? AND ${ContactsContract.CommonDataKinds.Phone.NUMBER}=?",
-                                    arrayOf(resolvedId, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE, oldNum)
-                                )
-                                .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newNum)
-                                .build())
-                        }
+                val resolvedId = if (contact.id.toLongOrNull() != null) contact.id else (resolveLookupKey(contact.id) ?: contact.id)
+                contact.phoneNumbers.forEachIndexed { i, oldNum ->
+                    val newNum = updatedNumbers[i]
+                    if (newNum != oldNum) {
+                        ops.add(ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+                            .withSelection(
+                                "${ContactsContract.Data.CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=? AND ${ContactsContract.CommonDataKinds.Phone.NUMBER}=?",
+                                arrayOf(resolvedId, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE, oldNum)
+                            )
+                            .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newNum)
+                            .build())
                     }
                 }
             }
@@ -2262,210 +2139,6 @@ class ContactsRepository(
         } catch (e: Exception) {
             Log.e("ContactsRepository", "Error: \${e.message}", e)
         }
-    }
-
-    override fun makeContactPrivate(contactId: String) {
-        try {
-            val contact = getContactById(contactId) ?: return
-            if (contact.isPrivate) return
-
-            val safePhotoUri = persistPhotoLocally(contact.photoUri)
-            val privateContact = contact.copy(isPrivate = true, photoUri = safePhotoUri)
-            val localId = privateContactDao.insert(PrivateContactEntity.fromContact(privateContact))
-
-            if (localId > 0) {
-                deleteContactInternal(contactId, false)
-            }
-        } catch (t: Throwable) {
-            android.util.Log.e("ContactsRepo", "Error making contact private: $contactId", t)
-        }
-    }
-
-    override fun makeContactPublic(contactId: String) {
-        try {
-            val contact = getContactById(contactId) ?: return
-            if (!contact.isPrivate) return
-
-            val (saved, newId) = saveContactWithResult(contact.copy(id = "", isPrivate = false))
-            if (saved) {
-                deleteContactInternal(contactId, false)
-            }
-        } catch (t: Throwable) {
-            android.util.Log.e("ContactsRepo", "Error making contact public: $contactId", t)
-        }
-    }
-
-    override fun exportPrivateContacts(uri: Uri) {
-        val privateContacts = privateContactDao.getAll().map { it.toContact() }
-        val vcfContent = buildString {
-            privateContacts.forEach { contact ->
-                append("BEGIN:VCARD\n")
-                append("VERSION:3.0\n")
-                append("FN:${contact.name}\n")
-                if (!contact.nickname.isNullOrBlank()) {
-                    append("NICKNAME:${contact.nickname}\n")
-                }
-                contact.phoneNumbers.forEach { append("TEL;TYPE=CELL:$it\n") }
-                contact.emails.forEach { append("EMAIL;TYPE=HOME:$it\n") }
-                contact.addresses.forEach { append("ADR;TYPE=HOME:;;$it;;;;\n") }
-                contact.events.forEach { event ->
-                    if (event.date.isNotBlank()) {
-                        when (event.type) {
-                            ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY -> append("BDAY:${event.date}\n")
-                            ContactsContract.CommonDataKinds.Event.TYPE_ANNIVERSARY -> append("ANNIVERSARY:${event.date}\n")
-                            else -> append("X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;${event.date};${event.type};;;0\n")
-                        }
-                    }
-                }
-                contact.organizations.filter { it.company.isNotBlank() }.forEach { org ->
-                    append("ORG:${org.company}")
-                    if (!org.department.isNullOrBlank()) append(";${org.department}")
-                    append("\n")
-                    if (!org.title.isNullOrBlank()) append("TITLE:${org.title}\n")
-                }
-                contact.websites.filter { it.url.isNotBlank() }.forEach { website ->
-                    append("URL:${website.url}\n")
-                }
-                contact.relations.filter { it.name.isNotBlank() }.forEach { relation ->
-                    append("RELATED:${relation.name}\n")
-                }
-                if (!contact.notes.isNullOrBlank()) {
-                    append("NOTE:${contact.notes.replace("\n", "\\n")}\n")
-                }
-                append("END:VCARD\n")
-            }
-        }
-        try {
-            context.contentResolver.openOutputStream(uri)?.use {
-                it.write(vcfContent.toByteArray())
-            }
-        } catch (e: Exception) {
-            Log.e("ContactsRepository", "Error: \${e.message}", e)
-        }
-    }
-
-    override fun importPrivateContacts(uri: Uri) {
-        try {
-            val content = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: return
-            val vCards = content.split(Regex("BEGIN:VCARD", RegexOption.IGNORE_CASE))
-            vCards.forEach { vCard ->
-                if (vCard.isBlank()) return@forEach
-                var name = ""
-                var nickname: String? = null
-                var notes: String? = null
-                val numbers = mutableListOf<String>()
-                val emails = mutableListOf<String>()
-                val addresses = mutableListOf<String>()
-                val events = mutableListOf<ContactEvent>()
-                val organizations = mutableListOf<OrganizationEntry>()
-                val websites = mutableListOf<WebsiteEntry>()
-                val relations = mutableListOf<RelationEntry>()
-
-                vCard.lines().forEach { rawLine ->
-                    val line = rawLine.trim()
-                    if (!line.contains(":")) return@forEach
-                    val propKey = line.substringBefore(":").substringBefore(";").substringAfterLast(".").uppercase()
-                    val propVal = line.substringAfter(":").trim()
-                    if (propVal.isBlank()) return@forEach
-
-                    when (propKey) {
-                        "FN" -> name = propVal
-                        "NICKNAME" -> nickname = propVal
-                        "TEL" -> {
-                            val cleanNum = propVal.removePrefix("tel:").removePrefix("TEL:").trim()
-                            if (cleanNum.isNotBlank()) numbers.add(cleanNum)
-                        }
-                        "EMAIL" -> {
-                            val cleanEmail = propVal.removePrefix("mailto:").removePrefix("MAILTO:").trim()
-                            if (cleanEmail.isNotBlank()) emails.add(cleanEmail)
-                        }
-                        "ADR" -> {
-                            val formattedAddr = propVal.split(";").map { it.trim() }.filter { it.isNotBlank() }.joinToString(", ")
-                            if (formattedAddr.isNotBlank()) addresses.add(formattedAddr)
-                        }
-                        "BDAY" -> {
-                            events.add(ContactEvent(ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY, null, propVal))
-                        }
-                        "ANNIVERSARY" -> {
-                            events.add(ContactEvent(ContactsContract.CommonDataKinds.Event.TYPE_ANNIVERSARY, null, propVal))
-                        }
-                        "ORG" -> {
-                            // ORG may carry "company;department" per RFC 6350 §6.6.4
-                            val parts = propVal.split(";").map { it.trim() }
-                            val company = parts.getOrNull(0)?.takeIf { it.isNotBlank() } ?: return@forEach
-                            val department = parts.getOrNull(1)?.takeIf { it.isNotBlank() }
-                            organizations.add(OrganizationEntry(company = company, department = department))
-                        }
-                        "TITLE" -> {
-                            if (organizations.isNotEmpty()) {
-                                organizations[organizations.size - 1] =
-                                    organizations.last().copy(title = propVal)
-                            } else {
-                                organizations.add(OrganizationEntry(company = "", title = propVal))
-                            }
-                        }
-                        "URL" -> {
-                            websites.add(WebsiteEntry(url = propVal))
-                        }
-                        "RELATED" -> {
-                            // RELATED value may carry parameters after a ";" — keep the name only
-                            val relatedName = propVal.substringBefore(";").trim()
-                            if (relatedName.isNotBlank()) relations.add(RelationEntry(name = relatedName))
-                        }
-                        "NOTE" -> {
-                            notes = propVal.replace("\\n", "\n")
-                        }
-                    }
-                }
-
-                val effectiveOrganizations = organizations.filter { it.company.isNotBlank() || !it.title.isNullOrBlank() }
-
-                if (name.isNotBlank() || numbers.isNotEmpty() || emails.isNotEmpty()) {
-                    saveContact(Contact(
-                        id = "0",
-                        name = if (name.isBlank()) numbers.firstOrNull() ?: emails.firstOrNull() ?: unknownLabel else name,
-                        nickname = nickname,
-                        phoneNumbers = numbers,
-                        emails = emails,
-                        addresses = addresses,
-                        events = events,
-                        organizations = effectiveOrganizations,
-                        websites = websites,
-                        relations = relations,
-                        notes = notes,
-                        isPrivate = true
-                    ))
-                }
-            }
-        } catch (e: Exception) {
-            Log.e("ContactsRepository", "Error: \${e.message}", e)
-        }
-    }
-
-    override fun setContactHidden(contactId: String, isHidden: Boolean) {
-        if (contactId.startsWith("p")) {
-            val id = contactId.substring(1).toLongOrNull() ?: return
-            privateContactDao.setHidden(id, isHidden)
-        }
-    }
-
-    override fun getHiddenNumbers(): List<String> {
-        return try {
-            privateContactDao.getAll()
-                .filter { it.isHidden }
-                .flatMap { entity ->
-                    runCatching { Json.decodeFromString<List<String>>(entity.phoneNumbersJson) }
-                        .getOrDefault(emptyList())
-                }
-        } catch (e: Exception) {
-            emptyList()
-        }
-    }
-
-    override fun isNumberHidden(number: String): Boolean {
-        if (number.isBlank()) return false
-        val clean = number.replace(" ", "")
-        return getHiddenNumbers().any { areNumbersEqual(it, clean) }
     }
 
     override fun getTrashedContacts(): List<TrashedContactEntity> {

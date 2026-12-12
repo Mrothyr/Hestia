@@ -101,9 +101,6 @@ class ContactsViewModel(
     private val _isMerging = MutableStateFlow(false)
     val isMerging: StateFlow<Boolean> = _isMerging.asStateFlow()
 
-    private val _hiddenContactsVisible = MutableStateFlow(preferenceManager.isHiddenContactsVisible())
-    val hiddenContactsVisible: StateFlow<Boolean> = _hiddenContactsVisible.asStateFlow()
-
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
@@ -115,9 +112,6 @@ class ContactsViewModel(
 
     private val _selectedAccount = MutableStateFlow<Account?>(null)
     val selectedAccount = _selectedAccount.asStateFlow()
-
-    private val _showPrivateOnly = MutableStateFlow(false)
-    val showPrivateOnly = _showPrivateOnly.asStateFlow()
 
     private val _showLocalOnly = MutableStateFlow(false)
     val showLocalOnly = _showLocalOnly.asStateFlow()
@@ -139,7 +133,6 @@ class ContactsViewModel(
     val filteredContacts = combine(
         _allContacts,
         _selectedAccount,
-        _showPrivateOnly,
         _showLocalOnly,
         _visibleAccounts,
         _sortOrder,
@@ -148,13 +141,12 @@ class ContactsViewModel(
         @Suppress("UNCHECKED_CAST")
         val contacts = args[0] as List<Contact>
         val account = args[1] as Account?
-        val privateOnly = args[2] as Boolean
-        val localOnly = args[3] as Boolean
+        val localOnly = args[2] as Boolean
         @Suppress("UNCHECKED_CAST")
-        val visibleAccounts = args[4] as Set<String>?
-        val sortOrder = args[5] as Int
+        val visibleAccounts = args[3] as Set<String>?
+        val sortOrder = args[4] as Int
         @Suppress("UNCHECKED_CAST")
-        val availableAccountsList = args[6] as List<Account>
+        val availableAccountsList = args[5] as List<Account>
 
         // Filter out own_profile tagged contacts from normal list
         val ownProfileIds = _ownProfileContactIds.value
@@ -162,30 +154,25 @@ class ContactsViewModel(
             else contacts.filter { it.id !in ownProfileIds }
 
         val baseFiltered = when {
-            privateOnly -> nonProfileContacts.filter { it.isPrivate }
-            localOnly -> nonProfileContacts.filter { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccountsList) }
+            localOnly -> nonProfileContacts.filter { ContactUtils.isContactLocal(it, availableAccountsList) }
             account == null -> {
                 if (visibleAccounts == null) nonProfileContacts
                 else nonProfileContacts.filter { contact ->
-                    if (contact.isPrivate) {
-                        true
-                    } else {
-                        val isLocal = ContactUtils.isContactLocal(contact, availableAccountsList)
-                        val isLocalVisible = isLocal && visibleAccounts.contains("local|local")
-                        val hasVisibleAccount = contact.linkedAccounts.any { acc ->
-                            if (ContactUtils.isLocalAccount(acc.type, acc.name, availableAccountsList)) {
-                                visibleAccounts.contains("local|local")
-                            } else {
-                                visibleAccounts.contains("${acc.type}|${acc.name}")
-                            }
-                        }
-                        val isPrimaryVisible = if (contact.accountType == null || ContactUtils.isLocalAccount(contact.accountType, contact.accountName, availableAccountsList)) {
+                    val isLocal = ContactUtils.isContactLocal(contact, availableAccountsList)
+                    val isLocalVisible = isLocal && visibleAccounts.contains("local|local")
+                    val hasVisibleAccount = contact.linkedAccounts.any { acc ->
+                        if (ContactUtils.isLocalAccount(acc.type, acc.name, availableAccountsList)) {
                             visibleAccounts.contains("local|local")
                         } else {
-                            visibleAccounts.contains("${contact.accountType}|${contact.accountName}")
+                            visibleAccounts.contains("${acc.type}|${acc.name}")
                         }
-                        isLocalVisible || hasVisibleAccount || isPrimaryVisible
                     }
+                    val isPrimaryVisible = if (contact.accountType == null || ContactUtils.isLocalAccount(contact.accountType, contact.accountName, availableAccountsList)) {
+                        visibleAccounts.contains("local|local")
+                    } else {
+                        visibleAccounts.contains("${contact.accountType}|${contact.accountName}")
+                    }
+                    isLocalVisible || hasVisibleAccount || isPrimaryVisible
                 }
             }
             else -> nonProfileContacts.filter { contact ->
@@ -282,10 +269,7 @@ class ContactsViewModel(
     private fun fetchContactsInternal() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val result = contactsRepo.getContacts(
-                    includePrivate = true,
-                    includeHidden = preferenceManager.isHiddenContactsVisible()
-                )
+                val result = contactsRepo.getContacts()
                 val filteredResult = if (recentlyDeletedIds.isEmpty()) {
                     result
                 } else {
@@ -362,15 +346,6 @@ class ContactsViewModel(
     fun selectAccount(account: Account?) {
         _selectedAccount.value = account
         if (account != null) {
-            _showPrivateOnly.value = false
-            _showLocalOnly.value = false
-        }
-    }
-
-    fun setShowPrivateOnly(show: Boolean) {
-        _showPrivateOnly.value = show
-        if (show) {
-            _selectedAccount.value = null
             _showLocalOnly.value = false
         }
     }
@@ -379,7 +354,6 @@ class ContactsViewModel(
         _showLocalOnly.value = show
         if (show) {
             _selectedAccount.value = null
-            _showPrivateOnly.value = false
         }
     }
 
@@ -440,10 +414,8 @@ class ContactsViewModel(
             val isNew = contact.id.isEmpty() || contact.id == "0" || contact.id == "null"
             val (success, savedId) = contactsRepo.saveContactWithResult(contact)
             if (success) {
-                if (!contact.isPrivate) {
-                    preferenceManager.setString(PreferenceManager.KEY_LAST_USED_ACCOUNT_NAME, contact.accountName)
-                    preferenceManager.setString(PreferenceManager.KEY_LAST_USED_ACCOUNT_TYPE, contact.accountType)
-                }
+                preferenceManager.setString(PreferenceManager.KEY_LAST_USED_ACCOUNT_NAME, contact.accountName)
+                preferenceManager.setString(PreferenceManager.KEY_LAST_USED_ACCOUNT_TYPE, contact.accountType)
 
                 val finalId = savedId ?: contact.id
                 val updatedContact = contact.copy(id = finalId)
@@ -614,14 +586,9 @@ class ContactsViewModel(
 
     fun moveContacts(contactIds: List<String>, account: Account?) {
         val idSet = contactIds.toSet()
-        val isPrivateMove = account?.type == "net.meekorah.hestia.private" || account?.name == "private"
         _allContacts.value = _allContacts.value.map { contact ->
             if (contact.id in idSet) {
-                if (isPrivateMove) {
-                    contact.copy(isPrivate = true, accountName = null, accountType = null)
-                } else {
-                    contact.copy(accountName = account?.name, accountType = account?.type, isPrivate = false)
-                }
+                contact.copy(accountName = account?.name, accountType = account?.type)
             } else contact
         }
         viewModelScope.launch(Dispatchers.IO) {
@@ -718,58 +685,6 @@ class ContactsViewModel(
             }
             fetchContacts()
             _standardizeProgress.value = null
-        }
-    }
-
-    fun makeContactPrivate(contactId: String) {
-        _allContacts.value = _allContacts.value.map {
-            if (it.id == contactId) it.copy(isPrivate = true) else it
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.makeContactPrivate(contactId)
-            scheduleRefresh(delayMs = 500)
-        }
-    }
-
-    fun makeContactPublic(contactId: String) {
-        _allContacts.value = _allContacts.value.map {
-            if (it.id == contactId) it.copy(isPrivate = false) else it
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.makeContactPublic(contactId)
-            scheduleRefresh(delayMs = 500)
-        }
-    }
-
-    fun exportPrivateContacts(uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.exportPrivateContacts(uri)
-        }
-    }
-
-    fun importPrivateContacts(uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.importPrivateContacts(uri)
-            fetchContacts()
-        }
-    }
-
-    fun toggleHiddenContactsVisible(): Boolean {
-        val newState = !preferenceManager.isHiddenContactsVisible()
-        preferenceManager.setHiddenContactsVisible(newState)
-        _hiddenContactsVisible.value = newState
-        fetchContacts()
-        return newState
-    }
-
-    fun isNumberHidden(number: String): Boolean {
-        return contactsRepo.isNumberHidden(number)
-    }
-
-    fun setContactHidden(contactId: String, isHidden: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.setContactHidden(contactId, isHidden)
-            fetchContacts()
         }
     }
 

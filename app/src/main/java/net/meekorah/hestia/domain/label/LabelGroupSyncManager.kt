@@ -45,11 +45,8 @@ class LabelGroupSyncManager(
         try {
             lastSyncTime = now
 
-            // 1. Load non-private contacts and compute labels
-            val contacts = contactsRepo.getContacts(
-                includePrivate = false,
-                includeHidden = false
-            )
+            // 1. Load contacts and compute labels
+            val contacts = contactsRepo.getContacts()
             val ctx = ProviderContext(
                 webCommunities = preferenceManager.getWebCommunities()
             )

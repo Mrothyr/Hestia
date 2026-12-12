@@ -48,7 +48,6 @@ object ContactUtils {
     }
 
     fun isContactLocal(contact: Contact, availableAccounts: List<Account> = emptyList()): Boolean {
-        if (contact.isPrivate) return false
         if (isLocalAccount(contact.accountType, contact.accountName, availableAccounts)) return true
         if (contact.linkedAccounts.any { isLocalAccount(it.type, it.name, availableAccounts) }) return true
 
@@ -566,7 +565,6 @@ object ContactUtils {
                     compareByDescending<Contact> { it.photoUri != null }
                         .thenByDescending { it.phoneNumbers.size }
                         .thenByDescending { it.emails.size }
-                        .thenByDescending { !it.isPrivate }
                         .thenBy { it.id }
                 )
             }

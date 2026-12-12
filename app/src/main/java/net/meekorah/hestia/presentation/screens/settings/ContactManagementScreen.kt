@@ -68,13 +68,11 @@ import org.koin.compose.viewmodel.koinActivityViewModel
 sealed class StorageTarget(val id: String, val displayName: String) {
     fun getLocalizedName(context: Context): String = when (this) {
         is LocalMemory -> context.getString(R.string.storage_device)
-        is PrivateStorage -> context.getString(R.string.storage_private_vault)
         is SimCard -> context.getString(R.string.storage_sim_card_format, account.name)
         is CloudAccount -> account.name
     }
 
     object LocalMemory : StorageTarget("local", "Device")
-    object PrivateStorage : StorageTarget("private", "Private Storage (App Vault)")
     data class SimCard(val account: Account) : StorageTarget("sim_${account.name}", "SIM Card (${account.name})")
     data class CloudAccount(val account: Account) : StorageTarget("account_${account.name}_${account.type}", account.name)
 }
@@ -107,8 +105,7 @@ fun ContactManagementScreen(
     // Storage Mover State
     val storageTargets = remember(availableAccounts) {
         val list = mutableListOf<StorageTarget>(
-            StorageTarget.LocalMemory,
-            StorageTarget.PrivateStorage
+            StorageTarget.LocalMemory
         )
         availableAccounts.forEach { acc ->
             if (acc.type.contains("sim", ignoreCase = true)) {
@@ -123,7 +120,7 @@ fun ContactManagementScreen(
     var selectedSourceStorage by remember { mutableStateOf<StorageTarget>(StorageTarget.LocalMemory) }
     var selectedDestStorage by remember {
         mutableStateOf<StorageTarget>(
-            storageTargets.firstOrNull { it is StorageTarget.CloudAccount } ?: StorageTarget.PrivateStorage
+            storageTargets.firstOrNull { it is StorageTarget.CloudAccount } ?: StorageTarget.LocalMemory
         )
     }
     var showMoveSelectionDialog by remember { mutableStateOf(false) }
@@ -132,16 +129,15 @@ fun ContactManagementScreen(
     // Filter contacts belonging to selected source storage
     val sourceContacts = remember(allContacts, selectedSourceStorage, availableAccounts) {
         when (val src = selectedSourceStorage) {
-            is StorageTarget.LocalMemory -> allContacts.filter { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccounts) }
-            is StorageTarget.PrivateStorage -> allContacts.filter { it.isPrivate }
+            is StorageTarget.LocalMemory -> allContacts.filter { ContactUtils.isContactLocal(it, availableAccounts) }
             is StorageTarget.SimCard -> allContacts.filter { contact ->
-                !ContactUtils.isContactLocal(contact, availableAccounts) && !contact.isPrivate && (
+                !ContactUtils.isContactLocal(contact, availableAccounts) && (
                     (contact.accountName == src.account.name && contact.accountType == src.account.type) ||
                     contact.linkedAccounts.any { it.name == src.account.name && it.type == src.account.type }
                 )
             }
             is StorageTarget.CloudAccount -> allContacts.filter { contact ->
-                !ContactUtils.isContactLocal(contact, availableAccounts) && !contact.isPrivate && (
+                !ContactUtils.isContactLocal(contact, availableAccounts) && (
                     (contact.accountName == src.account.name && contact.accountType == src.account.type) ||
                     contact.linkedAccounts.any { it.name == src.account.name && it.type == src.account.type }
                 )
@@ -151,16 +147,15 @@ fun ContactManagementScreen(
 
     val destContactsCount = remember(allContacts, selectedDestStorage, availableAccounts) {
         when (val dst = selectedDestStorage) {
-            is StorageTarget.LocalMemory -> allContacts.count { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccounts) }
-            is StorageTarget.PrivateStorage -> allContacts.count { it.isPrivate }
+            is StorageTarget.LocalMemory -> allContacts.count { ContactUtils.isContactLocal(it, availableAccounts) }
             is StorageTarget.SimCard -> allContacts.count { contact ->
-                !ContactUtils.isContactLocal(contact, availableAccounts) && !contact.isPrivate && (
+                !ContactUtils.isContactLocal(contact, availableAccounts) && (
                     (contact.accountName == dst.account.name && contact.accountType == dst.account.type) ||
                     contact.linkedAccounts.any { it.name == dst.account.name && it.type == dst.account.type }
                 )
             }
             is StorageTarget.CloudAccount -> allContacts.count { contact ->
-                !ContactUtils.isContactLocal(contact, availableAccounts) && !contact.isPrivate && (
+                !ContactUtils.isContactLocal(contact, availableAccounts) && (
                     (contact.accountName == dst.account.name && contact.accountType == dst.account.type) ||
                     contact.linkedAccounts.any { it.name == dst.account.name && it.type == dst.account.type }
                 )
@@ -169,10 +164,9 @@ fun ContactManagementScreen(
     }
 
     // Counts by storage
-    val localCount = remember(allContacts, availableAccounts) { allContacts.count { !it.isPrivate && ContactUtils.isContactLocal(it, availableAccounts) } }
-    val privateCount = remember(allContacts) { allContacts.count { it.isPrivate } }
-    val simCount = remember(allContacts, availableAccounts) { allContacts.count { !it.isPrivate && !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) == true } }
-    val cloudCount = remember(allContacts, availableAccounts) { allContacts.count { !it.isPrivate && !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) != true } }
+    val localCount = remember(allContacts, availableAccounts) { allContacts.count { ContactUtils.isContactLocal(it, availableAccounts) } }
+    val simCount = remember(allContacts, availableAccounts) { allContacts.count { !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) == true } }
+    val cloudCount = remember(allContacts, availableAccounts) { allContacts.count { !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) != true } }
 
     Scaffold(
         topBar = {
@@ -257,13 +251,6 @@ fun ContactManagementScreen(
                             label = stringResource(R.string.storage_sim),
                             count = simCount,
                             containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-                        )
-                        StorageCountChip(
-                            modifier = Modifier.weight(1f),
-                            icon = Icons.Outlined.Lock,
-                            label = stringResource(R.string.storage_private),
-                            count = privateCount,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
                         )
                     }
                     }
@@ -664,7 +651,6 @@ fun ContactManagementScreen(
     if (showMoveAllConfirmDialog) {
         val targetAccount = when (val dest = selectedDestStorage) {
             is StorageTarget.LocalMemory -> Pair(null, null)
-            is StorageTarget.PrivateStorage -> Pair("private", "net.meekorah.hestia.private")
             is StorageTarget.SimCard -> Pair(dest.account.name, dest.account.type)
             is StorageTarget.CloudAccount -> Pair(dest.account.name, dest.account.type)
         }
@@ -732,7 +718,6 @@ fun ContactManagementScreen(
                 showMoveSelectionDialog = false
                 val targetAccount = when (val dest = selectedDestStorage) {
                     is StorageTarget.LocalMemory -> Pair(null, null)
-                    is StorageTarget.PrivateStorage -> Pair("private", "net.meekorah.hestia.private")
                     is StorageTarget.SimCard -> Pair(dest.account.name, dest.account.type)
                     is StorageTarget.CloudAccount -> Pair(dest.account.name, dest.account.type)
                 }
@@ -921,7 +906,6 @@ fun StorageTargetCard(
     var expanded by remember { mutableStateOf(false) }
     val icon = when (target) {
         is StorageTarget.LocalMemory -> Icons.Outlined.PhoneAndroid
-        is StorageTarget.PrivateStorage -> Icons.Outlined.Lock
         is StorageTarget.SimCard -> Icons.Outlined.SimCard
         is StorageTarget.CloudAccount -> Icons.Outlined.Cloud
     }
@@ -1041,7 +1025,6 @@ fun StorageTargetCard(
                     leadingIcon = {
                         val optIcon = when (option) {
                             is StorageTarget.LocalMemory -> Icons.Outlined.PhoneAndroid
-                            is StorageTarget.PrivateStorage -> Icons.Outlined.Lock
                             is StorageTarget.SimCard -> Icons.Outlined.SimCard
                             is StorageTarget.CloudAccount -> Icons.Outlined.Cloud
                         }

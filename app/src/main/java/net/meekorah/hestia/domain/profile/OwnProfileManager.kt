@@ -7,8 +7,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.provider.ContactsContract
 import android.util.Log
-import net.meekorah.hestia.data.db.ProfileSyncStateDao
-import net.meekorah.hestia.data.db.ProfileSyncStateEntity
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.hestia.util.ContactUtils
@@ -17,7 +15,6 @@ import net.meekorah.hestia.util.PreferenceManager
 class OwnProfileManager(
     private val context: Context,
     private val contactsRepo: IContactsRepository,
-    private val syncStateDao: ProfileSyncStateDao,
     private val preferenceManager: PreferenceManager
 ) {
     companion object {
@@ -78,7 +75,7 @@ class OwnProfileManager(
             val systemProfile = contactsRepo.getOwnProfile()
             val systemHash = systemProfile?.let { ProfileContentHasher.computeHash(it) } ?: ""
 
-            val storedStates = syncStateDao.getAll().associateBy { it.sourceKey }
+            val storedStates = preferenceManager.getProfileSyncStates()
             val storedProfileHash = storedStates[SOURCE_KEY_PROFILE]?.contentHash ?: ""
 
             val profileChanged = systemHash.isNotEmpty() && systemHash != storedProfileHash
@@ -469,12 +466,6 @@ class OwnProfileManager(
     }
 
     private fun saveHash(sourceKey: String, hash: String) {
-        syncStateDao.upsert(
-            ProfileSyncStateEntity(
-                sourceKey = sourceKey,
-                contentHash = hash,
-                lastSyncedAt = System.currentTimeMillis()
-            )
-        )
+        preferenceManager.setProfileSyncState(sourceKey, hash)
     }
 }

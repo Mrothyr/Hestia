@@ -149,7 +149,6 @@ fun ContactEditScreen(
     var notes by remember { mutableStateOf("") }
     var photoUri by remember { mutableStateOf<String?>(null) }
     var selectedAccount by remember { mutableStateOf<Account?>(null) }
-    var isPrivate by remember { mutableStateOf(false) }
 
     val phones = remember {
         mutableStateListOf(
@@ -202,7 +201,6 @@ fun ContactEditScreen(
                 nickname = existing.nickname ?: ""
                 notes = existing.notes ?: ""
                 photoUri = existing.photoUri
-                isPrivate = existing.isPrivate
 
                 phones.clear()
                 val existingPhones = existing.phones.ifEmpty {
@@ -294,7 +292,7 @@ fun ContactEditScreen(
 
     LaunchedEffect(availableAccounts) {
         if (contactId != null && contactId != "0" && contactId != "null") {
-            if (selectedAccount == null && !isPrivate) {
+            if (selectedAccount == null) {
                 val existing = contactsVM.getFullContactById(contactId)
                 if (existing != null) {
                     selectedAccount = availableAccounts.find {
@@ -435,10 +433,8 @@ fun ContactEditScreen(
                                     photoUri = photoUri,
                                     isFavorite = loadedExistingContact?.isFavorite ?: false,
                                     customRingtone = loadedExistingContact?.customRingtone,
-                                    accountName = if (isPrivate) null else selectedAccount?.name,
-                                    accountType = if (isPrivate) null else selectedAccount?.type,
-                                    isPrivate = isPrivate,
-                                    isHidden = loadedExistingContact?.isHidden ?: false,
+                                    accountName = selectedAccount?.name,
+                                    accountType = selectedAccount?.type,
                                     notes = notes.ifBlank { null }
                                 )
                                 val success = contactsVM.saveContact(contactToSave)
@@ -618,7 +614,6 @@ fun ContactEditScreen(
                         FormaListItem(
                             headline = stringResource(R.string.contact_edit_save_to_account),
                             supporting = when {
-                                isPrivate -> stringResource(R.string.contact_edit_private_storage)
                                 selectedAccount != null -> ContactUtils.getFriendlyAccountName(
                                     context,
                                     selectedAccount!!
@@ -627,7 +622,6 @@ fun ContactEditScreen(
                                 else -> stringResource(R.string.label_local_memory)
                             },
                             leadingIcon = when {
-                                isPrivate -> Icons.Default.Lock
                                 selectedAccount != null -> ContactUtils.getAccountIcon(selectedAccount!!)
                                 else -> Icons.Default.CloudOff
                             },
@@ -636,13 +630,10 @@ fun ContactEditScreen(
                         )
 
                         if (showPicker) {
-                            val privateTitle = stringResource(R.string.contact_edit_private_storage)
-                            val privateDesc = stringResource(R.string.contact_edit_private_storage_description)
                             val localTitle = stringResource(R.string.label_local_memory)
 
-                            val accountOptions = remember(availableAccounts, privateTitle, localTitle) {
+                            val accountOptions = remember(availableAccounts, localTitle) {
                                 listOf(
-                                    ("private" to "") to Triple(privateTitle, privateDesc, Icons.Default.Lock),
                                     ("local" to "") to Triple(localTitle, "", Icons.Default.CloudOff)
                                 ) + availableAccounts.map { acc ->
                                     (acc.name to acc.type) to Triple(
@@ -663,28 +654,20 @@ fun ContactEditScreen(
                                 itemIcon = { option -> option.second.third },
                                 isSelected = { option ->
                                     when (option.first.first) {
-                                        "private" -> isPrivate && option.first.second.isEmpty()
-                                        "local" -> !isPrivate && selectedAccount == null && option.first.second.isEmpty()
-                                        else -> !isPrivate && selectedAccount?.name == option.first.first && selectedAccount?.type == option.first.second
+                                        "local" -> selectedAccount == null && option.first.second.isEmpty()
+                                        else -> selectedAccount?.name == option.first.first && selectedAccount?.type == option.first.second
                                     }
                                 },
                                 onItemSelected = { selectedOption ->
                                     when {
-                                        selectedOption.first.first == "private" && selectedOption.first.second.isEmpty() -> {
-                                            selectedAccount = null
-                                            isPrivate = true
-                                        }
-
                                         selectedOption.first.first == "local" && selectedOption.first.second.isEmpty() -> {
                                             selectedAccount = null
-                                            isPrivate = false
                                         }
 
                                         else -> {
                                             selectedAccount = availableAccounts.find {
                                                 it.name == selectedOption.first.first && it.type == selectedOption.first.second
                                             }
-                                            isPrivate = false
                                         }
                                     }
                                     showPicker = false

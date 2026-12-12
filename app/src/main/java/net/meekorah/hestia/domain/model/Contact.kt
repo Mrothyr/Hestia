@@ -99,8 +99,6 @@ data class Contact(
     val customRingtone: String? = null,
     val accountName: String? = null,
     val accountType: String? = null,
-    val isPrivate: Boolean = false,
-    val isHidden: Boolean = false,
     val isOwnProfile: Boolean = false,
     val notes: String? = null,
     val linkedAccounts: List<AccountEntry> = emptyList(),

@@ -18,6 +18,12 @@ data class TagOverride(
     val hidden: Boolean = false
 )
 
+@Serializable
+data class ProfileSyncState(
+    val contentHash: String,
+    val lastSyncedAt: Long
+)
+
 class PreferenceManager(context: Context) {
     private val prefs: SharedPreferences = run {
         val deviceContext = context.createDeviceProtectedStorageContext()
@@ -259,9 +265,6 @@ class PreferenceManager(context: Context) {
     fun isContactsTrashEnabled(): Boolean = getBoolean(KEY_CONTACTS_TRASH_ENABLED, true)
     fun setContactsTrashEnabled(enabled: Boolean) = setBoolean(KEY_CONTACTS_TRASH_ENABLED, enabled)
 
-    fun isHiddenContactsVisible(): Boolean = getBoolean(KEY_HIDDEN_CONTACTS_VISIBLE, false)
-    fun setHiddenContactsVisible(visible: Boolean) = setBoolean(KEY_HIDDEN_CONTACTS_VISIBLE, visible)
-
     fun isShowContactSectionHeaders(): Boolean = getBoolean(KEY_SHOW_CONTACT_SECTION_HEADERS, true)
     fun setShowContactSectionHeaders(enabled: Boolean) {
         setBoolean(KEY_SHOW_CONTACT_SECTION_HEADERS, enabled)
@@ -312,6 +315,21 @@ class PreferenceManager(context: Context) {
 
     fun getOwnProfileContactId(): String? = getString(KEY_OWN_PROFILE_CONTACT_ID, null)
     fun setOwnProfileContactId(contactId: String?) = setString(KEY_OWN_PROFILE_CONTACT_ID, contactId)
+
+    fun getProfileSyncStates(): Map<String, ProfileSyncState> {
+        val json = getString(KEY_PROFILE_SYNC_STATE, null) ?: return emptyMap()
+        return try {
+            Json.decodeFromString<Map<String, ProfileSyncState>>(json)
+        } catch (e: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun setProfileSyncState(sourceKey: String, contentHash: String) {
+        val states = getProfileSyncStates().toMutableMap()
+        states[sourceKey] = ProfileSyncState(contentHash, System.currentTimeMillis())
+        setString(KEY_PROFILE_SYNC_STATE, Json.encodeToString(states))
+    }
 
     // ── Predictive back ─────────────────────────────────────────────────
 
@@ -655,9 +673,6 @@ class PreferenceManager(context: Context) {
         const val KEY_CONTACT_SORT_ORDER = "contact_sort_order"
         const val KEY_CONTACT_DISPLAY_ORDER = "contact_display_order"
 
-        // ── Hidden contacts ─────────────────────────────────────────────
-        const val KEY_HIDDEN_CONTACTS_VISIBLE = "hidden_contacts_visible"
-
         // ── Contact backup ──────────────────────────────────────────────
         const val KEY_CONTACT_BACKUP_ENCRYPTION = "contact_backup_encryption"
         const val KEY_CONTACT_AUTO_BACKUP_ENCRYPTION = "contact_auto_backup_encryption"
@@ -688,6 +703,7 @@ class PreferenceManager(context: Context) {
         // ── Own profile sync ─────────────────────────────────────────────
         const val KEY_OWN_PROFILE_SYNC_ENABLED = "own_profile_sync_enabled"
         const val KEY_OWN_PROFILE_CONTACT_ID = "own_profile_contact_id"
+        private const val KEY_PROFILE_SYNC_STATE = "profile_sync_state"
 
         // ── Excluded keys for backup ────────────────────────────────────
         val EXCLUDED_KEYS = setOf(
@@ -719,7 +735,6 @@ class PreferenceManager(context: Context) {
             KEY_PREDICTIVE_BACK_ENABLED to true,
             KEY_SHOW_CARDS to true,
             KEY_SHOW_CONTACT_SECTION_HEADERS to true,
-            KEY_HIDDEN_CONTACTS_VISIBLE to false,
             KEY_CONTACT_BACKUP_ENCRYPTION to false,
             KEY_CONTACT_AUTO_BACKUP_ENCRYPTION to false,
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,

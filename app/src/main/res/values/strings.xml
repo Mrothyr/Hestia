@@ -162,10 +162,7 @@
     <string name="settings_start_tab_supporting">Which tab opens when you launch the app</string>
 
     <!-- Contacts list -->
-    <string name="contact_filter_private">Private</string>
     <string name="contact_move_to_storage">Move to Storage</string>
-    <string name="contact_move_private_storage_title">Private Storage</string>
-    <string name="contact_move_private_storage_supporting">App-only storage</string>
     <string name="contact_move_local_memory_supporting">Device only</string>
     <string name="contacts_permission_rationale">To show your contact list, Hestia needs permission to access your contacts.</string>
     <string name="contacts_available_count">%1$d contacts available</string>
@@ -207,8 +204,6 @@
     <string name="contact_share_text">Name: %1$s\nPhone: %2$s</string>
     <string name="contact_qr_code">QR Code</string>
     <string name="contact_qr_code_description">Show contact QR code</string>
-    <string name="contact_move_to_public_storage">Move to Public Storage</string>
-    <string name="contact_move_to_private_storage">Move to Private Storage</string>
     <string name="contact_visible_to_other_apps">Make visible to other apps</string>
     <string name="contact_hidden_from_other_apps">Hide from other apps</string>
     <string name="contact_remove_from_device">Remove this contact from device</string>
@@ -216,8 +211,6 @@
     <string name="contact_delete_dialog_message">Are you sure you want to delete this contact? This action cannot be undone.</string>
     <string name="contact_personalization_title">Personalization</string>
     <string name="contact_privacy_title">Privacy &amp; Security</string>
-    <string name="contact_hide_completely">Hide Contact Completely</string>
-    <string name="contact_unhide">Unhide Contact</string>
     <string name="contact_no_notes_title">No notes yet</string>
     <string name="contact_no_notes_description">Add a note or reminder for this contact</string>
     <string name="contact_block">Block contact</string>
@@ -234,9 +227,7 @@
     <string name="contact_edit_title">Edit Contact</string>
     <string name="contact_edit_account_header">Account</string>
     <string name="contact_edit_save_to_account">Save to Account</string>
-    <string name="contact_edit_private_storage">Private Storage (App Only)</string>
     <string name="contact_edit_select_account_title">Select Account</string>
-    <string name="contact_edit_private_storage_description">Not visible to other apps</string>
     <string name="contact_edit_identity_header">Identity</string>
     <string name="contact_edit_full_name">Full Name</string>
     <string name="contact_edit_first_name">First name</string>
@@ -614,8 +605,6 @@
     <string name="settings_contact_section_headers">Show alphabetical section headers</string>
     <string name="settings_contact_section_headers_supporting">Display letter headers (A, B, C) separating contact groups in the list</string>
     <string name="settings_manage_storage">Storage</string>
-    <string name="settings_manage_private_contacts">Private Storage</string>
-    <string name="settings_manage_private_contacts_supporting">Manage contacts stored in private app storage</string>
     <string name="settings_manage_visibility">Contact Visibility</string>
     <string name="settings_manage_visibility_supporting">Choose which accounts to show in your list</string>
     <string name="settings_manage_quick_fixes">Quick Fixes</string>
@@ -633,12 +622,6 @@
     <string name="settings_visibility_accounts_header">Accounts</string>
     <string name="settings_visibility_local_memory_supporting">Contacts stored on device</string>
     <string name="settings_visibility_reset_all">Reset to Show All</string>
-
-    <!-- Settings > Private storage -->
-    <string name="settings_private_title">Private Storage</string>
-    <string name="settings_private_empty">No contacts in private storage found</string>
-    <string name="settings_private_manage_hint">Manage contacts stored in private storage</string>
-    <string name="settings_private_contacts_count">Secured Contacts (%1$d)</string>
 
     <!-- Trash -->
     <string name="contacts_trash_title">Trash</string>
@@ -695,8 +678,6 @@
     <string name="contact_management_select_storage">Select Storage</string>
     <string name="contact_management_search_contacts">Search contacts</string>
     <string name="contact_management_move_count">Move (%1$d)</string>
-    <string name="contact_management_private_vault_title">Private Storage Vault</string>
-    <string name="contact_management_private_vault_supporting">Manage secret local contacts stored strictly in app database</string>
     <string name="contact_mgmt_total_contacts">Total Contacts</string>
     <string name="contact_mgmt_duplicates_empty_desc">All contact names, phone numbers, and emails are unique.</string>
     <string name="contact_mgmt_merge_desc">Combine redundant details and keep clean contacts.</string>
@@ -715,21 +696,10 @@
 
     <!-- Storage labels -->
     <string name="storage_device">Device</string>
-    <string name="storage_private_vault">Private Storage (App Vault)</string>
     <string name="storage_sim_card_format">SIM Card (%1$s)</string>
     <string name="storage_local">Local</string>
     <string name="storage_cloud">Cloud</string>
     <string name="storage_sim">SIM</string>
-    <string name="storage_private">Private</string>
-
-    <!-- Private contacts -->
-    <string name="private_contacts_move_to_public">Move to public device contacts database</string>
-    <string name="private_contacts_secret_code_updated">Secret code settings updated</string>
-    <string name="private_contacts_secret_code_label">Secret Code</string>
-    <string name="private_contacts_move_to_account">Move to Account</string>
-    <string name="private_contacts_no_search_results">No private contacts match \"%1$s\"</string>
-    <string name="private_vault_unhide_in_vault">Unhide in Vault</string>
-    <string name="private_vault_hide_completely">Hide Completely</string>
 
     <!-- Settings > About -->
     <string name="about_title">About</string>
@@ -898,26 +868,10 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="loc_delete_all">Delete All</string>
     <string name="loc_refresh">Refresh</string>
     <string name="loc_dismiss">Dismiss</string>
-    <string name="loc_private_storage">Private Storage</string>
-    <string name="loc_secret_dialpad_vault_stored_only_in_app_memory">Secret vault \u2022 Stored only in app memory</string>
-    <string name="loc_select_contacts_for_private_storage">Select Contacts for Private Storage</string>
-    <string name="loc_move_to_private_storage">Move to Private Storage</string>
-    <string name="loc_add_contacts_to_vault">Add Contacts to Vault</string>
-    <string name="loc_import_vcf">Import VCF</string>
-    <string name="loc_export_vcf">Export VCF</string>
-    <string name="loc_vault_access_security">Vault Access &amp; Security</string>
-    <string name="loc_hide_from_settings">Hide from Settings</string>
-    <string name="loc_remove_private_storage_from_the_settings_menu_accessible_only_via_secr">Remove Private Storage from the settings menu</string>
-    <string name="loc_pick_contacts_for_vault">Pick Contacts for Vault</string>
-    <string name="loc_permanently_delete_selectedcontactids_size_selected_contact_s_from_pri">Permanently delete %1$d selected contact(s) from private storage?</string>
-    <string name="loc_security_protection">Security &amp; Protection</string>
     <string name="loc_selectedcontactids_size_selected">%1$d selected</string>
-    <string name="loc_privatecontacts_size_secured">%1$d secured</string>
-    <string name="loc_stored_locally_in_kallisto_s_sandboxed_vault_hidden_from_whatsapp_and_syst">Stored locally in Hestia\'s sandboxed vault \u2022 Hidden from WhatsApp and system apps</string>
     <string name="loc_contacts_count">Contacts (%1$d)</string>
     <string name="loc_favorites_count">Favorites (%1$d)</string>
     <string name="loc_granted">Granted</string>
-    <string name="loc_private_storage_hidden">Private Storage (Hidden)</string>
     <string name="loc_manage_storage_tools">Manage storage &amp; tools</string>
     <string name="loc_haptic_feedback_on_scrolling">Haptic Feedback on Scrolling</string>
     <string name="loc_subtle_tactile_tick_when_scrolling_past_contact_section_headers">Subtle tactile tick when scrolling past contact section headers</string>

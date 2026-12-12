@@ -29,14 +29,12 @@ val appModule = module {
             HestiaDatabase::class.java,
             "hestia_database"
         ).allowMainThreadQueries()
-            .addMigrations(HestiaDatabase.MIGRATION_1_2)
+            .addMigrations(HestiaDatabase.MIGRATION_1_2, HestiaDatabase.MIGRATION_2_3, HestiaDatabase.MIGRATION_3_4)
             .build()
     }
-    single { get<HestiaDatabase>().privateContactDao() }
     single { get<HestiaDatabase>().trashedContactDao() }
-    single { get<HestiaDatabase>().profileSyncStateDao() }
 
-    single { ContactsRepository(androidContext(), get(), get()) }
+    single { ContactsRepository(androidContext(), get()) }
     single<IContactsRepository> { get<ContactsRepository>() }
     single {
         PreferenceManager(androidContext())
@@ -55,7 +53,7 @@ val appModule = module {
         )
     }
     single { ContactBackupManager(get(), get()) }
-    single { OwnProfileManager(androidContext(), get(), get(), get()) }
+    single { OwnProfileManager(androidContext(), get(), get()) }
     single { LabelGroupSyncManager(androidContext(), get(), get(), get()) }
     viewModel { ContactsViewModel(get(), get(), get(), androidContext(), get(), get(), get()) }
     viewModel { BackupViewModel(get(), get(), get()) }

@@ -89,7 +89,6 @@ fun ContactSelectionScreen(
     val filteredContacts = remember(allContacts, searchQuery, selectedFilterTab, displayOrder) {
         var list = when (selectedFilterTab) {
             1 -> allContacts.filter { it.isFavorite }
-            2 -> allContacts.filter { it.isPrivate }
             else -> allContacts
         }
         if (searchQuery.isNotBlank()) {
@@ -441,15 +440,6 @@ fun ContactSelectionScreen(
                                 onClick = { selectedFilterTab = 1 },
                                 leadingIcon = { Icon(Icons.Outlined.Star, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             )
-                            val privCount = remember(allContacts) { allContacts.count { it.isPrivate } }
-                            if (privCount > 0) {
-                                HestiaFilterChip(
-                                    label = "${stringResource(R.string.contact_filter_private)} ($privCount)",
-                                    selected = selectedFilterTab == 2,
-                                    onClick = { selectedFilterTab = 2 },
-                                    leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                )
-                            }
                         }
                     }
 
@@ -636,7 +626,7 @@ fun ContactSelectionScreen(
                                         } else null,
                                         avatarName = formattedName,
                                         photoUri = contact.photoUri,
-                                        badgeIcon = if (contact.isFavorite) Icons.Outlined.Star else if (contact.isPrivate) Icons.Outlined.Lock else null,
+                                        badgeIcon = if (contact.isFavorite) Icons.Outlined.Star else null,
                                         badgeColor = if (contact.isFavorite) MaterialTheme.colorScheme.primary else null,
                                         selected = isSelected,
                                         onClick = {

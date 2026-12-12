@@ -219,7 +219,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     }
 
     val toggleFavoriteWithPermission: (Contact) -> Unit = { contact ->
-        if (contact.isPrivate || ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
             contactsVM.toggleFavorite(contact)
         } else {
             pendingFavContact = contact
