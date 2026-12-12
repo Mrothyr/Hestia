@@ -3,7 +3,7 @@ package net.meekorah.hestia.domain.label
 import androidx.compose.runtime.Immutable
 
 enum class LabelSource {
-    COMMUNITY, MESSENGER, CITY, COUNTRY, ORGANIZATION, ACCOUNT
+    COMMUNITY, MESSENGER, CITY, COUNTRY, ORGANIZATION, ACCOUNT, GROUP
 }
 
 @Immutable

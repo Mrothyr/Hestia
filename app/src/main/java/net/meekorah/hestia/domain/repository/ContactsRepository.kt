@@ -361,6 +361,132 @@ class ContactsRepository(
             }
         } catch (e: Exception) {}
 
+        // Batch query: Organizations
+        val orgMap = mutableMapOf<String, MutableList<OrganizationEntry>>()
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.Organization.COMPANY,
+                    ContactsContract.CommonDataKinds.Organization.TITLE,
+                    ContactsContract.CommonDataKinds.Organization.DEPARTMENT
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.Organization.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Data.CONTACT_ID)
+                val companyIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Organization.COMPANY)
+                val titleIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Organization.TITLE)
+                val deptIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Organization.DEPARTMENT)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(idIdx) ?: continue
+                    val company = cursor.getString(companyIdx)?.trim()?.ifBlank { null } ?: continue
+                    val title = if (titleIdx != -1) cursor.getString(titleIdx)?.trim()?.ifBlank { null } else null
+                    val dept = if (deptIdx != -1) cursor.getString(deptIdx)?.trim()?.ifBlank { null } else null
+                    orgMap.getOrPut(id) { mutableListOf() }.add(OrganizationEntry(company, title, dept))
+                }
+            }
+        } catch (e: Exception) {}
+
+        // Batch query: Addresses
+        val addressMap = mutableMapOf<String, MutableList<PostalAddressEntry>>()
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS,
+                    ContactsContract.CommonDataKinds.StructuredPostal.TYPE,
+                    ContactsContract.CommonDataKinds.StructuredPostal.LABEL,
+                    ContactsContract.CommonDataKinds.StructuredPostal.STREET,
+                    ContactsContract.CommonDataKinds.StructuredPostal.CITY,
+                    ContactsContract.CommonDataKinds.StructuredPostal.REGION,
+                    ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE,
+                    ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.StructuredPostal.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Data.CONTACT_ID)
+                val fmtIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS)
+                val typeIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.TYPE)
+                val labelIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.LABEL)
+                val streetIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.STREET)
+                val cityIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.CITY)
+                val regionIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.REGION)
+                val postcodeIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.POSTCODE)
+                val countryIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.StructuredPostal.COUNTRY)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(idIdx) ?: continue
+                    val formatted = cursor.getString(fmtIdx)?.trim()?.ifBlank { null } ?: ""
+                    val type = if (typeIdx != -1) cursor.getInt(typeIdx) else ContactsContract.CommonDataKinds.StructuredPostal.TYPE_HOME
+                    val label = if (labelIdx != -1) cursor.getString(labelIdx)?.trim()?.ifBlank { null } else null
+                    val street = if (streetIdx != -1) cursor.getString(streetIdx)?.trim()?.ifBlank { null } else null
+                    val city = if (cityIdx != -1) cursor.getString(cityIdx)?.trim()?.ifBlank { null } else null
+                    val region = if (regionIdx != -1) cursor.getString(regionIdx)?.trim()?.ifBlank { null } else null
+                    val postcode = if (postcodeIdx != -1) cursor.getString(postcodeIdx)?.trim()?.ifBlank { null } else null
+                    val country = if (countryIdx != -1) cursor.getString(countryIdx)?.trim()?.ifBlank { null } else null
+                    addressMap.getOrPut(id) { mutableListOf() }.add(
+                        PostalAddressEntry(formatted, type, label, street, city, region, postcode, country)
+                    )
+                }
+            }
+        } catch (e: Exception) {}
+
+        // Batch query: Groups
+        val groupIdToName = mutableMapOf<Long, String>()
+        try {
+            contentResolver.query(
+                ContactsContract.Groups.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Groups._ID,
+                    ContactsContract.Groups.TITLE,
+                    ContactsContract.Groups.DELETED
+                ),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Groups._ID)
+                val titleIdx = cursor.getColumnIndex(ContactsContract.Groups.TITLE)
+                val deletedIdx = cursor.getColumnIndex(ContactsContract.Groups.DELETED)
+                while (cursor.moveToNext()) {
+                    val deleted = if (deletedIdx != -1) cursor.getInt(deletedIdx) else 0
+                    if (deleted != 0) continue
+                    val groupId = cursor.getLong(idIdx)
+                    val title = cursor.getString(titleIdx)?.trim() ?: continue
+                    if (title.isBlank() || title.startsWith("Hestia:")) continue
+                    groupIdToName[groupId] = title
+                }
+            }
+        } catch (e: Exception) {}
+
+        val groupsMap = mutableMapOf<String, MutableList<String>>()
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Data.CONTACT_ID)
+                val groupRowIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID)
+                while (cursor.moveToNext()) {
+                    val contactId = cursor.getString(idIdx) ?: continue
+                    val groupRowId = cursor.getLong(groupRowIdx)
+                    val groupName = groupIdToName[groupRowId] ?: continue
+                    groupsMap.getOrPut(contactId) { mutableListOf() }.add(groupName)
+                }
+            }
+        } catch (e: Exception) {}
+
         val finalList = list.map { contact ->
             val nameData = structuredNameMap[contact.id]
             val nickname = nicknameMap[contact.id]
@@ -399,7 +525,11 @@ class ContactsRepository(
                 middleName = effectiveMiddle,
                 familyName = effectiveFamily,
                 suffix = sanitized.suffix,
-                nickname = nickname ?: contact.nickname
+                nickname = nickname ?: contact.nickname,
+                organizations = orgMap[contact.id] ?: contact.organizations,
+                addressEntries = addressMap[contact.id] ?: contact.addressEntries,
+                addresses = (addressMap[contact.id] ?: emptyList()).map { it.address },
+                groups = groupsMap[contact.id] ?: emptyList()
             )
         }
 

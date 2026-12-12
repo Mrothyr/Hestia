@@ -103,7 +103,8 @@ data class Contact(
     val isHidden: Boolean = false,
     val isOwnProfile: Boolean = false,
     val notes: String? = null,
-    val linkedAccounts: List<AccountEntry> = emptyList()
+    val linkedAccounts: List<AccountEntry> = emptyList(),
+    val groups: List<String> = emptyList()
 ) {
     val formattedDisplayName: String
         get() {

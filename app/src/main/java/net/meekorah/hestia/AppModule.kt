@@ -13,6 +13,7 @@ import net.meekorah.hestia.domain.label.CityLabelProvider
 import net.meekorah.hestia.domain.label.CommunityLabelProvider
 import net.meekorah.hestia.domain.label.CountryLabelProvider
 import net.meekorah.hestia.domain.label.MessengerLabelProvider
+import net.meekorah.hestia.domain.label.GroupLabelProvider
 import net.meekorah.hestia.domain.label.OrganizationLabelProvider
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
@@ -49,7 +50,8 @@ val appModule = module {
                 CityLabelProvider(),
                 CountryLabelProvider(),
                 OrganizationLabelProvider(),
-                AccountLabelProvider()
+                AccountLabelProvider(),
+                GroupLabelProvider()
             )
         )
     }
