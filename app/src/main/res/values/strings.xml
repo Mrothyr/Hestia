@@ -1015,6 +1015,10 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="label_group_cleanup_confirm">Remove</string>
     <string name="label_group_cleanup_dismiss">Keep</string>
 
+    <!-- Contacts count -->
+    <string name="contacts_count_pill">%1$d contacts</string>
+    <string name="contacts_one_pill">1 contact</string>
+
     <!-- Contacts view mode -->
     <string name="contacts_view_list">List view</string>
     <string name="contacts_view_photo_list">Photo list view</string>
