@@ -265,6 +265,9 @@ class PreferenceManager(context: Context) {
         setBoolean(KEY_SHOW_COUNTRY_CODE, enabled)
     }
 
+    fun isTagFilteringEnabled(): Boolean = getBoolean(KEY_TAG_FILTERING_ENABLED, true)
+    fun setTagFilteringEnabled(enabled: Boolean) = setBoolean(KEY_TAG_FILTERING_ENABLED, enabled)
+
     fun isContactManagementCardEnabled(): Boolean = getBoolean(KEY_SHOW_CONTACT_MANAGEMENT_CARD, true)
     fun setContactManagementCardEnabled(enabled: Boolean) = setBoolean(KEY_SHOW_CONTACT_MANAGEMENT_CARD, enabled)
 
@@ -624,6 +627,7 @@ class PreferenceManager(context: Context) {
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
         const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
         const val KEY_LABEL_GROUP_SYNC_ENABLED = "label_group_sync_enabled"
+        const val KEY_TAG_FILTERING_ENABLED = "tag_filtering_enabled"
         const val KEY_SOCIAL_APPS_DISPLAY_MODE = "social_apps_display_mode"
 
         // ── App icon ────────────────────────────────────────────────────
@@ -672,6 +676,7 @@ class PreferenceManager(context: Context) {
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,
             KEY_SHOW_COUNTRY_CODE to true,
             KEY_SHOW_COMMUNITY_SCREENNAME to false,
+            KEY_TAG_FILTERING_ENABLED to true,
             KEY_LABEL_GROUP_SYNC_ENABLED to false,
             KEY_OWN_PROFILE_SYNC_ENABLED to true
         )

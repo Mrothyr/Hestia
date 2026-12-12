@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
@@ -93,6 +94,9 @@ fun SettingsScreen(
     }
     val showCommunityScreenName = remember(settingsState) {
         prefs.isShowCommunityScreenName()
+    }
+    val tagFilteringEnabled = remember(settingsState) {
+        prefs.isTagFilteringEnabled()
     }
     val labelGroupSyncEnabled = remember(settingsState) {
         prefs.isLabelGroupSyncEnabled()
@@ -223,6 +227,15 @@ fun SettingsScreen(
                             supporting = modeLabels.getOrElse(socialAppsDisplayMode) { modeLabels[0] },
                             leadingIcon = Icons.Outlined.Apps,
                             onClick = { showSocialAppsDisplayDialog = true }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_tag_filtering),
+                            supporting = stringResource(R.string.settings_tag_filtering_supporting),
+                            leadingIcon = Icons.Outlined.FilterList,
+                            checked = tagFilteringEnabled,
+                            onCheckedChange = { prefs.setTagFilteringEnabled(it) }
                         )
                     }
                     item {

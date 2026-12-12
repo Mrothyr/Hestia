@@ -1008,6 +1008,8 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="settings_social_apps_mode_linked">Linked only</string>
     <string name="settings_social_apps_mode_distinguish">Distinguish unlinked</string>
 
+    <string name="settings_tag_filtering">Tag filter chips</string>
+    <string name="settings_tag_filtering_supporting">Show tag-based filter chips above the contact list for quick filtering by label or account</string>
     <string name="settings_label_group_sync">Export labels as groups</string>
     <string name="settings_label_group_sync_supporting">Write messenger and community labels as contact groups visible to other apps</string>
     <string name="label_group_cleanup_title">Remove Hestia groups?</string>

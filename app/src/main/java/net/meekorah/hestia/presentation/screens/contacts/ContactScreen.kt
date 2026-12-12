@@ -75,7 +75,18 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import net.meekorah.hestia.domain.label.SyntheticLabelEngine
+import net.meekorah.hestia.domain.label.ProviderContext
+import net.meekorah.hestia.domain.label.SyntheticLabel
+import net.meekorah.forma.component.FormaFilterChip
 
+private data class ContactTag(
+    val id: String,
+    val displayName: String,
+    val count: Int
+)
 
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -105,6 +116,15 @@ fun ContactScreenContent(
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var viewMode by rememberSaveable { mutableIntStateOf(prefs.getContactsViewMode()) }
+    val labelEngine = koinInject<SyntheticLabelEngine>()
+    val settingsState by prefs.settingsChanged.collectAsState()
+    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
+    val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
+    var selectedTagIds by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(tagFilteringEnabled) {
+        if (!tagFilteringEnabled) selectedTagIds = emptySet()
+    }
 
     // Scroll direction tracking — branch on active scroll state
     var scrollingUp by remember { mutableStateOf(true) }
@@ -154,8 +174,48 @@ fun ContactScreenContent(
 
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val contacts by contactsVM.filteredContacts.collectAsState()
+
+    val contactLabelsMap = remember(contacts, providerCtx) {
+        labelEngine.computeAllLabels(contacts, providerCtx)
+    }
+
+    val tagFilteredContacts = remember(contacts, selectedTagIds, contactLabelsMap) {
+        if (selectedTagIds.isEmpty()) contacts
+        else contacts.filter { contact ->
+            val labels = contactLabelsMap[contact.id] ?: emptyList()
+            selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
+        }
+    }
+
+    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds) {
+        val tagCounts = mutableMapOf<String, Pair<String, Int>>()
+        tagFilteredContacts.forEach { contact ->
+            labelEngine.computeLabelsForContact(contact, providerCtx).forEach { label ->
+                val existing = tagCounts[label.id]
+                tagCounts[label.id] = Pair(label.displayName, (existing?.second ?: 0) + 1)
+            }
+        }
+        tagCounts.entries
+            .map { (id, pair) -> ContactTag(id, pair.first, pair.second) }
+            .filter { it.id !in selectedTagIds && it.count >= 2 }
+            .sortedByDescending { it.count }
+    }
+
+    val selectedTags = remember(contacts, selectedTagIds, providerCtx) {
+        if (selectedTagIds.isEmpty()) emptyList()
+        else {
+            val tagInfo = mutableMapOf<String, String>()
+            contacts.forEach { contact ->
+                labelEngine.computeLabelsForContact(contact, providerCtx).forEach { label ->
+                    if (label.id in selectedTagIds) tagInfo.putIfAbsent(label.id, label.displayName)
+                }
+            }
+            selectedTagIds.mapNotNull { id -> tagInfo[id]?.let { name -> ContactTag(id, name, 0) } }
+        }
+    }
+
     val isSelecting = selectedIds.isNotEmpty()
-    val allSelected = contacts.isNotEmpty() && selectedIds.size >= contacts.size
+    val allSelected = tagFilteredContacts.isNotEmpty() && selectedIds.size >= tagFilteredContacts.size
 
     val batchActionBar: @Composable () -> Unit = {
         BatchActionBar(
@@ -163,7 +223,7 @@ fun ContactScreenContent(
             onClear = { selectedIds = emptySet() },
             onSelectAll = if (contacts.isNotEmpty()) {
                 {
-                    selectedIds = if (allSelected) emptySet() else contacts.map { it.id }.toSet()
+                    selectedIds = if (allSelected) emptySet() else tagFilteredContacts.map { it.id }.toSet()
                 }
             } else null,
             allSelected = allSelected,
@@ -211,6 +271,7 @@ fun ContactScreenContent(
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut()
                     ) {
+                        Column {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -286,6 +347,37 @@ fun ContactScreenContent(
                                 }
                             )
                         }
+                        if (tagFilteringEnabled && (contactTags.isNotEmpty() || selectedTags.isNotEmpty())) {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentPadding = PaddingValues(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                item {
+                                    FormaFilterChip(
+                                        label = stringResource(R.string.filter_all),
+                                        selected = selectedTagIds.isEmpty(),
+                                        onClick = { selectedTagIds = emptySet() },
+                                        isAllFilter = true
+                                    )
+                                }
+                                items(selectedTags) { tag ->
+                                    FormaFilterChip(
+                                        label = tag.displayName,
+                                        selected = true,
+                                        onClick = { selectedTagIds = selectedTagIds - tag.id }
+                                    )
+                                }
+                                items(contactTags) { tag ->
+                                    FormaFilterChip(
+                                        label = tag.displayName,
+                                        selected = false,
+                                        onClick = { selectedTagIds = selectedTagIds + tag.id }
+                                    )
+                                }
+                            }
+                        }
+                        }
                     }
                 }
             }
@@ -324,7 +416,9 @@ fun ContactScreenContent(
                         selectedIds + id
                     }
                 },
-                query = query
+                query = query,
+                selectedTagIds = selectedTagIds,
+                contactLabelsMap = contactLabelsMap
             )
 
             FormaScrollToTopButton(
@@ -565,7 +659,9 @@ fun ContactContent(
     viewMode: Int = 0,
     selectedIds: Set<String>,
     onToggleSelection: (String) -> Unit,
-    query: String = ""
+    query: String = "",
+    selectedTagIds: Set<String> = emptySet(),
+    contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap()
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
@@ -579,12 +675,20 @@ fun ContactContent(
 
     val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
-    val contacts = remember(allVmContacts, query, displayOrder) {
-        if (query.isBlank()) allVmContacts
-        else allVmContacts.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    val tagFiltered = remember(allVmContacts, selectedTagIds, contactLabelsMap) {
+        if (selectedTagIds.isEmpty()) allVmContacts
+        else allVmContacts.filter { contact ->
+            val labels = contactLabelsMap[contact.id] ?: emptyList()
+            selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
+        }
     }
-    val groupedContacts = remember(contacts, allGroupedContacts, query) {
-        if (query.isBlank()) allGroupedContacts
+
+    val contacts = remember(tagFiltered, query, displayOrder) {
+        if (query.isBlank()) tagFiltered
+        else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    }
+    val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds) {
+        if (query.isBlank() && selectedTagIds.isEmpty()) allGroupedContacts
         else {
             val contactIds = contacts.map { it.id }.toSet()
             allGroupedContacts.mapValues { (_, list) ->

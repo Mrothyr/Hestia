@@ -8,6 +8,7 @@ import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
 import net.meekorah.hestia.domain.repository.ContactsRepository
+import net.meekorah.hestia.domain.label.AccountLabelProvider
 import net.meekorah.hestia.domain.label.CityLabelProvider
 import net.meekorah.hestia.domain.label.CommunityLabelProvider
 import net.meekorah.hestia.domain.label.CountryLabelProvider
@@ -47,7 +48,8 @@ val appModule = module {
                 MessengerLabelProvider(),
                 CityLabelProvider(),
                 CountryLabelProvider(),
-                OrganizationLabelProvider()
+                OrganizationLabelProvider(),
+                AccountLabelProvider()
             )
         )
     }
