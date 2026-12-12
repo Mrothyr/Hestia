@@ -7,8 +7,12 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import net.meekorah.hestia.data.shadow.ShadowAccountManager
+import net.meekorah.hestia.data.shadow.TrashMigrationHelper
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
+import kotlin.concurrent.thread
 
 class HestiaApp : Application(), ImageLoaderFactory {
 
@@ -45,6 +49,15 @@ class HestiaApp : Application(), ImageLoaderFactory {
         startKoin {
             androidContext(this@HestiaApp)
             modules(appModule)
+        }
+
+        thread(name = "shadow-init") {
+            try {
+                get<ShadowAccountManager>().ensureAccountExists()
+                get<TrashMigrationHelper>().migrateIfNeeded()
+            } catch (e: Exception) {
+                android.util.Log.e("HestiaApp", "Shadow account init failed", e)
+            }
         }
 
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

@@ -17,6 +17,9 @@ import net.meekorah.hestia.domain.label.GroupLabelProvider
 import net.meekorah.hestia.domain.label.OrganizationLabelProvider
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
+import net.meekorah.hestia.data.shadow.ShadowAccountManager
+import net.meekorah.hestia.data.shadow.ShadowContactsManager
+import net.meekorah.hestia.data.shadow.TrashMigrationHelper
 import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
@@ -52,6 +55,9 @@ val appModule = module {
             )
         )
     }
+    single { ShadowAccountManager(androidContext()) }
+    single { ShadowContactsManager(androidContext(), get()) }
+    single { TrashMigrationHelper(androidContext(), get(), get()) }
     single { ContactBackupManager(get(), get()) }
     single { OwnProfileManager(androidContext(), get(), get()) }
     single { LabelGroupSyncManager(androidContext(), get(), get(), get()) }

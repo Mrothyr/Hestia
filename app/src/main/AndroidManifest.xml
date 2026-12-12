@@ -15,6 +15,17 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:node="remove"/>
 
+    <permission
+        android:name="net.meekorah.shadow.READ"
+        android:protectionLevel="signature"
+        android:label="@string/shadow_read_permission_label"
+        android:description="@string/shadow_read_permission_desc" />
+    <permission
+        android:name="net.meekorah.shadow.WRITE"
+        android:protectionLevel="signature"
+        android:label="@string/shadow_write_permission_label"
+        android:description="@string/shadow_write_permission_desc" />
+
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
@@ -137,6 +148,32 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <service
+            android:name=".data.shadow.ShadowAuthenticatorService"
+            android:exported="true"
+            android:permission="android.permission.AUTHENTICATE_ACCOUNTS">
+            <intent-filter>
+                <action android:name="android.accounts.AccountAuthenticator" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accounts.AccountAuthenticator"
+                android:resource="@xml/shadow_authenticator" />
+        </service>
+
+        <service
+            android:name=".data.shadow.ShadowSyncService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SYNC_ADAPTER">
+            <intent-filter>
+                <action android:name="android.content.SyncAdapter" />
+            </intent-filter>
+            <meta-data
+                android:name="android.content.SyncAdapter"
+                android:resource="@xml/shadow_syncadapter" />
+            <meta-data
+                android:name="android.provider.CONTACTS_STRUCTURE"
+                android:resource="@xml/shadow_contacts" />
+        </service>
     </application>
 
 </manifest>

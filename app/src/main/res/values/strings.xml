@@ -1015,4 +1015,11 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="priority_contacts_empty_title">No Priority Contacts</string>
     <string name="priority_contacts_empty_desc">Add contacts that should always ring through, even during Do Not Disturb</string>
 
+    <!-- Shadow Account -->
+    <string name="shadow_account_label">Shadow Store</string>
+    <string name="shadow_read_permission_label">Read Shadow Contacts</string>
+    <string name="shadow_read_permission_desc">Allows reading contacts stored in the shadow account.</string>
+    <string name="shadow_write_permission_label">Write Shadow Contacts</string>
+    <string name="shadow_write_permission_desc">Allows writing contacts to the shadow account.</string>
+
 </resources>

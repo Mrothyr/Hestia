@@ -90,8 +90,8 @@ class ContactsRepository(
             contentResolver.query(
                 ContactsContract.RawContacts.CONTENT_URI,
                 arrayOf(ContactsContract.RawContacts.CONTACT_ID, ContactsContract.RawContacts.ACCOUNT_NAME, ContactsContract.RawContacts.ACCOUNT_TYPE),
-                "${ContactsContract.RawContacts.DELETED} = 0",
-                null,
+                "${ContactsContract.RawContacts.DELETED} = 0 AND ${ContactsContract.RawContacts.ACCOUNT_TYPE} != ?",
+                arrayOf("net.meekorah.shadow"),
                 null
             )?.use { cursor ->
                 val idCol = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)
@@ -111,6 +111,31 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
+        }
+
+        // Collect contact IDs that ONLY have shadow raw contacts (to exclude from listing)
+        val shadowOnlyContactIds = mutableSetOf<String>()
+        try {
+            val shadowContactIds = mutableSetOf<String>()
+            contentResolver.query(
+                ContactsContract.RawContacts.CONTENT_URI,
+                arrayOf(ContactsContract.RawContacts.CONTACT_ID),
+                "${ContactsContract.RawContacts.ACCOUNT_TYPE} = ? AND ${ContactsContract.RawContacts.DELETED} = 0",
+                arrayOf("net.meekorah.shadow"),
+                null
+            )?.use { cursor ->
+                val col = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)
+                while (cursor.moveToNext()) {
+                    cursor.getString(col)?.let { shadowContactIds.add(it) }
+                }
+            }
+            // Shadow-only = has shadow raw contacts but no non-shadow raw contacts
+            for (cid in shadowContactIds) {
+                if (!rawAccountsMap.containsKey(cid)) {
+                    shadowOnlyContactIds.add(cid)
+                }
+            }
+        } catch (_: Exception) {
         }
 
         try {
@@ -134,6 +159,7 @@ class ContactsRepository(
                 while (cursor.moveToNext()) {
                     val id = cursor.getString(idIdx) ?: continue
                     if (contactsMap.containsKey(id)) continue
+                    if (shadowOnlyContactIds.contains(id)) continue
                     val rawName = cursor.getString(nameIdx)
                     val linked = rawAccountsMap[id] ?: emptyList()
                     val (primaryName, primaryType) = pickPrimaryAccount(linked, availableAccountsList)
@@ -1856,6 +1882,7 @@ class ContactsRepository(
             }
 
             val filtered = allAccounts.filter { account ->
+                if (ContactUtils.isShadowAccount(account.type)) return@filter false
                 val isSyncable = try { ContentResolver.getIsSyncable(account, ContactsContract.AUTHORITY) > 0 } catch (e: Exception) { false }
                 val matchesType = account.type in contactAccountTypes
                 val hasRawContacts = existingAccountKeys.contains("${account.name}|${account.type}")

@@ -11,8 +11,15 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.model.Contact
 
 object ContactUtils {
+    private const val SHADOW_ACCOUNT_TYPE = "net.meekorah.shadow"
+
+    fun isShadowAccount(accountType: String?): Boolean {
+        return accountType == SHADOW_ACCOUNT_TYPE
+    }
+
     fun isSyncAdapterType(accountType: String?): Boolean {
         if (accountType == null) return false
+        if (isShadowAccount(accountType)) return true
         val t = accountType.lowercase()
         return t.contains("whatsapp") || t.contains("telegram") || t.contains("viber") || t.contains("skype")
     }
