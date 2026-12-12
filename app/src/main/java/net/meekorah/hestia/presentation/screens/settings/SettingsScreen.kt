@@ -22,12 +22,10 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,6 +45,7 @@ import net.meekorah.hestia.util.getAppVersion
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSwitchListItem
+import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaSelectionDialog
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -389,25 +388,18 @@ fun SettingsScreen(
 
     // ── Label Group Cleanup Dialog ───────────────────────────────────────
     if (showLabelGroupCleanupDialog) {
-        AlertDialog(
+        FormaConfirmationDialog(
             onDismissRequest = { showLabelGroupCleanupDialog = false },
-            title = { Text(stringResource(R.string.label_group_cleanup_title)) },
-            text = { Text(stringResource(R.string.label_group_cleanup_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showLabelGroupCleanupDialog = false
-                    scope.launch(Dispatchers.IO) {
-                        labelGroupSyncManager.removeAllHestiaGroups()
-                    }
-                }) {
-                    Text(stringResource(R.string.label_group_cleanup_confirm))
+            onConfirm = {
+                showLabelGroupCleanupDialog = false
+                scope.launch(Dispatchers.IO) {
+                    labelGroupSyncManager.removeAllHestiaGroups()
                 }
             },
-            dismissButton = {
-                TextButton(onClick = { showLabelGroupCleanupDialog = false }) {
-                    Text(stringResource(R.string.label_group_cleanup_dismiss))
-                }
-            }
+            title = stringResource(R.string.label_group_cleanup_title),
+            message = stringResource(R.string.label_group_cleanup_message),
+            confirmLabel = stringResource(R.string.label_group_cleanup_confirm),
+            dismissLabel = stringResource(R.string.label_group_cleanup_dismiss)
         )
     }
 }

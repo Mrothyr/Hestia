@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Search
@@ -21,11 +19,7 @@ import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -38,9 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import net.meekorah.hestia.R
+import net.meekorah.forma.component.FormaNavigationBar
+import net.meekorah.forma.component.FormaNavigationBarItem
+import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.hestia.presentation.screens.contacts.ContactScreenContent
 import net.meekorah.hestia.presentation.screens.favorites.FavoritesScreenContent
 import com.ramcosta.composedestinations.annotation.Destination
@@ -100,24 +96,11 @@ fun MainScreen(
                     )
                 },
                 actions = {
-                    Surface(
+                    FormaTopBarIconButton(
                         onClick = { navigator.navigate(SettingsScreenDestination) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(end = 12.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Settings,
-                                contentDescription = stringResource(R.string.settings_title),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
+                        icon = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.settings_title)
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
@@ -128,12 +111,9 @@ fun MainScreen(
             )
         },
         bottomBar = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface
-            ) {
+            FormaNavigationBar {
                 tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
+                    FormaNavigationBarItem(
                         selected = selectedTab == index,
                         onClick = {
                             if (index == 2) {
@@ -146,14 +126,7 @@ fun MainScreen(
                         icon = {
                             if (selectedTab == index) tab.selectedIcon() else tab.unselectedIcon()
                         },
-                        label = { Text(tab.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        label = { Text(tab.label) }
                     )
                 }
             }
