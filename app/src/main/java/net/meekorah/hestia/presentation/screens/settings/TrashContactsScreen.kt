@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
-import net.meekorah.hestia.data.db.TrashedContactEntity
+import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.presentation.components.HestiaAvatar
 import net.meekorah.forma.component.FormaConfirmationDialog
 import com.ramcosta.composedestinations.annotation.Destination
@@ -52,7 +52,7 @@ fun TrashContactsScreen(
     val trashedContacts by viewModel.trashedContacts.collectAsState()
 
     var showEmptyTrashDialog by remember { mutableStateOf(false) }
-    var contactToDeletePermanently by remember { mutableStateOf<TrashedContactEntity?>(null) }
+    var contactToDeletePermanently by remember { mutableStateOf<ShadowContact?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.fetchTrashedContacts()
@@ -152,15 +152,18 @@ fun TrashContactsScreen(
                     }
                 }
 
-                items(trashedContacts, key = { it.localId }) { item ->
-                    val contact = remember(item.contactJson) { item.toContact() }
-                    val daysRemaining = remember(item.trashedAt) {
+                items(trashedContacts, key = { it.rawContactId }) { item ->
+                    val contact = item.contact
+                    val trashedAt = remember(item.metadata) {
+                        item.metadata["trashed_at"]?.toLongOrNull() ?: item.createdAt ?: System.currentTimeMillis()
+                    }
+                    val daysRemaining = remember(trashedAt) {
                         val thirtyDaysMs = 30L * 24 * 60 * 60 * 1000L
-                        val diff = (item.trashedAt + thirtyDaysMs) - System.currentTimeMillis()
+                        val diff = (trashedAt + thirtyDaysMs) - System.currentTimeMillis()
                         (diff / (24 * 60 * 60 * 1000L)).coerceAtLeast(0)
                     }
-                    val deletedDateStr = remember(item.trashedAt) {
-                        SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(item.trashedAt))
+                    val deletedDateStr = remember(trashedAt) {
+                        SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(trashedAt))
                     }
 
                     Surface(
@@ -175,8 +178,8 @@ fun TrashContactsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             HestiaAvatar(
-                                name = item.name,
-                                photoUri = contact?.photoUri,
+                                name = contact.formattedDisplayName,
+                                photoUri = contact.photoUri,
                                 modifier = Modifier.size(48.dp)
                             )
 
@@ -184,14 +187,14 @@ fun TrashContactsScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = item.name.ifBlank { "Unnamed" },
+                                    text = contact.formattedDisplayName.ifBlank { "Unnamed" },
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
-                                val subtitle = contact?.phoneNumbers?.firstOrNull() ?: deletedDateStr
+                                val subtitle = contact.phoneNumbers.firstOrNull() ?: deletedDateStr
                                 Text(
                                     text = subtitle,
                                     style = MaterialTheme.typography.bodySmall,
@@ -211,10 +214,10 @@ fun TrashContactsScreen(
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 IconButton(
                                     onClick = {
-                                        viewModel.restoreTrashedContact(item.localId) {
+                                        viewModel.restoreTrashedContact(item.rawContactId) {
                                             Toast.makeText(
                                                 context,
-                                                context.getString(R.string.contacts_trash_restored_toast, item.name),
+                                                context.getString(R.string.contacts_trash_restored_toast, contact.formattedDisplayName),
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
@@ -265,11 +268,11 @@ fun TrashContactsScreen(
         FormaConfirmationDialog(
             onDismissRequest = { contactToDeletePermanently = null },
             onConfirm = {
-                viewModel.permanentlyDeleteTrashedContact(item.localId)
+                viewModel.permanentlyDeleteTrashedContact(item.rawContactId)
                 contactToDeletePermanently = null
             },
             title = stringResource(R.string.contacts_trash_delete_action),
-            message = "Permanently delete \"${item.name}\"? This action cannot be undone.",
+            message = "Permanently delete \"${item.contact.formattedDisplayName}\"? This action cannot be undone.",
             confirmLabel = stringResource(R.string.action_delete),
             icon = Icons.Default.DeleteForever,
             isDestructive = true

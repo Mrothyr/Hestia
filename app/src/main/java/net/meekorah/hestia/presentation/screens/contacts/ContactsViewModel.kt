@@ -7,13 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.domain.model.Contact
-import net.meekorah.hestia.data.db.TrashedContactDao
-import net.meekorah.hestia.data.db.TrashedContactEntity
+import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.data.backup.ContactBackupManager
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.profile.OwnProfileManager
-import net.meekorah.hestia.domain.repository.ContactsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -37,7 +35,6 @@ import java.util.Collections
 class ContactsViewModel(
     private val contactsRepo: IContactsRepository,
     private val preferenceManager: PreferenceManager,
-    private val trashedContactDao: TrashedContactDao,
     private val context: android.content.Context,
     private val contactBackupManager: ContactBackupManager,
     private val ownProfileManager: OwnProfileManager,
@@ -95,8 +92,8 @@ class ContactsViewModel(
     private val _duplicateGroups = MutableStateFlow<List<List<Contact>>>(emptyList())
     val duplicateGroups: StateFlow<List<List<Contact>>> = _duplicateGroups.asStateFlow()
 
-    private val _trashedContacts = MutableStateFlow<List<TrashedContactEntity>>(emptyList())
-    val trashedContacts: StateFlow<List<TrashedContactEntity>> = _trashedContacts.asStateFlow()
+    private val _trashedContacts = MutableStateFlow<List<ShadowContact>>(emptyList())
+    val trashedContacts: StateFlow<List<ShadowContact>> = _trashedContacts.asStateFlow()
 
     private val _isMerging = MutableStateFlow(false)
     val isMerging: StateFlow<Boolean> = _isMerging.asStateFlow()
@@ -463,9 +460,9 @@ class ContactsViewModel(
         }
     }
 
-    fun restoreTrashedContact(localId: Long, onDone: (() -> Unit)? = null) {
+    fun restoreTrashedContact(rawContactId: Long, onDone: (() -> Unit)? = null) {
         viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.restoreTrashedContact(localId)
+            contactsRepo.restoreTrashedContact(rawContactId)
             _trashedContacts.value = contactsRepo.getTrashedContacts()
             fetchContacts()
             triggerAutoBackup()
@@ -475,9 +472,9 @@ class ContactsViewModel(
         }
     }
 
-    fun permanentlyDeleteTrashedContact(localId: Long) {
+    fun permanentlyDeleteTrashedContact(rawContactId: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            contactsRepo.permanentlyDeleteTrashedContact(localId)
+            contactsRepo.permanentlyDeleteTrashedContact(rawContactId)
             _trashedContacts.value = contactsRepo.getTrashedContacts()
         }
     }
@@ -505,12 +502,7 @@ class ContactsViewModel(
                 if (preferenceManager.isContactsTrashEnabled()) {
                     val fullContact = contactsRepo.getContactById(contactId)
                     if (fullContact != null) {
-                        val safePhoto = if (contactsRepo is ContactsRepository) {
-                            contactsRepo.persistPhotoLocally(fullContact.photoUri)
-                        } else {
-                            fullContact.photoUri
-                        }
-                        trashedContactDao.insert(TrashedContactEntity.fromContact(fullContact.copy(photoUri = safePhoto)))
+                        contactsRepo.trashContact(fullContact)
                     }
                 }
                 val currentOrder = preferenceManager.getFavoritesOrder().toMutableList()
@@ -544,16 +536,9 @@ class ContactsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 if (preferenceManager.isContactsTrashEnabled()) {
-                    val toTrash = contactIds.mapNotNull { contactsRepo.getContactById(it) }.map { fullContact ->
-                        val safePhoto = if (contactsRepo is ContactsRepository) {
-                            contactsRepo.persistPhotoLocally(fullContact.photoUri)
-                        } else {
-                            fullContact.photoUri
-                        }
-                        fullContact.copy(photoUri = safePhoto)
-                    }
-                    if (toTrash.isNotEmpty()) {
-                        trashedContactDao.insertAll(toTrash.map { TrashedContactEntity.fromContact(it) })
+                    for (id in contactIds) {
+                        val fullContact = contactsRepo.getContactById(id) ?: continue
+                        contactsRepo.trashContact(fullContact)
                     }
                 }
                 contactsRepo.deleteContacts(contactIds)

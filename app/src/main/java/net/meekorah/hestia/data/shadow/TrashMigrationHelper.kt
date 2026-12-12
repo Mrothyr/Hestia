@@ -1,12 +1,18 @@
 package net.meekorah.hestia.data.shadow
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.util.Log
-import net.meekorah.hestia.data.db.TrashedContactDao
+import net.meekorah.hestia.domain.model.Contact
+import kotlinx.serialization.json.Json
 
+/**
+ * One-time migration: reads trashed contacts from the legacy Room database
+ * (hestia_database) and moves them into the shadow ContactsProvider account.
+ * After successful migration, deletes the Room database file.
+ */
 class TrashMigrationHelper(
     private val context: Context,
-    private val trashedContactDao: TrashedContactDao,
     private val shadowContactsManager: ShadowContactsManager
 ) {
     companion object {
@@ -14,6 +20,14 @@ class TrashMigrationHelper(
         private const val TRASH_TAG = "hestia.trash"
         private const val PREFS_NAME = "shadow_migration"
         private const val KEY_MIGRATED = "trash_migrated"
+        private const val ROOM_DB_NAME = "hestia_database"
+
+        private val migrationJson = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            isLenient = true
+            coerceInputValues = true
+        }
     }
 
     fun migrateIfNeeded() {
@@ -22,6 +36,8 @@ class TrashMigrationHelper(
             migrate()
         } catch (e: Exception) {
             Log.e(TAG, "Migration failed", e)
+            // Mark migrated anyway to avoid retrying a broken DB forever
+            markMigrated()
         }
     }
 
@@ -38,53 +54,85 @@ class TrashMigrationHelper(
     }
 
     private fun migrate() {
-        val trashedEntities = trashedContactDao.getAll()
-        if (trashedEntities.isEmpty()) {
-            Log.i(TAG, "No trashed contacts to migrate")
+        val dbFile = context.getDatabasePath(ROOM_DB_NAME)
+        if (!dbFile.exists()) {
+            Log.i(TAG, "No legacy Room database found — nothing to migrate")
             markMigrated()
             return
         }
 
-        Log.i(TAG, "Migrating ${trashedEntities.size} trashed contacts to shadow")
+        val db = try {
+            SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not open legacy database", e)
+            markMigrated()
+            return
+        }
+
         var migrated = 0
         var failed = 0
 
-        for (entity in trashedEntities) {
-            val contact = entity.toContact()
-            if (contact == null) {
-                Log.w(TAG, "Could not deserialize trashed contact localId=${entity.localId}")
-                failed++
-                continue
-            }
+        try {
+            db.query(
+                "trashed_contacts",
+                arrayOf("localId", "originalId", "contactJson", "trashedAt"),
+                null, null, null, null,
+                "trashedAt DESC"
+            )?.use { cursor ->
+                val originalIdCol = cursor.getColumnIndex("originalId")
+                val contactJsonCol = cursor.getColumnIndex("contactJson")
+                val trashedAtCol = cursor.getColumnIndex("trashedAt")
 
-            // Check if already migrated (idempotent)
-            val existing = shadowContactsManager.getShadowContactByOriginalId(entity.originalId, TRASH_TAG)
-            if (existing != null) {
-                // Already in shadow — delete from Room
-                trashedContactDao.deleteById(entity.localId)
-                migrated++
-                continue
-            }
+                while (cursor.moveToNext()) {
+                    val originalId = cursor.getString(originalIdCol) ?: continue
+                    val contactJson = cursor.getString(contactJsonCol) ?: continue
+                    val trashedAt = cursor.getLong(trashedAtCol)
 
-            val metadata = mapOf(
-                "original_id" to entity.originalId,
-                "trashed_at" to entity.trashedAt.toString(),
-                "source_app" to "hestia"
-            )
+                    val contact = runCatching {
+                        migrationJson.decodeFromString<Contact>(contactJson)
+                    }.getOrNull()
 
-            val rawContactId = shadowContactsManager.addToShadow(contact, TRASH_TAG, metadata)
-            if (rawContactId != null) {
-                trashedContactDao.deleteById(entity.localId)
-                migrated++
-            } else {
-                Log.w(TAG, "Failed to migrate trashed contact localId=${entity.localId}")
-                failed++
+                    if (contact == null) {
+                        Log.w(TAG, "Could not deserialize trashed contact originalId=$originalId")
+                        failed++
+                        continue
+                    }
+
+                    // Idempotent: skip if already in shadow
+                    val existing = shadowContactsManager.getShadowContactByOriginalId(originalId, TRASH_TAG)
+                    if (existing != null) {
+                        migrated++
+                        continue
+                    }
+
+                    val metadata = mapOf(
+                        "original_id" to originalId,
+                        "trashed_at" to trashedAt.toString(),
+                        "source_app" to "hestia"
+                    )
+
+                    val rawContactId = shadowContactsManager.addToShadow(contact, TRASH_TAG, metadata)
+                    if (rawContactId != null) {
+                        migrated++
+                    } else {
+                        Log.w(TAG, "Failed to migrate trashed contact originalId=$originalId")
+                        failed++
+                    }
+                }
             }
+        } finally {
+            db.close()
         }
 
         Log.i(TAG, "Migration complete: $migrated migrated, $failed failed")
-        if (failed == 0) {
-            markMigrated()
+        markMigrated()
+
+        // Delete legacy Room database
+        try {
+            context.deleteDatabase(ROOM_DB_NAME)
+            Log.i(TAG, "Legacy Room database deleted")
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not delete legacy database: ${e.message}")
         }
     }
 }

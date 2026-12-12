@@ -1,8 +1,8 @@
 package net.meekorah.hestia.domain.`interface`
 
 import android.accounts.Account
+import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.domain.model.Contact
-import net.meekorah.hestia.data.db.TrashedContactEntity
 
 interface IContactsRepository {
     fun getContacts(): List<Contact>
@@ -20,9 +20,10 @@ interface IContactsRepository {
     fun setCustomRingtone(contactId: String, ringtoneUri: String?)
     fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)? = null)
 
-    fun getTrashedContacts(): List<TrashedContactEntity>
-    fun restoreTrashedContact(localId: Long): Boolean
-    fun permanentlyDeleteTrashedContact(localId: Long)
+    fun getTrashedContacts(): List<ShadowContact>
+    fun trashContact(contact: Contact): Boolean
+    fun restoreTrashedContact(rawContactId: Long): Boolean
+    fun permanentlyDeleteTrashedContact(rawContactId: Long)
     fun emptyTrash()
     fun pruneOldTrash()
     fun invalidateCache() {}

@@ -42,7 +42,7 @@ gelöschte oder spezielle Kontakte ablegen, ohne dass diese in normalen Kontaktl
 | `ShadowAccountManager.kt` | Account-Erstellung, Sichtbarkeits-Config, Constants |
 | `ShadowContact.kt` | Data class: rawContactId, tags, metadata, contact |
 | `ShadowContactsManager.kt` | CRUD-API für Shadow-Kontakte |
-| `TrashMigrationHelper.kt` | Einmalige Migration Room → Shadow |
+| `TrashMigrationHelper.kt` | Einmalige Migration legacy Room DB → Shadow (self-contained, liest DB direkt) |
 
 ## API-Referenz
 

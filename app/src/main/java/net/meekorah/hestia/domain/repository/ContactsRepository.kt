@@ -15,8 +15,8 @@ import net.meekorah.hestia.domain.model.ContactEvent
 import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
-import net.meekorah.hestia.data.db.TrashedContactDao
-import net.meekorah.hestia.data.db.TrashedContactEntity
+import net.meekorah.hestia.data.shadow.ShadowContact
+import net.meekorah.hestia.data.shadow.ShadowContactsManager
 import net.meekorah.hestia.domain.model.AccountEntry
 import net.meekorah.hestia.domain.model.OrganizationEntry
 import net.meekorah.hestia.domain.model.PostalAddressEntry
@@ -39,8 +39,12 @@ private data class StructuredNameData(
 
 class ContactsRepository(
     private val context: Context,
-    private val trashedContactDao: TrashedContactDao
+    private val shadowContactsManager: ShadowContactsManager
 ) : IContactsRepository {
+
+    companion object {
+        private const val TRASH_TAG = "hestia.trash"
+    }
 
     private val contentResolver: ContentResolver = context.contentResolver
     private val preferenceManager = net.meekorah.hestia.util.PreferenceManager(context)
@@ -2168,39 +2172,69 @@ class ContactsRepository(
         }
     }
 
-    override fun getTrashedContacts(): List<TrashedContactEntity> {
+    override fun getTrashedContacts(): List<ShadowContact> {
         pruneOldTrash()
         return try {
-            trashedContactDao.getAll()
+            shadowContactsManager.queryShadowContacts(TRASH_TAG)
         } catch (e: Exception) {
             emptyList()
         }
     }
 
-    override fun restoreTrashedContact(localId: Long): Boolean {
-        val entry = trashedContactDao.getById(localId) ?: return false
-        val contact = entry.toContact() ?: return false
-        val saved = saveContact(contact.copy(id = "0"))
+    override fun trashContact(contact: Contact): Boolean {
+        return try {
+            val safePhoto = persistPhotoLocally(contact.photoUri)
+            val metadata = mapOf(
+                "original_id" to contact.id,
+                "trashed_at" to System.currentTimeMillis().toString(),
+                "source_app" to "hestia"
+            )
+            shadowContactsManager.addToShadow(contact.copy(photoUri = safePhoto), TRASH_TAG, metadata) != null
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error trashing contact: ${e.message}", e)
+            false
+        }
+    }
+
+    override fun restoreTrashedContact(rawContactId: Long): Boolean {
+        val shadowContact = shadowContactsManager.queryShadowContacts(TRASH_TAG)
+            .find { it.rawContactId == rawContactId } ?: return false
+        val saved = saveContact(shadowContact.contact.copy(id = "0"))
         if (saved) {
-            trashedContactDao.deleteById(localId)
+            shadowContactsManager.removeFromShadow(rawContactId)
         }
         return saved
     }
 
-    override fun permanentlyDeleteTrashedContact(localId: Long) {
-        trashedContactDao.deleteById(localId)
+    override fun permanentlyDeleteTrashedContact(rawContactId: Long) {
+        shadowContactsManager.removeFromShadow(rawContactId)
     }
 
     override fun emptyTrash() {
-        trashedContactDao.deleteAll()
+        try {
+            val trashed = shadowContactsManager.queryShadowContacts(TRASH_TAG)
+            for (sc in trashed) {
+                shadowContactsManager.removeFromShadow(sc.rawContactId)
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error emptying trash: ${e.message}", e)
+        }
     }
 
     override fun pruneOldTrash() {
         val thirtyDaysAgo = System.currentTimeMillis() - (30L * 24 * 60 * 60 * 1000L)
         try {
-            trashedContactDao.pruneOlderThan(thirtyDaysAgo)
+            val trashed = shadowContactsManager.queryShadowContacts(TRASH_TAG)
+            for (sc in trashed) {
+                val trashedAt = sc.metadata["trashed_at"]?.toLongOrNull()
+                    ?: sc.createdAt
+                    ?: continue
+                if (trashedAt < thirtyDaysAgo) {
+                    shadowContactsManager.removeFromShadow(sc.rawContactId)
+                }
+            }
         } catch (e: Exception) {
-            Log.e("ContactsRepository", "Error: \${e.message}", e)
+            Log.e("ContactsRepository", "Error pruning old trash: ${e.message}", e)
         }
     }
 
