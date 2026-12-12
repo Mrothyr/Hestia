@@ -82,6 +82,15 @@ import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaFilterChip
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.fragment.app.FragmentActivity
+import java.util.concurrent.Executors
 
 private data class ContactTag(
     val id: String,
@@ -126,6 +135,40 @@ fun ContactScreenContent(
     var selectedTagIds by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(tagFilteringEnabled) {
         if (!tagFilteringEnabled) selectedTagIds = emptySet()
+    }
+
+    // ── Unfiltered bypass mode (swipe-left → auth) ──────────────────────
+    var bypassFilters by remember { mutableStateOf(false) }
+    var triggerAuth by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val swipeThresholdPx = with(density) { 90.dp.toPx() }
+
+    BackHandler(enabled = bypassFilters) { bypassFilters = false }
+
+    val activity = LocalContext.current as? FragmentActivity
+    val executor = remember { Executors.newSingleThreadExecutor() }
+
+    LaunchedEffect(triggerAuth) {
+        if (!triggerAuth || activity == null) return@LaunchedEffect
+        triggerAuth = false
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(activity.getString(R.string.auth_unfiltered_title))
+            .setSubtitle(activity.getString(R.string.auth_unfiltered_subtitle))
+            .setAllowedAuthenticators(BIOMETRIC_STRONG or BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+            .build()
+
+        // BiometricPrompt must be created & called on the main thread
+        activity.runOnUiThread {
+            val biometricPrompt = BiometricPrompt(activity, executor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        bypassFilters = true
+                    }
+                }
+            )
+            biometricPrompt.authenticate(promptInfo)
+        }
     }
 
     // Scroll direction tracking — branch on active scroll state
@@ -175,15 +218,34 @@ fun ContactScreenContent(
     }
 
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
-    val contacts by contactsVM.filteredContacts.collectAsState()
+    val allContactsState by contactsVM.allContacts.collectAsState()
+    val filteredContactsState by contactsVM.filteredContacts.collectAsState()
+    val contacts = if (bypassFilters) allContactsState else filteredContactsState
+
+    // ── Persistent tag filter ────────────────────────────────────────────
+    val persistentFilterMode = remember(settingsState) { prefs.getPersistentTagFilterMode() }
+    val persistentFilterIds = remember(settingsState) { prefs.getPersistentTagFilterIds() }
 
     val contactLabelsMap = remember(contacts, providerCtx, tagOverrides) {
         labelEngine.computeAllLabels(contacts, providerCtx, tagOverrides)
     }
 
-    val tagFilteredContacts = remember(contacts, selectedTagIds, contactLabelsMap) {
-        if (selectedTagIds.isEmpty()) contacts
+    val persistentFiltered = remember(contacts, persistentFilterMode, persistentFilterIds, contactLabelsMap, bypassFilters) {
+        if (bypassFilters || persistentFilterMode == 0 || persistentFilterIds.isEmpty()) contacts
         else contacts.filter { contact ->
+            val labels = contactLabelsMap[contact.id] ?: emptyList()
+            val hasMatchingTag = labels.any { it.id in persistentFilterIds }
+            when (persistentFilterMode) {
+                1 -> hasMatchingTag   // include
+                2 -> !hasMatchingTag  // exclude
+                else -> true
+            }
+        }
+    }
+
+    val tagFilteredContacts = remember(persistentFiltered, selectedTagIds, contactLabelsMap) {
+        if (selectedTagIds.isEmpty()) persistentFiltered
+        else persistentFiltered.filter { contact ->
             val labels = contactLabelsMap[contact.id] ?: emptyList()
             selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
         }
@@ -394,8 +456,63 @@ fun ContactScreenContent(
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box (
-            modifier = Modifier.padding(innerPadding).fillMaxSize()
+            modifier = Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+                .pointerInput(bypassFilters) {
+                    var totalDrag = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { totalDrag = 0f },
+                        onDragEnd = {
+                            if (totalDrag < -swipeThresholdPx && !bypassFilters) {
+                                triggerAuth = true
+                            }
+                            totalDrag = 0f
+                        },
+                        onDragCancel = { totalDrag = 0f },
+                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount }
+                    )
+                }
         ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Unfiltered mode banner
+                if (bypassFilters) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                Icons.Outlined.VisibilityOff,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text(
+                                text = stringResource(R.string.unfiltered_mode_banner),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = { bypassFilters = false },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.action_close),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
             ContactContent(
                 navigator = navigator,
                 isGranted = permState.allPermissionsGranted,
@@ -413,8 +530,10 @@ fun ContactScreenContent(
                 },
                 query = query,
                 selectedTagIds = selectedTagIds,
-                contactLabelsMap = contactLabelsMap
+                contactLabelsMap = contactLabelsMap,
+                bypassFilters = bypassFilters
             )
+            } // end Column
 
             FormaScrollToTopButton(
                 visible = showButton && selectedIds.isEmpty(),
@@ -615,7 +734,8 @@ fun ContactContent(
     onToggleSelection: (String) -> Unit,
     query: String = "",
     selectedTagIds: Set<String> = emptySet(),
-    contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap()
+    contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap(),
+    bypassFilters: Boolean = false
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
@@ -623,15 +743,34 @@ fun ContactContent(
     val isContactCardEnabled = remember(settingsState) { prefs.isContactManagementCardEnabled() }
 
     val isLoading by contactsVM.isLoading.collectAsState()
-    val allVmContacts by contactsVM.filteredContacts.collectAsState()
+    val allContactsForContent by contactsVM.allContacts.collectAsState()
+    val filteredContactsForContent by contactsVM.filteredContacts.collectAsState()
+    val allVmContacts = if (bypassFilters) allContactsForContent else filteredContactsForContent
     val allGroupedContacts by contactsVM.groupedContacts.collectAsState()
     val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
 
     val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
-    val tagFiltered = remember(allVmContacts, selectedTagIds, contactLabelsMap) {
-        if (selectedTagIds.isEmpty()) allVmContacts
+    // Apply persistent tag filter inside ContactContent too
+    val persistentFilterModeCC = remember(settingsState) { prefs.getPersistentTagFilterMode() }
+    val persistentFilterIdsCC = remember(settingsState) { prefs.getPersistentTagFilterIds() }
+
+    val persistentFilteredCC = remember(allVmContacts, persistentFilterModeCC, persistentFilterIdsCC, contactLabelsMap, bypassFilters) {
+        if (bypassFilters || persistentFilterModeCC == 0 || persistentFilterIdsCC.isEmpty()) allVmContacts
         else allVmContacts.filter { contact ->
+            val labels = contactLabelsMap[contact.id] ?: emptyList()
+            val hasMatchingTag = labels.any { it.id in persistentFilterIdsCC }
+            when (persistentFilterModeCC) {
+                1 -> hasMatchingTag
+                2 -> !hasMatchingTag
+                else -> true
+            }
+        }
+    }
+
+    val tagFiltered = remember(persistentFilteredCC, selectedTagIds, contactLabelsMap) {
+        if (selectedTagIds.isEmpty()) persistentFilteredCC
+        else persistentFilteredCC.filter { contact ->
             val labels = contactLabelsMap[contact.id] ?: emptyList()
             selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
         }

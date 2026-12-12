@@ -344,6 +344,20 @@ class PreferenceManager(context: Context) {
     fun isLabelSyncWithoutPrefix(): Boolean = getBoolean(KEY_LABEL_SYNC_WITHOUT_PREFIX, false)
     fun setLabelSyncWithoutPrefix(enabled: Boolean) = setBoolean(KEY_LABEL_SYNC_WITHOUT_PREFIX, enabled)
 
+    // ── Persistent tag filter ────────────────────────────────────────────
+
+    fun getPersistentTagFilterMode(): Int = getInt(KEY_PERSISTENT_TAG_FILTER_MODE, 0)
+    fun setPersistentTagFilterMode(mode: Int) = setInt(KEY_PERSISTENT_TAG_FILTER_MODE, mode)
+
+    fun getPersistentTagFilterIds(): Set<String> {
+        val raw = getString(KEY_PERSISTENT_TAG_FILTER_IDS, null)
+        if (raw.isNullOrBlank()) return emptySet()
+        return try { Json.decodeFromString<Set<String>>(raw) } catch (_: Exception) { emptySet() }
+    }
+    fun setPersistentTagFilterIds(ids: Set<String>) {
+        setString(KEY_PERSISTENT_TAG_FILTER_IDS, Json.encodeToString(ids))
+    }
+
     fun getSyncedLabelNames(): Set<String> {
         val raw = getString(KEY_SYNCED_LABEL_NAMES, null)
         if (raw.isNullOrBlank()) return emptySet()
@@ -692,6 +706,8 @@ class PreferenceManager(context: Context) {
         const val KEY_SYNCED_LABEL_NAMES = "synced_label_names"
         const val KEY_TAG_OVERRIDES = "tag_overrides"
         const val KEY_TAG_FILTERING_ENABLED = "tag_filtering_enabled"
+        const val KEY_PERSISTENT_TAG_FILTER_MODE = "persistent_tag_filter_mode"
+        const val KEY_PERSISTENT_TAG_FILTER_IDS = "persistent_tag_filter_ids"
         const val KEY_SOCIAL_APPS_DISPLAY_MODE = "social_apps_display_mode"
 
         // ── App icon ────────────────────────────────────────────────────
@@ -755,7 +771,8 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_BACKUP_RETENTION_COUNT to CONTACT_BACKUP_RETENTION_DEFAULT,
             KEY_SOCIAL_APPS_DISPLAY_MODE to 0,
             KEY_DEFAULT_START_TAB to 0,
-            KEY_CONTACTS_VIEW_MODE to 0
+            KEY_CONTACTS_VIEW_MODE to 0,
+            KEY_PERSISTENT_TAG_FILTER_MODE to 0
         )
 
         fun getKnownDefaultFloats(): Map<String, Float> = emptyMap()

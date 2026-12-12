@@ -143,6 +143,7 @@ dependencies {
     implementation libs.koin.android
     implementation libs.koin.compose
 
+    implementation libs.biometric
     implementation libs.coil.compose
     implementation libs.zxing.core
 

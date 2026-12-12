@@ -1015,6 +1015,18 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="priority_contacts_empty_title">No Priority Contacts</string>
     <string name="priority_contacts_empty_desc">Add contacts that should always ring through, even during Do Not Disturb</string>
 
+    <!-- Contact Filter -->
+    <string name="contact_filter_title">Contact filter</string>
+    <string name="contact_filter_supporting">Filter contacts by tags</string>
+    <string name="contact_filter_mode_off">Off</string>
+    <string name="contact_filter_mode_include">Show only contacts with selected tags</string>
+    <string name="contact_filter_mode_exclude">Hide contacts with selected tags</string>
+    <string name="contact_filter_mode_label">Filter mode</string>
+    <string name="contact_filter_select_tags">Select tags</string>
+    <string name="auth_unfiltered_title">Authentication required</string>
+    <string name="auth_unfiltered_subtitle">Verify to view all contacts</string>
+    <string name="unfiltered_mode_banner">Showing all contacts (unfiltered)</string>
+
     <!-- Shadow Account -->
     <string name="shadow_account_label">Shadow Store</string>
     <string name="shadow_read_permission_label">Read Shadow Contacts</string>

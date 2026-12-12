@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -52,6 +53,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactFilterScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
@@ -239,6 +241,14 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.FilterList,
                             checked = tagFilteringEnabled,
                             onCheckedChange = { prefs.setTagFilteringEnabled(it) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.contact_filter_title),
+                            supporting = stringResource(R.string.contact_filter_supporting),
+                            leadingIcon = Icons.Outlined.FilterAlt,
+                            onClick = { navigator.navigate(ContactFilterScreenDestination) }
                         )
                     }
                     item {
