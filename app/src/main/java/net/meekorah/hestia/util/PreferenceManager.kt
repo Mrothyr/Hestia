@@ -5,11 +5,18 @@ import android.content.SharedPreferences
 import net.meekorah.hestia.domain.model.SettingsBackupEnvelope
 import net.meekorah.hestia.domain.model.SettingsData
 import net.meekorah.hestia.domain.model.WebCommunity
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+@Serializable
+data class TagOverride(
+    val displayName: String? = null,
+    val hidden: Boolean = false
+)
 
 class PreferenceManager(context: Context) {
     private val prefs: SharedPreferences = run {
@@ -315,6 +322,45 @@ class PreferenceManager(context: Context) {
 
     fun isLabelGroupSyncEnabled(): Boolean = getBoolean(KEY_LABEL_GROUP_SYNC_ENABLED, false)
     fun setLabelGroupSyncEnabled(enabled: Boolean) = setBoolean(KEY_LABEL_GROUP_SYNC_ENABLED, enabled)
+
+    fun isLabelSyncWithoutPrefix(): Boolean = getBoolean(KEY_LABEL_SYNC_WITHOUT_PREFIX, false)
+    fun setLabelSyncWithoutPrefix(enabled: Boolean) = setBoolean(KEY_LABEL_SYNC_WITHOUT_PREFIX, enabled)
+
+    fun getSyncedLabelNames(): Set<String> {
+        val raw = getString(KEY_SYNCED_LABEL_NAMES, null)
+        if (raw.isNullOrBlank()) return emptySet()
+        return try {
+            Json.decodeFromString<Set<String>>(raw)
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    fun setSyncedLabelNames(names: Set<String>) {
+        setString(KEY_SYNCED_LABEL_NAMES, Json.encodeToString(names))
+    }
+
+    // ── Tag overrides ────────────────────────────────────────────────────
+
+    fun getTagOverrides(): Map<String, TagOverride> {
+        val raw = getString(KEY_TAG_OVERRIDES, null)
+        if (raw.isNullOrBlank()) return emptyMap()
+        return try {
+            Json.decodeFromString<Map<String, TagOverride>>(raw)
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    fun setTagOverrides(overrides: Map<String, TagOverride>) {
+        setString(KEY_TAG_OVERRIDES, Json.encodeToString(overrides))
+    }
+
+    fun setTagOverride(tagId: String, override: TagOverride) {
+        val current = getTagOverrides().toMutableMap()
+        current[tagId] = override
+        setTagOverrides(current)
+    }
 
     // ── Web Communities ──────────────────────────────────────────────────
 
@@ -627,6 +673,9 @@ class PreferenceManager(context: Context) {
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
         const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
         const val KEY_LABEL_GROUP_SYNC_ENABLED = "label_group_sync_enabled"
+        const val KEY_LABEL_SYNC_WITHOUT_PREFIX = "label_sync_without_prefix"
+        const val KEY_SYNCED_LABEL_NAMES = "synced_label_names"
+        const val KEY_TAG_OVERRIDES = "tag_overrides"
         const val KEY_TAG_FILTERING_ENABLED = "tag_filtering_enabled"
         const val KEY_SOCIAL_APPS_DISPLAY_MODE = "social_apps_display_mode"
 
@@ -678,6 +727,7 @@ class PreferenceManager(context: Context) {
             KEY_SHOW_COMMUNITY_SCREENNAME to false,
             KEY_TAG_FILTERING_ENABLED to true,
             KEY_LABEL_GROUP_SYNC_ENABLED to false,
+            KEY_LABEL_SYNC_WITHOUT_PREFIX to false,
             KEY_OWN_PROFILE_SYNC_ENABLED to true
         )
 

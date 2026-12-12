@@ -80,6 +80,7 @@ import androidx.compose.foundation.lazy.items
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabel
+import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaFilterChip
 
 private data class ContactTag(
@@ -121,6 +122,7 @@ fun ContactScreenContent(
     val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
+    val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
     var selectedTagIds by remember { mutableStateOf(emptySet<String>()) }
     LaunchedEffect(tagFilteringEnabled) {
         if (!tagFilteringEnabled) selectedTagIds = emptySet()
@@ -175,8 +177,8 @@ fun ContactScreenContent(
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val contacts by contactsVM.filteredContacts.collectAsState()
 
-    val contactLabelsMap = remember(contacts, providerCtx) {
-        labelEngine.computeAllLabels(contacts, providerCtx)
+    val contactLabelsMap = remember(contacts, providerCtx, tagOverrides) {
+        labelEngine.computeAllLabels(contacts, providerCtx, tagOverrides)
     }
 
     val tagFilteredContacts = remember(contacts, selectedTagIds, contactLabelsMap) {
@@ -187,10 +189,10 @@ fun ContactScreenContent(
         }
     }
 
-    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds) {
+    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds, tagOverrides) {
         val tagCounts = mutableMapOf<String, Pair<String, Int>>()
         tagFilteredContacts.forEach { contact ->
-            labelEngine.computeLabelsForContact(contact, providerCtx).forEach { label ->
+            labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
                 val existing = tagCounts[label.id]
                 tagCounts[label.id] = Pair(label.displayName, (existing?.second ?: 0) + 1)
             }
@@ -201,12 +203,12 @@ fun ContactScreenContent(
             .sortedByDescending { it.count }
     }
 
-    val selectedTags = remember(contacts, selectedTagIds, providerCtx) {
+    val selectedTags = remember(contacts, selectedTagIds, providerCtx, tagOverrides) {
         if (selectedTagIds.isEmpty()) emptyList()
         else {
             val tagInfo = mutableMapOf<String, String>()
             contacts.forEach { contact ->
-                labelEngine.computeLabelsForContact(contact, providerCtx).forEach { label ->
+                labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
                     if (label.id in selectedTagIds) tagInfo.putIfAbsent(label.id, label.displayName)
                 }
             }

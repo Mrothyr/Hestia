@@ -36,9 +36,8 @@ val appModule = module {
     single { get<HestiaDatabase>().trashedContactDao() }
     single { get<HestiaDatabase>().profileSyncStateDao() }
 
-    single<IContactsRepository> {
-        ContactsRepository(androidContext(), get(), get())
-    }
+    single { ContactsRepository(androidContext(), get(), get()) }
+    single<IContactsRepository> { get<ContactsRepository>() }
     single {
         PreferenceManager(androidContext())
     }

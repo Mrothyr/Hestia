@@ -1017,6 +1017,33 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="label_group_cleanup_confirm">Remove</string>
     <string name="label_group_cleanup_dismiss">Keep</string>
 
+    <!-- Tag management -->
+    <string name="settings_tag_management">Manage Tags</string>
+    <string name="settings_tag_management_supporting">Create, edit, and organize contact tags</string>
+    <string name="settings_label_sync_no_prefix">Sync labels without prefix</string>
+    <string name="settings_label_sync_no_prefix_supporting">Write synced labels as contact groups without the \"Hestia:\" prefix</string>
+    <string name="tags_title">Tags</string>
+    <string name="tags_empty_title">No Tags</string>
+    <string name="tags_empty_description">Tags will appear here as contacts are loaded</string>
+    <string name="tags_create_title">Create Tag</string>
+    <string name="tags_create_name_hint">Tag name</string>
+    <string name="tags_create_account_title">Select Account</string>
+    <string name="tags_rename_title">Rename Tag</string>
+    <string name="tags_delete_title">Delete Tag</string>
+    <string name="tags_delete_message">Delete the group \"%s\"? This will remove it from all contacts on this account.</string>
+    <string name="tags_section_groups">Groups</string>
+    <string name="tags_section_messenger">Messenger</string>
+    <string name="tags_section_community">Communities</string>
+    <string name="tags_section_city">Cities</string>
+    <string name="tags_section_country">Countries</string>
+    <string name="tags_section_organization">Organizations</string>
+    <string name="tags_section_account">Accounts</string>
+    <string name="tags_hidden">Hidden</string>
+    <string name="tags_action_rename">Rename</string>
+    <string name="tags_action_hide">Hide</string>
+    <string name="tags_action_show">Show</string>
+    <string name="tags_action_delete">Delete</string>
+
     <!-- Contacts count -->
     <string name="contacts_count_pill">%1$d contacts</string>
     <string name="contacts_one_pill">1 contact</string>

@@ -56,6 +56,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactManagement
 import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PrivateContactsScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.TagManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WebCommunitiesScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -100,6 +101,9 @@ fun SettingsScreen(
     }
     val labelGroupSyncEnabled = remember(settingsState) {
         prefs.isLabelGroupSyncEnabled()
+    }
+    val syncWithoutPrefix = remember(settingsState) {
+        prefs.isLabelSyncWithoutPrefix()
     }
     val socialAppsDisplayMode = remember(settingsState) {
         prefs.getSocialAppsDisplayMode()
@@ -256,6 +260,22 @@ fun SettingsScreen(
                             }
                         )
                     }
+                    if (labelGroupSyncEnabled) {
+                        item {
+                            FormaSwitchListItem(
+                                headline = stringResource(R.string.settings_label_sync_no_prefix),
+                                supporting = stringResource(R.string.settings_label_sync_no_prefix_supporting),
+                                leadingIcon = Icons.AutoMirrored.Outlined.Label,
+                                checked = syncWithoutPrefix,
+                                onCheckedChange = { enabled ->
+                                    prefs.setLabelSyncWithoutPrefix(enabled)
+                                    scope.launch(Dispatchers.IO) {
+                                        labelGroupSyncManager.resyncAfterPrefixChange()
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
 
@@ -279,6 +299,14 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_priority_contacts_supporting),
                             leadingIcon = Icons.Outlined.NotificationImportant,
                             onClick = { navigator.navigate(PriorityContactsScreenDestination) }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_tag_management),
+                            supporting = stringResource(R.string.settings_tag_management_supporting),
+                            leadingIcon = Icons.AutoMirrored.Outlined.Label,
+                            onClick = { navigator.navigate(TagManagementScreenDestination) }
                         )
                     }
                     item {

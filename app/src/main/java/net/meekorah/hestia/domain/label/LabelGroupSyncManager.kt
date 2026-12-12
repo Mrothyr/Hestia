@@ -78,13 +78,15 @@ class LabelGroupSyncManager(
     }
 
     /**
-     * Remove all Hestia-prefixed groups from all accounts.
+     * Remove all Hestia-managed groups from all accounts.
+     * Handles both prefixed ("Hestia: X") and unprefixed (synced label names) groups.
      * Called when feature is disabled.
      */
     fun removeAllHestiaGroups() {
         try {
             val cr = context.contentResolver
             val ops = ArrayList<ContentProviderOperation>()
+            val syncedNames = preferenceManager.getSyncedLabelNames()
 
             cr.query(
                 ContactsContract.Groups.CONTENT_URI,
@@ -97,7 +99,7 @@ class LabelGroupSyncManager(
                 val titleCol = cursor.getColumnIndex(ContactsContract.Groups.TITLE)
                 while (cursor.moveToNext()) {
                     val title = cursor.getString(titleCol) ?: continue
-                    if (title.startsWith(GROUP_PREFIX)) {
+                    if (title.startsWith(GROUP_PREFIX) || title in syncedNames) {
                         val groupId = cursor.getLong(idCol)
                         ops.add(
                             ContentProviderOperation.newDelete(
@@ -111,8 +113,25 @@ class LabelGroupSyncManager(
             }
 
             applyBatched(ops)
+            preferenceManager.setSyncedLabelNames(emptySet())
         } catch (e: Exception) {
             Log.e(TAG, "Error removing Hestia groups", e)
+        }
+    }
+
+    /**
+     * Re-sync groups after the prefix setting changes.
+     * Removes old-style groups and re-creates with the new naming convention.
+     */
+    fun resyncAfterPrefixChange() {
+        if (!preferenceManager.isLabelGroupSyncEnabled()) return
+        try {
+            // Remove all existing managed groups (both prefixed and unprefixed)
+            removeAllHestiaGroups()
+            // Re-sync with the new setting
+            performSync()
+        } catch (e: Exception) {
+            Log.e(TAG, "Error resyncing after prefix change", e)
         }
     }
 
@@ -122,8 +141,9 @@ class LabelGroupSyncManager(
     ) {
         val cr = context.contentResolver
         val ops = ArrayList<ContentProviderOperation>()
+        val withoutPrefix = preferenceManager.isLabelSyncWithoutPrefix()
 
-        // Load existing Hestia groups for this account
+        // Load existing managed groups for this account
         val existingGroups = mutableMapOf<String, Long>() // title → groupId
         cr.query(
             ContactsContract.Groups.CONTENT_URI,
@@ -136,8 +156,13 @@ class LabelGroupSyncManager(
             val titleCol = cursor.getColumnIndex(ContactsContract.Groups.TITLE)
             while (cursor.moveToNext()) {
                 val title = cursor.getString(titleCol) ?: continue
-                if (title.startsWith(GROUP_PREFIX)) {
+                if (withoutPrefix) {
+                    // In unprefixed mode, track all non-deleted groups
                     existingGroups[title] = cursor.getLong(idCol)
+                } else {
+                    if (title.startsWith(GROUP_PREFIX)) {
+                        existingGroups[title] = cursor.getLong(idCol)
+                    }
                 }
             }
         }
@@ -146,11 +171,13 @@ class LabelGroupSyncManager(
         val rawContactMap = buildRawContactMap(account)
 
         val activeGroupTitles = mutableSetOf<String>()
+        val syncedLabelDisplayNames = mutableSetOf<String>()
 
         // Per label: find/create group, diff memberships
         for ((label, contactIds) in labelToContactIds) {
-            val groupTitle = "$GROUP_PREFIX${label.displayName}"
+            val groupTitle = if (withoutPrefix) label.displayName else "$GROUP_PREFIX${label.displayName}"
             activeGroupTitles.add(groupTitle)
+            syncedLabelDisplayNames.add(label.displayName)
 
             val groupId = existingGroups[groupTitle]
                 ?: createGroup(account, groupTitle)
@@ -201,20 +228,27 @@ class LabelGroupSyncManager(
             }
         }
 
-        // Delete stale Hestia groups that have no matching label anymore
+        // Delete stale managed groups that have no matching label anymore
+        val previousSyncedNames = preferenceManager.getSyncedLabelNames()
         for ((title, groupId) in existingGroups) {
             if (title !in activeGroupTitles) {
-                ops.add(
-                    ContentProviderOperation.newDelete(
-                        ContactsContract.Groups.CONTENT_URI.buildUpon()
-                            .appendPath(groupId.toString())
-                            .build()
-                    ).build()
-                )
+                // Only delete groups we manage: prefixed ones, or unprefixed ones we previously synced
+                val isPrefixed = title.startsWith(GROUP_PREFIX)
+                val wasSynced = title in previousSyncedNames
+                if (isPrefixed || wasSynced) {
+                    ops.add(
+                        ContentProviderOperation.newDelete(
+                            ContactsContract.Groups.CONTENT_URI.buildUpon()
+                                .appendPath(groupId.toString())
+                                .build()
+                        ).build()
+                    )
+                }
             }
         }
 
         applyBatched(ops)
+        preferenceManager.setSyncedLabelNames(syncedLabelDisplayNames)
     }
 
     private fun createGroup(account: Account, title: String): Long? {

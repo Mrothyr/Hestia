@@ -437,6 +437,7 @@ class ContactsRepository(
         } catch (e: Exception) {}
 
         // Batch query: Groups
+        val syncedLabelNames = preferenceManager.getSyncedLabelNames()
         val groupIdToName = mutableMapOf<Long, String>()
         try {
             contentResolver.query(
@@ -458,7 +459,7 @@ class ContactsRepository(
                     if (deleted != 0) continue
                     val groupId = cursor.getLong(idIdx)
                     val title = cursor.getString(titleIdx)?.trim() ?: continue
-                    if (title.isBlank() || title.startsWith("Hestia:")) continue
+                    if (title.isBlank() || title.startsWith("Hestia:") || title in syncedLabelNames) continue
                     groupIdToName[groupId] = title
                 }
             }
@@ -2666,5 +2667,112 @@ class ContactsRepository(
             Log.e("ContactsRepository", "Error finding own_profile groups", e)
         }
         return groupIds
+    }
+
+    // ── Group CRUD ──────────────────────────────────────────────────────
+
+    data class GroupInfo(
+        val id: Long,
+        val title: String,
+        val accountName: String,
+        val accountType: String,
+        val memberCount: Int
+    )
+
+    fun getAllGroups(): List<GroupInfo> {
+        val groups = mutableListOf<GroupInfo>()
+        val memberCounts = mutableMapOf<Long, Int>()
+
+        // Count members per group
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID),
+                "${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val col = cursor.getColumnIndex(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID)
+                while (cursor.moveToNext()) {
+                    val gid = cursor.getLong(col)
+                    memberCounts[gid] = (memberCounts[gid] ?: 0) + 1
+                }
+            }
+        } catch (_: Exception) {}
+
+        try {
+            contentResolver.query(
+                ContactsContract.Groups.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Groups._ID,
+                    ContactsContract.Groups.TITLE,
+                    ContactsContract.Groups.ACCOUNT_NAME,
+                    ContactsContract.Groups.ACCOUNT_TYPE,
+                    ContactsContract.Groups.DELETED
+                ),
+                null, null, null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Groups._ID)
+                val titleIdx = cursor.getColumnIndex(ContactsContract.Groups.TITLE)
+                val accountNameIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_NAME)
+                val accountTypeIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_TYPE)
+                val deletedIdx = cursor.getColumnIndex(ContactsContract.Groups.DELETED)
+                while (cursor.moveToNext()) {
+                    val deleted = if (deletedIdx != -1) cursor.getInt(deletedIdx) else 0
+                    if (deleted != 0) continue
+                    val id = cursor.getLong(idIdx)
+                    val title = cursor.getString(titleIdx)?.trim() ?: continue
+                    if (title.isBlank()) continue
+                    val accountName = cursor.getString(accountNameIdx) ?: ""
+                    val accountType = cursor.getString(accountTypeIdx) ?: ""
+                    groups.add(GroupInfo(id, title, accountName, accountType, memberCounts[id] ?: 0))
+                }
+            }
+        } catch (_: Exception) {}
+
+        return groups
+    }
+
+    fun createGroup(accountName: String, accountType: String, title: String): Long? {
+        val values = ContentValues().apply {
+            put(ContactsContract.Groups.TITLE, title)
+            put(ContactsContract.Groups.ACCOUNT_NAME, accountName)
+            put(ContactsContract.Groups.ACCOUNT_TYPE, accountType)
+            put(ContactsContract.Groups.GROUP_VISIBLE, 1)
+        }
+        return try {
+            val uri = contentResolver.insert(ContactsContract.Groups.CONTENT_URI, values)
+            uri?.lastPathSegment?.toLongOrNull()
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error creating group '$title'", e)
+            null
+        }
+    }
+
+    fun deleteGroup(groupId: Long): Boolean {
+        return try {
+            val uri = ContactsContract.Groups.CONTENT_URI.buildUpon()
+                .appendPath(groupId.toString())
+                .build()
+            contentResolver.delete(uri, null, null) > 0
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error deleting group $groupId", e)
+            false
+        }
+    }
+
+    fun renameGroup(groupId: Long, newTitle: String): Boolean {
+        return try {
+            val values = ContentValues().apply {
+                put(ContactsContract.Groups.TITLE, newTitle)
+            }
+            val uri = ContactsContract.Groups.CONTENT_URI.buildUpon()
+                .appendPath(groupId.toString())
+                .build()
+            contentResolver.update(uri, values, null, null) > 0
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error renaming group $groupId", e)
+            false
+        }
     }
 }
