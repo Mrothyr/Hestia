@@ -24,7 +24,6 @@ import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import net.meekorah.hestia.presentation.theme.HestiaTheme
 import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.android.inject
@@ -146,11 +145,11 @@ open class MainActivity : ComponentActivity() {
             action == Intent.ACTION_SEARCH ||
                     action == "com.android.contacts.action.FILTER_CONTACTS" -> {
                 try {
-                    navController.navigate(SearchScreenDestination.route) {
+                    navController.navigate(MainScreenDestination.route) {
                         launchSingleTop = true
                     }
                 } catch (e: Exception) {
-                    Log.e("MainActivity", "Error navigating to search", e)
+                    Log.e("MainActivity", "Error navigating to main screen", e)
                 }
             }
         }

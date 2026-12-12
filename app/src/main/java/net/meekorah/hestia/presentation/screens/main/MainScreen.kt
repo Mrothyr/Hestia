@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.People
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -26,6 +24,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,11 +38,12 @@ import net.meekorah.forma.component.FormaNavigationBarItem
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.hestia.presentation.screens.contacts.ContactScreenContent
 import net.meekorah.hestia.presentation.screens.favorites.FavoritesScreenContent
+import net.meekorah.hestia.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.SearchScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import org.koin.compose.koinInject
 
 private data class NavTab(
     val label: String,
@@ -58,23 +58,20 @@ fun MainScreen(
     navController: NavController,
     navigator: DestinationsNavigator
 ) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val prefs = koinInject<PreferenceManager>()
+    val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(defaultTab) }
 
     val tabs = listOf(
-        NavTab(
-            label = stringResource(R.string.nav_contacts),
-            selectedIcon = { Icon(Icons.Filled.People, contentDescription = null) },
-            unselectedIcon = { Icon(Icons.Outlined.People, contentDescription = null) }
-        ),
         NavTab(
             label = stringResource(R.string.nav_favorites),
             selectedIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
             unselectedIcon = { Icon(Icons.Outlined.StarOutline, contentDescription = null) }
         ),
         NavTab(
-            label = stringResource(R.string.nav_search),
-            selectedIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-            unselectedIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }
+            label = stringResource(R.string.nav_contacts),
+            selectedIcon = { Icon(Icons.Filled.People, contentDescription = null) },
+            unselectedIcon = { Icon(Icons.Outlined.People, contentDescription = null) }
         )
     )
 
@@ -87,9 +84,8 @@ fun MainScreen(
                 title = {
                     Text(
                         text = when (selectedTab) {
-                            0 -> stringResource(R.string.nav_contacts)
-                            1 -> stringResource(R.string.nav_favorites)
-                            else -> stringResource(R.string.nav_search)
+                            0 -> stringResource(R.string.nav_favorites)
+                            else -> stringResource(R.string.nav_contacts)
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
@@ -115,14 +111,7 @@ fun MainScreen(
                 tabs.forEachIndexed { index, tab ->
                     FormaNavigationBarItem(
                         selected = selectedTab == index,
-                        onClick = {
-                            if (index == 2) {
-                                // Search tab: navigate to dedicated SearchScreen
-                                navigator.navigate(SearchScreenDestination)
-                            } else {
-                                selectedTab = index
-                            }
-                        },
+                        onClick = { selectedTab = index },
                         icon = {
                             if (selectedTab == index) tab.selectedIcon() else tab.unselectedIcon()
                         },
@@ -143,8 +132,8 @@ fun MainScreen(
                 label = "MainTabContent"
             ) { tab ->
                 when (tab) {
-                    0 -> ContactScreenContent(navigator)
-                    1 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                    0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                    1 -> ContactScreenContent(navigator)
                 }
             }
         }

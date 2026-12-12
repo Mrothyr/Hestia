@@ -12,6 +12,7 @@ import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Contacts
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderShared
 import androidx.compose.material.icons.outlined.Info
@@ -102,10 +103,15 @@ fun SettingsScreen(
     val labelGroupSyncManager = koinInject<LabelGroupSyncManager>()
     val scope = rememberCoroutineScope()
 
+    val startTab = remember(settingsState) {
+        prefs.getDefaultStartTab()
+    }
+
     var showSortOrderDialog by remember { mutableStateOf(false) }
     var showDisplayOrderDialog by remember { mutableStateOf(false) }
     var showLabelGroupCleanupDialog by remember { mutableStateOf(false) }
     var showSocialAppsDisplayDialog by remember { mutableStateOf(false) }
+    var showStartTabDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -152,6 +158,22 @@ fun SettingsScreen(
                             },
                             leadingIcon = Icons.Outlined.Badge,
                             onClick = { showDisplayOrderDialog = true }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.settings_start_tab),
+                            supporting = stringResource(R.string.settings_start_tab_supporting),
+                            leadingIcon = Icons.Outlined.Home,
+                            trailingContent = {
+                                Text(
+                                    text = if (startTab == 0) stringResource(R.string.nav_favorites)
+                                    else stringResource(R.string.nav_contacts),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            },
+                            onClick = { showStartTabDialog = true }
                         )
                     }
                     item {
@@ -383,6 +405,29 @@ fun SettingsScreen(
             },
             icon = Icons.Outlined.Apps,
             isSelected = { it == modeOptions[socialAppsDisplayMode] }
+        )
+    }
+
+    // ── Start Tab Dialog ──────────────────────────────────────────────
+    if (showStartTabDialog) {
+        val tabOptions = listOf(
+            stringResource(R.string.nav_favorites),
+            stringResource(R.string.nav_contacts)
+        )
+        FormaSelectionDialog(
+            onDismissRequest = { showStartTabDialog = false },
+            title = stringResource(R.string.settings_start_tab),
+            items = tabOptions,
+            itemLabel = { it },
+            onItemSelected = { selected ->
+                val newTab = tabOptions.indexOf(selected)
+                if (newTab >= 0) {
+                    prefs.setDefaultStartTab(newTab)
+                }
+                showStartTabDialog = false
+            },
+            icon = Icons.Outlined.Home,
+            isSelected = { it == tabOptions[startTab] }
         )
     }
 

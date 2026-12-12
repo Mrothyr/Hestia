@@ -42,11 +42,8 @@ android {
         release {
             minifyEnabled = true
             shrinkResources = true
-            if (System.getenv("KEYSTORE_PATH")) {
-                signingConfig = signingConfigs.release
-            }
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig = signingConfigs.release
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             debuggable = false
         }
         debug {

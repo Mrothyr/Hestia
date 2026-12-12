@@ -1,4 +1,5 @@
 package net.meekorah.hestia.presentation.screens.contacts
+import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 
 import android.accounts.Account
@@ -566,58 +567,40 @@ fun ContactEditScreen(
                             modifier = Modifier.offset(x = 8.dp, y = 8.dp)
                         ) {
                             if (photoUri != null) {
-                                FilledTonalIconButton(
+                                FormaTonalIconButton(
                                     onClick = { photoUri = null },
-                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                                        contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                    ),
+                                    icon = Icons.Default.Delete,
+                                    contentDescription = stringResource(R.string.action_delete),
                                     shape = CircleShape,
+                                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                    iconSize = 18.dp,
                                     modifier = Modifier.size(38.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(R.string.action_delete),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                )
 
-                                FilledTonalIconButton(
+                                FormaTonalIconButton(
                                     onClick = { cropTargetUriString = photoUri },
-                                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                    ),
+                                    icon = Icons.Default.Crop,
+                                    contentDescription = stringResource(R.string.action_crop),
                                     shape = CircleShape,
+                                    iconSize = 18.dp,
                                     modifier = Modifier.size(38.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Crop,
-                                        contentDescription = stringResource(R.string.action_crop),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                )
                             }
 
-                            FilledTonalIconButton(
+                            FormaTonalIconButton(
                                 onClick = {
                                     photoPickerLauncher.launch(
                                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                     )
                                 },
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                ),
+                                icon = Icons.Default.AddAPhoto,
                                 shape = CircleShape,
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                iconSize = 18.dp,
                                 modifier = Modifier.size(38.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AddAPhoto,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            )
                         }
                     }
                 }

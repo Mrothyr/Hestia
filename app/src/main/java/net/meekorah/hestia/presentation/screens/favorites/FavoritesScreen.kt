@@ -16,6 +16,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
@@ -40,12 +41,18 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
@@ -66,6 +73,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.rememberGridDragDropState
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -176,6 +184,26 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     val view = LocalView.current
     var showAddSheet by remember { mutableStateOf(false) }
     var isGridView by rememberSaveable { mutableStateOf(prefs.isFavoritesViewAsGrid()) }
+    var query by rememberSaveable { mutableStateOf("") }
+
+    // Scroll direction tracking for grid
+    var scrollingUp by remember { mutableStateOf(true) }
+    LaunchedEffect(gridState) {
+        var previousIndex = gridState.firstVisibleItemIndex
+        var previousOffset = gridState.firstVisibleItemScrollOffset
+        snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
+            .collect { (index, offset) ->
+                scrollingUp = if (index != previousIndex) {
+                    index < previousIndex
+                } else {
+                    offset < previousOffset
+                }
+                previousIndex = index
+                previousOffset = offset
+            }
+    }
+
+    val showSearchBar = scrollingUp || gridState.firstVisibleItemIndex == 0 || query.isNotBlank()
 
     val context = LocalContext.current
     var pendingFavContact by remember { mutableStateOf<Contact?>(null) }
@@ -229,6 +257,12 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
         }
     }
 
+    // Filtered items for search
+    val filteredItems = remember(items.toList(), query, displayOrder) {
+        if (query.isBlank()) items.toList()
+        else items.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    }
+
     var isEditing by remember { mutableStateOf(false) }
     LaunchedEffect(items.isEmpty()) {
         if (items.isEmpty()) isEditing = false
@@ -261,6 +295,67 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
+        // Collapsible search bar
+        AnimatedVisibility(
+            visible = showSearchBar,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Box(modifier = Modifier.weight(1f)) {
+                        if (query.isEmpty()) {
+                            Text(
+                                text = stringResource(R.string.search_favorites_hint),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                    if (query.isNotEmpty()) {
+                        IconButton(
+                            onClick = { query = "" },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.action_clear),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -287,10 +382,10 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                 ) {
                     Text(
-                        text = if (items.size == 1) {
+                        text = if (filteredItems.size == 1) {
                             stringResource(R.string.favorites_one_pill)
                         } else {
-                            stringResource(R.string.favorites_count_pill, items.size)
+                            stringResource(R.string.favorites_count_pill, filteredItems.size)
                         },
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
@@ -304,64 +399,42 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                FilledTonalIconButton(
+                FormaTonalIconButton(
                     onClick = {
                         isGridView = !isGridView
                         prefs.setFavoritesViewAsGrid(isGridView)
                     },
-                    modifier = Modifier.size(36.dp),
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                    )
-                ) {
-                    Icon(
-                        imageVector = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
-                        contentDescription = if (isGridView) stringResource(R.string.favorites_switch_to_list) else stringResource(R.string.favorites_switch_to_grid),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    icon = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
+                    contentDescription = if (isGridView) stringResource(R.string.favorites_switch_to_list) else stringResource(R.string.favorites_switch_to_grid),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    iconSize = 18.dp,
+                    modifier = Modifier.size(36.dp)
+                )
 
                 if (!isEditing) {
-                    FilledTonalIconButton(
+                    FormaTonalIconButton(
                         onClick = { showAddSheet = true },
-                        modifier = Modifier.size(36.dp),
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = stringResource(R.string.favorites_add_action),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                        icon = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.favorites_add_action),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.size(36.dp)
+                    )
                 }
 
-                FilledTonalIconButton(
+                FormaTonalIconButton(
                     onClick = {
                         if (isEditing) {
                             prefs.setFavoritesOrder(items.map { it.id })
                         }
                         isEditing = !isEditing
                     },
-                    modifier = Modifier.size(36.dp),
-                    colors = if (isEditing) {
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    } else {
-                        IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                        )
-                    }
-                ) {
-                    Icon(
-                        imageVector = if (isEditing) Icons.Default.Check else Icons.Outlined.Edit,
-                        contentDescription = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    icon = if (isEditing) Icons.Default.Check else Icons.Outlined.Edit,
+                    contentDescription = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
+                    containerColor = if (isEditing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = if (isEditing) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    iconSize = 18.dp,
+                    modifier = Modifier.size(36.dp)
+                )
             }
         }
 
@@ -395,7 +468,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
             verticalArrangement = Arrangement.spacedBy(if (isGridView) 12.dp else 8.dp)
         ) {
             itemsIndexed(
-                items,
+                filteredItems,
                 key = { _, contact -> "fav_${contact.id}" },
                 contentType = { _, _ -> if (isGridView) "favorite_grid" else "favorite_list" }
             ) { index, contact ->
@@ -909,20 +982,17 @@ private fun AddFavoriteBottomSheet(
                                     }
                                 }
 
-                                FilledTonalIconButton(
+                                FormaTonalIconButton(
                                     onClick = {
                                         onAddFavorite(contact)
                                         onDismiss()
                                     },
-                                    modifier = Modifier.size(36.dp),
-                                    shape = CircleShape
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Add,
-                                        contentDescription = stringResource(R.string.action_add_to_favorites),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                                    icon = Icons.Default.Add,
+                                    contentDescription = stringResource(R.string.action_add_to_favorites),
+                                    shape = CircleShape,
+                                    iconSize = 18.dp,
+                                    modifier = Modifier.size(36.dp)
+                                )
                             }
                         }
                     }

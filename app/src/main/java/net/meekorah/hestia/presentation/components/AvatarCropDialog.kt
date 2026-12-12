@@ -33,15 +33,14 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
+import net.meekorah.forma.component.FormaImmersiveOverlay
+import net.meekorah.forma.component.FormaTonalIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -123,9 +122,8 @@ fun AvatarCropDialog(
             dismissOnClickOutside = false
         )
     ) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Color.Black
+        FormaImmersiveOverlay(
+            modifier = Modifier.fillMaxSize()
         ) {
             Column(
                 modifier = Modifier
@@ -141,17 +139,13 @@ fun AvatarCropDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    FilledTonalIconButton(
+                    FormaTonalIconButton(
                         onClick = onDismiss,
-                        enabled = !isSaving,
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.action_cancel),
                         shape = CircleShape,
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = Color.White.copy(alpha = 0.15f),
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_cancel))
-                    }
+                        enabled = !isSaving
+                    )
 
                     Text(
                         text = stringResource(R.string.crop_avatar_title),
@@ -161,35 +155,27 @@ fun AvatarCropDialog(
                     )
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalIconButton(
+                        FormaTonalIconButton(
                             onClick = {
                                 rotationDegrees = (rotationDegrees + 90f) % 360f
                             },
-                            enabled = !isSaving && sourceBitmap != null,
+                            icon = Icons.AutoMirrored.Filled.RotateRight,
+                            contentDescription = stringResource(R.string.action_rotate),
                             shape = CircleShape,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = Color.White.copy(alpha = 0.15f),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = stringResource(R.string.action_rotate))
-                        }
+                            enabled = !isSaving && sourceBitmap != null
+                        )
 
-                        FilledTonalIconButton(
+                        FormaTonalIconButton(
                             onClick = {
                                 userScale = 1f
                                 offset = Offset.Zero
                                 rotationDegrees = 0f
                             },
-                            enabled = !isSaving && sourceBitmap != null,
+                            icon = Icons.Default.Refresh,
+                            contentDescription = stringResource(R.string.action_reset),
                             shape = CircleShape,
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = Color.White.copy(alpha = 0.15f),
-                                contentColor = Color.White
-                            )
-                        ) {
-                            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_reset))
-                        }
+                            enabled = !isSaving && sourceBitmap != null
+                        )
                     }
                 }
 
@@ -278,19 +264,15 @@ fun AvatarCropDialog(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
+                    FormaActionButton(
                         onClick = onDismiss,
+                        text = stringResource(R.string.action_cancel),
+                        style = FormaActionButtonStyle.Outlined,
                         enabled = !isSaving,
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
+                            .height(50.dp)
+                    )
 
                     Button(
                         onClick = {
