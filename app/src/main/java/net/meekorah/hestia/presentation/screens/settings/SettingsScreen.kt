@@ -50,6 +50,7 @@ import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaSelectionDialog
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
+import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
@@ -361,7 +362,8 @@ fun SettingsScreen(
                         FormaListItem(
                             headline = stringResource(R.string.about_version),
                             supporting = "v${appInfo.first} (${appInfo.second})",
-                            leadingIcon = Icons.Outlined.Info
+                            leadingIcon = Icons.Outlined.Info,
+                            onClick = { navigator.navigate(AboutScreenDestination) }
                         )
                     }
                 }
