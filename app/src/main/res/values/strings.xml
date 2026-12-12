@@ -151,19 +151,15 @@
     <string name="account_sim_card">SIM Card</string>
 
     <!-- Search -->
-    <string name="top_bar_search_placeholder">Search in Hestia</string>
-    <string name="search_quick_filters">Quick Filters</string>
-    <string name="search_contacts_action">Search Contacts</string>
     <string name="search_contacts_placeholder">Search contacts</string>
     <string name="search_contacts_title">Search Contacts</string>
-    <string name="search_type_to_start">Type a name or number to start searching</string>
     <string name="search_no_results_title">No results found</string>
     <string name="search_no_results_hint">Try a different name or number</string>
-    <string name="search_results_header">Search Results</string>
-    <string name="search_contacts_permission_title">Contacts permission required</string>
-    <string name="search_contacts_permission_description">To search your contacts, Hestia needs access to your contacts.</string>
     <string name="search_contacts">Search contacts\u2026</string>
-    <string name="search_favorites_action">Search Favorites</string>
+    <string name="search_contacts_hint">Search contacts\u2026</string>
+    <string name="search_favorites_hint">Search favorites\u2026</string>
+    <string name="settings_start_tab">Start tab</string>
+    <string name="settings_start_tab_supporting">Which tab opens when you launch the app</string>
 
     <!-- Contacts list -->
     <string name="contact_filter_private">Private</string>
@@ -982,9 +978,6 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="support_feature_unavailable">Feature Unavailable</string>
     <string name="thank_you_for_your_support">Thank you for your support!</string>
 
-    <!-- MainScreen -->
-    <string name="nav_search">Search</string>
-
     <!-- Settings groups -->
     <string name="settings_group_contact_settings">Contact Settings</string>
     <string name="settings_group_contact_management">Contact Management</string>
@@ -1021,6 +1014,11 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="label_group_cleanup_message">Delete all contact groups created by Hestia (prefixed with \"Hestia:\") from all accounts?</string>
     <string name="label_group_cleanup_confirm">Remove</string>
     <string name="label_group_cleanup_dismiss">Keep</string>
+
+    <!-- Contacts view mode -->
+    <string name="contacts_view_list">List view</string>
+    <string name="contacts_view_photo_list">Photo list view</string>
+    <string name="contacts_view_grid">Grid view</string>
 
     <string name="action_swap">Swap</string>
     <string name="priority_contacts_title">Priority Contacts</string>

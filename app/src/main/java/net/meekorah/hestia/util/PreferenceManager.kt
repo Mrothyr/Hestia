@@ -242,6 +242,11 @@ class PreferenceManager(context: Context) {
     fun setContactBackupRetentionCount(count: Int) =
         setInt(KEY_CONTACT_BACKUP_RETENTION_COUNT, count.coerceIn(1, 5))
 
+    // ── Contacts view mode ─────────────────────────────────────────────
+
+    fun getContactsViewMode(): Int = getInt(KEY_CONTACTS_VIEW_MODE, 0)
+    fun setContactsViewMode(mode: Int) = setInt(KEY_CONTACTS_VIEW_MODE, mode)
+
     // ── Contact display settings ────────────────────────────────────────
 
     fun isContactsTrashEnabled(): Boolean = getBoolean(KEY_CONTACTS_TRASH_ENABLED, true)
@@ -315,6 +320,10 @@ class PreferenceManager(context: Context) {
 
     fun getSocialAppsDisplayMode(): Int = getInt(KEY_SOCIAL_APPS_DISPLAY_MODE, 0)
     fun setSocialAppsDisplayMode(mode: Int) = setInt(KEY_SOCIAL_APPS_DISPLAY_MODE, mode)
+
+    // ── Default start tab ────────────────────────────────────────
+    fun getDefaultStartTab(): Int = getInt(KEY_DEFAULT_START_TAB, 0)
+    fun setDefaultStartTab(tab: Int) = setInt(KEY_DEFAULT_START_TAB, tab)
 
     fun getWebCommunities(): List<WebCommunity> {
         val raw = getString(KEY_WEB_COMMUNITIES, null)
@@ -584,6 +593,12 @@ class PreferenceManager(context: Context) {
         const val KEY_FAVORITES_ORDER = "favorites_order"
         const val KEY_FAVORITES_VIEW_AS_GRID = "favorites_view_as_grid"
 
+        // ── Contacts view mode ───────────────────────────────────────────
+        const val KEY_CONTACTS_VIEW_MODE = "contacts_view_mode"
+
+        // ── Start tab ───────────────────────────────────────────────────
+        const val KEY_DEFAULT_START_TAB = "default_start_tab"
+
         // ── Visible accounts ────────────────────────────────────────────
         const val KEY_VISIBLE_ACCOUNTS = "visible_accounts"
 
@@ -668,7 +683,9 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_SORT_ORDER to 0,
             KEY_CONTACT_DISPLAY_ORDER to 0,
             KEY_CONTACT_BACKUP_RETENTION_COUNT to CONTACT_BACKUP_RETENTION_DEFAULT,
-            KEY_SOCIAL_APPS_DISPLAY_MODE to 0
+            KEY_SOCIAL_APPS_DISPLAY_MODE to 0,
+            KEY_DEFAULT_START_TAB to 0,
+            KEY_CONTACTS_VIEW_MODE to 0
         )
 
         fun getKnownDefaultFloats(): Map<String, Float> = emptyMap()

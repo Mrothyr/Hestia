@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -32,6 +33,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSectionHeader
 import kotlinx.coroutines.launch
@@ -46,7 +48,8 @@ fun AZListScroll(
     selectedIds: Set<String> = emptySet(),
     onToggleSelection: (String) -> Unit = {},
     grouped: Map<Char, List<Contact>>? = null,
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
+    showLargePhotos: Boolean = false
 ) {
     val prefs = org.koin.compose.koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -196,15 +199,44 @@ fun AZListScroll(
                                 ?: contact.name.ifBlank { stringResource(R.string.label_unknown) }
                         }
 
+                        val avatarNameValue = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
+                            contact.name
+                        } else {
+                            contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: ""
+                        }
+
+                        val isSelected = selectedIds.contains(contact.id)
+
                         FormaListItem(
                             headline = displayName,
                             supporting = null,
-                            avatarName = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
-                                contact.name
-                            } else {
-                                contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: ""
-                            },
-                            photoUri = contact.photoUri,
+                            avatarName = if (showLargePhotos) null else avatarNameValue,
+                            photoUri = if (showLargePhotos) null else contact.photoUri,
+                            leadingContent = if (showLargePhotos) { {
+                                if (isSelected) {
+                                    Surface(
+                                        modifier = Modifier.size(64.dp),
+                                        shape = MaterialTheme.shapes.medium,
+                                        color = MaterialTheme.colorScheme.primary
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                modifier = Modifier.size(28.dp)
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    FormaAvatar(
+                                        name = avatarNameValue,
+                                        photoUri = contact.photoUri,
+                                        modifier = Modifier.size(64.dp),
+                                        textStyle = MaterialTheme.typography.titleMedium
+                                    )
+                                }
+                            } } else null,
                             trailingContent = {
                                 if (contact.isHidden) {
                                     Icon(
@@ -232,7 +264,7 @@ fun AZListScroll(
                             onLongClick = {
                                 onToggleSelection(contact.id)
                             },
-                            selected = selectedIds.contains(contact.id),
+                            selected = isSelected,
                             isCompact = false
                         )
                         }

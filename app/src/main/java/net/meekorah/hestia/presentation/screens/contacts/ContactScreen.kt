@@ -10,17 +10,25 @@ import android.Manifest
 import android.accounts.Account
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import net.meekorah.hestia.domain.model.Contact
@@ -28,17 +36,22 @@ import androidx.compose.material3.*
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaTonalIconButton
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import net.meekorah.hestia.R
@@ -48,7 +61,6 @@ import net.meekorah.hestia.presentation.components.AZListScroll
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
-import net.meekorah.forma.component.FormaFilterChip
 import net.meekorah.forma.component.FormaFullScreenLoadingIndicator
 import net.meekorah.forma.component.FormaPullToRefreshIndicator
 import net.meekorah.forma.component.FormaScrollToTopButton
@@ -84,19 +96,59 @@ fun ContactScreenContent(
             Manifest.permission.WRITE_CONTACTS
         )
     )
+    val prefs = koinInject<PreferenceManager>()
     val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
 
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var viewMode by rememberSaveable { mutableIntStateOf(prefs.getContactsViewMode()) }
+
+    // Scroll direction tracking — branch on active scroll state
+    var scrollingUp by remember { mutableStateOf(true) }
+    LaunchedEffect(listState, gridState, viewMode) {
+        if (viewMode == 2) {
+            var previousIndex = gridState.firstVisibleItemIndex
+            var previousOffset = gridState.firstVisibleItemScrollOffset
+            snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
+                .collect { (index, offset) ->
+                    scrollingUp = if (index != previousIndex) {
+                        index < previousIndex
+                    } else {
+                        offset < previousOffset
+                    }
+                    previousIndex = index
+                    previousOffset = offset
+                }
+        } else {
+            var previousIndex = listState.firstVisibleItemIndex
+            var previousOffset = listState.firstVisibleItemScrollOffset
+            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+                .collect { (index, offset) ->
+                    scrollingUp = if (index != previousIndex) {
+                        index < previousIndex
+                    } else {
+                        offset < previousOffset
+                    }
+                    previousIndex = index
+                    previousOffset = offset
+                }
+        }
+    }
+
+    val activeFirstIndex = if (viewMode == 2) gridState.firstVisibleItemIndex else listState.firstVisibleItemIndex
+    val showSearchBar = scrollingUp || activeFirstIndex == 0 || query.isNotBlank()
 
     BackHandler(enabled = selectedIds.isNotEmpty()) {
         selectedIds = emptySet()
     }
 
-    val showButton by remember {
+    val showButton by remember(viewMode) {
         derivedStateOf {
-            listState.firstVisibleItemIndex > 2
+            if (viewMode == 2) gridState.firstVisibleItemIndex > 2
+            else listState.firstVisibleItemIndex > 2
         }
     }
 
@@ -144,23 +196,95 @@ fun ContactScreenContent(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
         topBar = {
-            if (onSelectionStateChange != null) {
-                if (!isSelecting) {
-                    AccountFilterBar(contactsVM)
-                }
-            } else {
-                Column {
-                    AnimatedContent(
-                        targetState = isSelecting,
-                        transitionSpec = {
-                            (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
-                        },
-                        label = "TopBarTransition"
-                    ) { selecting ->
-                        if (!selecting) {
-                            AccountFilterBar(contactsVM)
-                        } else {
-                            batchActionBar()
+            AnimatedContent(
+                targetState = isSelecting,
+                transitionSpec = {
+                    (fadeIn() + expandVertically()) togetherWith (fadeOut() + shrinkVertically())
+                },
+                label = "TopBarTransition"
+            ) { selecting ->
+                if (selecting) {
+                    batchActionBar()
+                } else {
+                    AnimatedVisibility(
+                        visible = showSearchBar,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(28.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.Search,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Box(modifier = Modifier.weight(1f)) {
+                                        if (query.isEmpty()) {
+                                            Text(
+                                                text = stringResource(R.string.search_contacts_hint),
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                            )
+                                        }
+                                        BasicTextField(
+                                            value = query,
+                                            onValueChange = { query = it },
+                                            singleLine = true,
+                                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            ),
+                                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                    }
+                                    if (query.isNotEmpty()) {
+                                        IconButton(
+                                            onClick = { query = "" },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Close,
+                                                contentDescription = stringResource(R.string.action_clear),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            FormaTonalIconButton(
+                                onClick = {
+                                    viewMode = (viewMode + 1) % 3
+                                    prefs.setContactsViewMode(viewMode)
+                                },
+                                icon = when (viewMode) {
+                                    0 -> Icons.AutoMirrored.Filled.ViewList
+                                    1 -> Icons.Default.AccountBox
+                                    else -> Icons.Default.GridView
+                                },
+                                contentDescription = when (viewMode) {
+                                    0 -> stringResource(R.string.contacts_view_photo_list)
+                                    1 -> stringResource(R.string.contacts_view_grid)
+                                    else -> stringResource(R.string.contacts_view_list)
+                                }
+                            )
                         }
                     }
                 }
@@ -190,6 +314,8 @@ fun ContactScreenContent(
                 isGranted = permState.allPermissionsGranted,
                 onRequestPermission = { permState.launchMultiplePermissionRequest() },
                 listState = listState,
+                gridState = gridState,
+                viewMode = viewMode,
                 selectedIds = selectedIds,
                 onToggleSelection = { id ->
                     selectedIds = if (selectedIds.contains(id)) {
@@ -197,59 +323,22 @@ fun ContactScreenContent(
                     } else {
                         selectedIds + id
                     }
-                }
+                },
+                query = query
             )
 
             FormaScrollToTopButton(
                 visible = showButton && selectedIds.isEmpty(),
                 onClick = {
                     scope.launch {
-                        listState.animateScrollToItem(0)
+                        if (viewMode == 2) gridState.animateScrollToItem(0)
+                        else listState.animateScrollToItem(0)
                     }
                 }
             )
         }
     }
 }
-}
-
-@Composable
-fun AccountFilterBar(viewModel: ContactsViewModel) {
-    val accounts by viewModel.availableAccounts.collectAsState()
-    val selectedAccount by viewModel.selectedAccount.collectAsState()
-    val showPrivateOnly by viewModel.showPrivateOnly.collectAsState()
-    val showLocalOnly by viewModel.showLocalOnly.collectAsState()
-
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 2.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        item {
-            FormaFilterChip(stringResource(R.string.filter_all), selectedAccount == null && !showPrivateOnly && !showLocalOnly, {
-                viewModel.selectAccount(null)
-                viewModel.setShowPrivateOnly(false)
-                viewModel.setShowLocalOnly(false)
-            }, isAllFilter = true)
-        }
-        item {
-            FormaFilterChip(stringResource(R.string.label_local_memory), showLocalOnly, {
-                viewModel.setShowLocalOnly(!showLocalOnly)
-            })
-        }
-        item {
-            FormaFilterChip(stringResource(R.string.contact_filter_private), showPrivateOnly, {
-                viewModel.setShowPrivateOnly(!showPrivateOnly)
-            })
-        }
-        items(accounts) { account ->
-            FormaFilterChip(ContactUtils.getFriendlyAccountName(LocalContext.current, account), selectedAccount == account, {
-                viewModel.selectAccount(if (selectedAccount == account) null else account)
-            })
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -472,8 +561,11 @@ fun ContactContent(
     isGranted: Boolean,
     onRequestPermission: () -> Unit,
     listState: androidx.compose.foundation.lazy.LazyListState,
+    gridState: LazyGridState = rememberLazyGridState(),
+    viewMode: Int = 0,
     selectedIds: Set<String>,
-    onToggleSelection: (String) -> Unit
+    onToggleSelection: (String) -> Unit,
+    query: String = ""
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
@@ -481,9 +573,25 @@ fun ContactContent(
     val isContactCardEnabled = remember(settingsState) { prefs.isContactManagementCardEnabled() }
 
     val isLoading by contactsVM.isLoading.collectAsState()
-    val contacts by contactsVM.filteredContacts.collectAsState()
-    val groupedContacts by contactsVM.groupedContacts.collectAsState()
+    val allVmContacts by contactsVM.filteredContacts.collectAsState()
+    val allGroupedContacts by contactsVM.groupedContacts.collectAsState()
     val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
+
+    val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
+
+    val contacts = remember(allVmContacts, query, displayOrder) {
+        if (query.isBlank()) allVmContacts
+        else allVmContacts.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    }
+    val groupedContacts = remember(contacts, allGroupedContacts, query) {
+        if (query.isBlank()) allGroupedContacts
+        else {
+            val contactIds = contacts.map { it.id }.toSet()
+            allGroupedContacts.mapValues { (_, list) ->
+                list.filter { it.id in contactIds }
+            }.filterValues { it.isNotEmpty() }
+        }
+    }
     val isMerging by contactsVM.isMerging.collectAsState()
     val ownProfile by contactsVM.ownProfile.collectAsState()
     val isProfileSyncEnabled = remember(settingsState) { prefs.isOwnProfileSyncEnabled() }
@@ -491,7 +599,7 @@ fun ContactContent(
     var showMergeAllDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isGranted) {
-        if (isGranted && contacts.isEmpty()) {
+        if (isGranted && allVmContacts.isEmpty()) {
             contactsVM.fetchContacts()
         }
     }
@@ -550,6 +658,16 @@ fun ContactContent(
                     FormaFullScreenLoadingIndicator(modifier = Modifier.fillMaxSize())
                 } else if (contacts.isEmpty()) {
                     EmptyContactsState()
+                } else if (viewMode == 2) {
+                    ContactGrid(
+                        contacts = contacts,
+                        navigator = navigator,
+                        gridState = gridState,
+                        selectedIds = selectedIds,
+                        onToggleSelection = onToggleSelection,
+                        displayOrder = displayOrder,
+                        header = topCardHeader
+                    )
                 } else {
                     AZListScroll(
                         contacts = contacts,
@@ -558,7 +676,8 @@ fun ContactContent(
                         selectedIds = selectedIds,
                         onToggleSelection = onToggleSelection,
                         grouped = groupedContacts,
-                        header = topCardHeader
+                        header = topCardHeader,
+                        showLargePhotos = viewMode == 1
                     )
                 }
             } else {
@@ -853,6 +972,165 @@ fun ContactManagementTopCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ContactGrid(
+    contacts: List<Contact>,
+    navigator: DestinationsNavigator,
+    gridState: LazyGridState,
+    selectedIds: Set<String>,
+    onToggleSelection: (String) -> Unit,
+    displayOrder: Int,
+    header: (@Composable () -> Unit)? = null
+) {
+    LazyVerticalGrid(
+        state = gridState,
+        columns = GridCells.Adaptive(108.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 100.dp, top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (header != null) {
+            item(
+                key = "grid_header",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
+                header()
+            }
+        }
+
+        items(
+            items = contacts,
+            key = { it.id }
+        ) { contact ->
+            ContactGridCard(
+                contact = contact,
+                displayOrder = displayOrder,
+                isSelected = selectedIds.contains(contact.id),
+                onClick = {
+                    if (selectedIds.isNotEmpty()) {
+                        onToggleSelection(contact.id)
+                    } else {
+                        navigator.navigate(
+                            ContactDetailsScreenDestination(contactId = contact.id)
+                        )
+                    }
+                },
+                onLongClick = { onToggleSelection(contact.id) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactGridCard(
+    contact: Contact,
+    displayOrder: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val roundness = LocalCardRoundness.current
+    val cardShape = RoundedCornerShape(formaCornerDp(24, roundness))
+    val avatarShape = RoundedCornerShape(formaCornerDp(24, roundness))
+
+    Card(
+        shape = cardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected)
+                MaterialTheme.colorScheme.secondaryContainer
+            else
+                MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box {
+                Surface(
+                    shape = avatarShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.size(84.dp)
+                ) {
+                    FormaAvatar(
+                        name = contact.name,
+                        photoUri = contact.photoUri,
+                        textStyle = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(avatarShape),
+                        shape = avatarShape
+                    )
+                }
+
+                if (isSelected) {
+                    Surface(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .align(Alignment.BottomEnd),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primary
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Default.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+
+                if (contact.isHidden || contact.isPrivate) {
+                    Surface(
+                        modifier = Modifier
+                            .size(20.dp)
+                            .align(Alignment.TopEnd),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (contact.isHidden) Icons.Outlined.VisibilityOff
+                                else Icons.Outlined.Lock,
+                                contentDescription = null,
+                                tint = if (contact.isHidden) MaterialTheme.colorScheme.tertiary
+                                else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Text(
+                text = ContactUtils.formatContactName(contact, displayOrder),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }
