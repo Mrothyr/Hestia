@@ -38,10 +38,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.awaitEachGesture
+import androidx.compose.ui.input.pointer.awaitPointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -110,27 +111,9 @@ fun MainScreen(
     val density = LocalDensity.current
     val overscrollThresholdPx = with(density) { 80.dp.toPx() }
 
-    // Detect leftward overscroll on contacts page (page 1)
-    val authScrollConnection = remember {
-        object : NestedScrollConnection {
-            var accumulated = 0f
-            var fired = false
-
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (pagerState.currentPage == 1 && available.x < 0 && source == NestedScrollSource.UserInput) {
-                    accumulated += available.x
-                    if (accumulated < -overscrollThresholdPx && !fired) {
-                        fired = true
-                        triggerAuth = true
-                    }
-                } else {
-                    accumulated = 0f
-                    fired = false
-                }
-                return Offset.Zero
-            }
-        }
-    }
+    // Detect leftward swipe on contacts page via passive pointer observation
+    // Uses PointerEventPass.Initial to observe raw touch without consuming —
+    // HorizontalPager still receives all events normally
 
     // BiometricPrompt
     LaunchedEffect(triggerAuth) {
@@ -247,7 +230,39 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .nestedScroll(authScrollConnection)
+                .pointerInput(bypassFilters) {
+                    awaitEachGesture {
+                        // Wait for finger down (observe only, don't consume)
+                        awaitPointerEvent(pass = PointerEventPass.Initial)
+
+                        // Only track when settled on contacts page and not already bypassed
+                        if (pagerState.currentPage != 1 || bypassFilters) return@awaitEachGesture
+
+                        var totalX = 0f
+                        var totalY = 0f
+                        var triggered = false
+
+                        do {
+                            val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                            val change = event.changes.firstOrNull() ?: break
+
+                            if (change.pressed) {
+                                val delta = change.positionChange()
+                                totalX += delta.x
+                                totalY += delta.y
+
+                                // Leftward horizontal swipe past threshold
+                                if (totalX < -overscrollThresholdPx &&
+                                    kotlin.math.abs(totalX) > kotlin.math.abs(totalY) * 1.5f &&
+                                    !triggered
+                                ) {
+                                    triggered = true
+                                    triggerAuth = true
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
+                }
         ) {
             HorizontalPager(
                 state = pagerState,
