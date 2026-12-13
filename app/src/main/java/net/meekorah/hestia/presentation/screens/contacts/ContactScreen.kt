@@ -86,11 +86,9 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.fragment.app.FragmentActivity
 import java.util.concurrent.Executors
@@ -144,7 +142,11 @@ fun ContactScreenContent(
     var bypassFilters by remember { mutableStateOf(false) }
     var triggerAuth by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    val swipeThresholdPx = with(density) { 90.dp.toPx() }
+    val swipeThresholdPx = with(density) { 80.dp.toPx() }
+    var horizontalDragOffset by remember { mutableFloatStateOf(0f) }
+    val draggableState = rememberDraggableState { delta ->
+        horizontalDragOffset += delta
+    }
 
     BackHandler(enabled = bypassFilters) { bypassFilters = false }
 
@@ -462,31 +464,17 @@ fun ContactScreenContent(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .pointerInput(bypassFilters) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        var totalX = 0f
-                        var totalY = 0f
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            val allUp = event.changes.all { !it.pressed }
-                            event.changes.forEach { change ->
-                                totalX += change.positionChange().x
-                                totalY += change.positionChange().y
-                            }
-                            if (allUp) {
-                                // Horizontal swipe left: totalX negative, predominantly horizontal
-                                if (totalX < -swipeThresholdPx &&
-                                    kotlin.math.abs(totalX) > kotlin.math.abs(totalY) * 1.5f &&
-                                    !bypassFilters
-                                ) {
-                                    triggerAuth = true
-                                }
-                                break
-                            }
+                .draggable(
+                    state = draggableState,
+                    orientation = Orientation.Horizontal,
+                    onDragStarted = { horizontalDragOffset = 0f },
+                    onDragStopped = {
+                        if (horizontalDragOffset < -swipeThresholdPx && !bypassFilters) {
+                            triggerAuth = true
                         }
+                        horizontalDragOffset = 0f
                     }
-                }
+                )
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Unfiltered mode banner

@@ -73,6 +73,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.rememberGridDragDropState
 import com.ramcosta.composedestinations.annotation.Destination
@@ -622,33 +623,20 @@ private fun ExpressiveFavoriteListItem(
     )
 
     val roundness = LocalCardRoundness.current
-    val cardShape = RoundedCornerShape(formaCornerDp(20, roundness))
-    val avatarShape = RoundedCornerShape(formaCornerDp(16, roundness))
 
-    Card(
-        onClick = { if (!isEditing) onOpen() },
-        shape = cardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 1.dp,
-            pressedElevation = 4.dp
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                if (isEditing && !isDragging) rotationZ = wiggle
-            }
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (isEditing) {
+    val displayName = ContactUtils.formatContactName(contact, displayOrder)
+    val primaryNumber = contact.phoneNumbers.firstOrNull { it.isNotBlank() }
+
+    FormaListItem(
+        headline = displayName,
+        supporting = primaryNumber?.let { formatPhoneNumber(it) },
+        avatarName = if (isEditing) null else contact.name,
+        photoUri = if (isEditing) null else contact.photoUri,
+        leadingContent = if (isEditing) { {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 Surface(
                     onClick = onUnfavorite,
                     modifier = Modifier.size(32.dp),
@@ -665,60 +653,28 @@ private fun ExpressiveFavoriteListItem(
                         )
                     }
                 }
-            }
-
-            Surface(
-                shape = avatarShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(50.dp)
-            ) {
                 FormaAvatar(
                     name = contact.name,
                     photoUri = contact.photoUri,
-                    textStyle = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(avatarShape),
-                    shape = avatarShape
                 )
             }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text(
-                    text = ContactUtils.formatContactName(contact, displayOrder),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                val primaryNumber = contact.phoneNumbers.firstOrNull { it.isNotBlank() }
-                if (!primaryNumber.isNullOrBlank()) {
-                    Text(
-                        text = formatPhoneNumber(primaryNumber),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+        } } else null,
+        trailingContent = if (isEditing) { {
+            Icon(
+                imageVector = Icons.Default.DragHandle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+        } } else null,
+        onClick = { if (!isEditing) onOpen() },
+        isCompact = false,
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                if (isEditing && !isDragging) rotationZ = wiggle
             }
-
-            if (isEditing) {
-                Icon(
-                    imageVector = Icons.Default.DragHandle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(24.dp)
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable
