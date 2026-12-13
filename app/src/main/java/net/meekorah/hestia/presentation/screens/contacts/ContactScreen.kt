@@ -339,7 +339,7 @@ fun ContactScreenContent(
                                             modifier = Modifier.size(32.dp)
                                         ) {
                                             Icon(
-                                                Icons.Default.Close,
+                                                Icons.Default.Clear,
                                                 contentDescription = stringResource(R.string.action_clear),
                                                 modifier = Modifier.size(18.dp)
                                             )
@@ -347,7 +347,7 @@ fun ContactScreenContent(
                                     }
                                 }
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             FormaTonalIconButton(
                                 onClick = {
                                     viewMode = (viewMode + 1) % 3
@@ -362,7 +362,10 @@ fun ContactScreenContent(
                                     0 -> stringResource(R.string.contacts_view_photo_list)
                                     1 -> stringResource(R.string.contacts_view_grid)
                                     else -> stringResource(R.string.contacts_view_list)
-                                }
+                                },
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                iconSize = 18.dp,
+                                modifier = Modifier.size(36.dp)
                             )
                         }
                         if (tagFilteringEnabled && (contactTags.isNotEmpty() || selectedTags.isNotEmpty())) {

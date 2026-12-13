@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -106,13 +108,11 @@ fun MainScreen(
     val activity = LocalContext.current as? FragmentActivity
     val executor = remember { Executors.newSingleThreadExecutor() }
 
-    // Detect page 2 → trigger auth → snap back
+    // Detect swipe towards page 2 → trigger auth → snap back
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
+        snapshotFlow { pagerState.targetPage }.collect { page ->
             if (page == 2) {
-                if (!bypassFilters) {
-                    triggerAuth = true
-                }
+                if (!bypassFilters) triggerAuth = true
                 pagerState.animateScrollToPage(1)
             }
         }
@@ -245,8 +245,16 @@ fun MainScreen(
                 2 -> Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface)
-                )
+                        .background(MaterialTheme.colorScheme.surface),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        Icons.Outlined.Lock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.outlineVariant,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             }
         }
     }
