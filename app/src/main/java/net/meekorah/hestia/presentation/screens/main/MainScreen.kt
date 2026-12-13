@@ -1,15 +1,18 @@
 package net.meekorah.hestia.presentation.screens.main
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.People
@@ -29,31 +32,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
-import org.koin.compose.viewmodel.koinActivityViewModel
+import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavController
-import net.meekorah.hestia.R
-import net.meekorah.forma.component.FormaNavigationBar
-import net.meekorah.forma.component.FormaNavigationBarItem
-import net.meekorah.forma.component.FormaTopBarIconButton
-import net.meekorah.hestia.presentation.screens.contacts.ContactScreenContent
-import net.meekorah.hestia.presentation.screens.favorites.FavoritesScreenContent
-import net.meekorah.hestia.util.PreferenceManager
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.SettingsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import kotlinx.coroutines.launch
+import net.meekorah.forma.component.FormaNavigationBar
+import net.meekorah.forma.component.FormaNavigationBarItem
+import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.hestia.R
+import net.meekorah.hestia.presentation.screens.contacts.ContactScreenContent
+import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
+import net.meekorah.hestia.presentation.screens.favorites.FavoritesScreenContent
+import net.meekorah.hestia.util.PreferenceManager
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinActivityViewModel
+import java.util.concurrent.Executors
 
 private data class NavTab(
     val label: String,
@@ -75,14 +83,61 @@ fun MainScreen(
     val contactsCount = remember(allContacts) { allContacts.size }
     val isLoading by contactsVM.isLoading.collectAsState()
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
-    var selectedTab by rememberSaveable { mutableIntStateOf(defaultTab) }
+    val scope = rememberCoroutineScope()
+
+    // ── Pager state (3 pages: Favorites | Contacts | Auth-Gate) ─────────
+    val pagerState = rememberPagerState(initialPage = defaultTab) { 3 }
+    val currentPage = pagerState.currentPage
+    val selectedTab = if (currentPage >= 1) 1 else 0
+
     var hasRedirected by rememberSaveable { mutableStateOf(false) }
 
     // Redirect from empty favorites to contacts after initial load
     LaunchedEffect(isLoading, favoritesCount) {
         if (!isLoading && !hasRedirected && defaultTab == 0 && favoritesCount == 0) {
-            selectedTab = 1
+            pagerState.scrollToPage(1)
             hasRedirected = true
+        }
+    }
+
+    // ── Unfiltered bypass mode (auth-gated via page 2) ──────────────────
+    var bypassFilters by rememberSaveable { mutableStateOf(false) }
+    var triggerAuth by remember { mutableStateOf(false) }
+    val activity = LocalContext.current as? FragmentActivity
+    val executor = remember { Executors.newSingleThreadExecutor() }
+
+    // Detect page 2 → trigger auth → snap back
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            if (page == 2) {
+                if (!bypassFilters) {
+                    triggerAuth = true
+                }
+                pagerState.animateScrollToPage(1)
+            }
+        }
+    }
+
+    // BiometricPrompt
+    LaunchedEffect(triggerAuth) {
+        if (!triggerAuth || activity == null) return@LaunchedEffect
+        triggerAuth = false
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(activity.getString(R.string.auth_unfiltered_title))
+            .setSubtitle(activity.getString(R.string.auth_unfiltered_subtitle))
+            .setAllowedAuthenticators(BIOMETRIC_STRONG or BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
+            .build()
+
+        activity.runOnUiThread {
+            val biometricPrompt = BiometricPrompt(activity, executor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        bypassFilters = true
+                    }
+                }
+            )
+            biometricPrompt.authenticate(promptInfo)
         }
     }
 
@@ -160,7 +215,9 @@ fun MainScreen(
                 tabs.forEachIndexed { index, tab ->
                     FormaNavigationBarItem(
                         selected = selectedTab == index,
-                        onClick = { selectedTab = index },
+                        onClick = {
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
                         icon = {
                             if (selectedTab == index) tab.selectedIcon() else tab.unselectedIcon()
                         },
@@ -170,20 +227,26 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        Box(
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            AnimatedContent(
-                targetState = selectedTab,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
-                label = "MainTabContent"
-            ) { tab ->
-                when (tab) {
-                    0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
-                    1 -> ContactScreenContent(navigator)
-                }
+                .padding(innerPadding),
+            beyondViewportPageCount = 1,
+            key = { it }
+        ) { page ->
+            when (page) {
+                0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                1 -> ContactScreenContent(
+                    navigator = navigator,
+                    bypassFilters = bypassFilters,
+                    onDismissBypass = { bypassFilters = false }
+                )
+                2 -> Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface)
+                )
             }
         }
     }

@@ -82,16 +82,6 @@ import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaFilterChip
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.ui.platform.LocalDensity
-import androidx.fragment.app.FragmentActivity
-import java.util.concurrent.Executors
 
 private data class ContactTag(
     val id: String,
@@ -110,7 +100,9 @@ fun ContactScreen(navigator: DestinationsNavigator) {
 @Composable
 fun ContactScreenContent(
     navigator: DestinationsNavigator,
-    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null
+    onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
+    bypassFilters: Boolean = false,
+    onDismissBypass: () -> Unit = {}
 ) {
     val permState = rememberMultiplePermissionsState(
         listOf(
@@ -138,43 +130,7 @@ fun ContactScreenContent(
         if (!tagFilteringEnabled) selectedTagIds = emptySet()
     }
 
-    // ── Unfiltered bypass mode (swipe-left → auth) ──────────────────────
-    var bypassFilters by remember { mutableStateOf(false) }
-    var triggerAuth by remember { mutableStateOf(false) }
-    val density = LocalDensity.current
-    val swipeThresholdPx = with(density) { 80.dp.toPx() }
-    var horizontalDragOffset by remember { mutableFloatStateOf(0f) }
-    val draggableState = rememberDraggableState { delta ->
-        horizontalDragOffset += delta
-    }
-
-    BackHandler(enabled = bypassFilters) { bypassFilters = false }
-
-    val activity = LocalContext.current as? FragmentActivity
-    val executor = remember { Executors.newSingleThreadExecutor() }
-
-    LaunchedEffect(triggerAuth) {
-        if (!triggerAuth || activity == null) return@LaunchedEffect
-        triggerAuth = false
-
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(activity.getString(R.string.auth_unfiltered_title))
-            .setSubtitle(activity.getString(R.string.auth_unfiltered_subtitle))
-            .setAllowedAuthenticators(BIOMETRIC_STRONG or BIOMETRIC_WEAK or DEVICE_CREDENTIAL)
-            .build()
-
-        // BiometricPrompt must be created & called on the main thread
-        activity.runOnUiThread {
-            val biometricPrompt = BiometricPrompt(activity, executor,
-                object : BiometricPrompt.AuthenticationCallback() {
-                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                        bypassFilters = true
-                    }
-                }
-            )
-            biometricPrompt.authenticate(promptInfo)
-        }
-    }
+    BackHandler(enabled = bypassFilters) { onDismissBypass() }
 
     // Scroll direction tracking — branch on active scroll state
     var scrollingUp by remember { mutableStateOf(true) }
@@ -464,17 +420,6 @@ fun ContactScreenContent(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .draggable(
-                    state = draggableState,
-                    orientation = Orientation.Horizontal,
-                    onDragStarted = { horizontalDragOffset = 0f },
-                    onDragStopped = {
-                        if (horizontalDragOffset < -swipeThresholdPx && !bypassFilters) {
-                            triggerAuth = true
-                        }
-                        horizontalDragOffset = 0f
-                    }
-                )
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Unfiltered mode banner
@@ -502,7 +447,7 @@ fun ContactScreenContent(
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(
-                                onClick = { bypassFilters = false },
+                                onClick = onDismissBypass,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(
