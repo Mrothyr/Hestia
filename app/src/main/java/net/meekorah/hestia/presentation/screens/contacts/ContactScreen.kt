@@ -86,8 +86,11 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.fragment.app.FragmentActivity
 import java.util.concurrent.Executors
@@ -460,18 +463,29 @@ fun ContactScreenContent(
                 .padding(innerPadding)
                 .fillMaxSize()
                 .pointerInput(bypassFilters) {
-                    var totalDrag = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onDragEnd = {
-                            if (totalDrag < -swipeThresholdPx && !bypassFilters) {
-                                triggerAuth = true
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var totalX = 0f
+                        var totalY = 0f
+                        while (true) {
+                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val allUp = event.changes.all { !it.pressed }
+                            event.changes.forEach { change ->
+                                totalX += change.positionChange().x
+                                totalY += change.positionChange().y
                             }
-                            totalDrag = 0f
-                        },
-                        onDragCancel = { totalDrag = 0f },
-                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount }
-                    )
+                            if (allUp) {
+                                // Horizontal swipe left: totalX negative, predominantly horizontal
+                                if (totalX < -swipeThresholdPx &&
+                                    kotlin.math.abs(totalX) > kotlin.math.abs(totalY) * 1.5f &&
+                                    !bypassFilters
+                                ) {
+                                    triggerAuth = true
+                                }
+                                break
+                            }
+                        }
+                    }
                 }
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
