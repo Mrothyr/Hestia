@@ -36,14 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -88,9 +84,10 @@ fun MainScreen(
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
     val scope = rememberCoroutineScope()
 
-    // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
-    val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
-    val selectedTab = pagerState.currentPage
+    // ── Pager state (3 pages: Favorites | Contacts | Auth-trigger) ──────
+    // Page 2 is invisible — we snap back immediately when targetPage hits 2
+    val pagerState = rememberPagerState(initialPage = defaultTab) { 3 }
+    val selectedTab = pagerState.currentPage.coerceAtMost(1)
 
     var hasRedirected by rememberSaveable { mutableStateOf(false) }
 
@@ -102,17 +99,21 @@ fun MainScreen(
         }
     }
 
-    // ── Unfiltered bypass mode (overscroll on contacts page → auth) ─────
+    // ── Unfiltered bypass mode (swipe past contacts → auth) ────────────
     var bypassFilters by rememberSaveable { mutableStateOf(false) }
     var triggerAuth by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val executor = remember { Executors.newSingleThreadExecutor() }
-    val density = LocalDensity.current
-    val overscrollThresholdPx = with(density) { 80.dp.toPx() }
 
-    // Detect leftward swipe on contacts page via passive pointer observation
-    // Uses PointerEventPass.Initial to observe raw touch without consuming —
-    // HorizontalPager still receives all events normally
+    // Snap back from page 2 and trigger auth
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.targetPage }.collect { target ->
+            if (target == 2) {
+                if (!bypassFilters) triggerAuth = true
+                pagerState.scrollToPage(1)
+            }
+        }
+    }
 
     // BiometricPrompt
     LaunchedEffect(triggerAuth) {
@@ -225,58 +226,22 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        Box(
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .pointerInput(bypassFilters) {
-                    awaitEachGesture {
-                        // Wait for finger down (observe only, don't consume)
-                        awaitPointerEvent(pass = PointerEventPass.Initial)
-
-                        // Only track when settled on contacts page and not already bypassed
-                        if (pagerState.currentPage != 1 || bypassFilters) return@awaitEachGesture
-
-                        var totalX = 0f
-                        var totalY = 0f
-                        var triggered = false
-
-                        do {
-                            val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-                            val change = event.changes.firstOrNull() ?: break
-
-                            if (change.pressed) {
-                                val delta = change.positionChange()
-                                totalX += delta.x
-                                totalY += delta.y
-
-                                // Leftward horizontal swipe past threshold
-                                if (totalX < -overscrollThresholdPx &&
-                                    kotlin.math.abs(totalX) > kotlin.math.abs(totalY) * 1.5f &&
-                                    !triggered
-                                ) {
-                                    triggered = true
-                                    triggerAuth = true
-                                }
-                            }
-                        } while (event.changes.any { it.pressed })
-                    }
-                }
-        ) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
-                key = { it }
-            ) { page ->
-                when (page) {
-                    0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
-                    1 -> ContactScreenContent(
-                        navigator = navigator,
-                        bypassFilters = bypassFilters,
-                        onDismissBypass = { bypassFilters = false }
-                    )
-                }
+                .padding(innerPadding),
+            beyondViewportPageCount = 1,
+            key = { it }
+        ) { page ->
+            when (page) {
+                0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                1 -> ContactScreenContent(
+                    navigator = navigator,
+                    bypassFilters = bypassFilters,
+                    onDismissBypass = { bypassFilters = false }
+                )
+                else -> Box(Modifier.fillMaxSize()) // Auth trigger — snapped back immediately
             }
         }
     }

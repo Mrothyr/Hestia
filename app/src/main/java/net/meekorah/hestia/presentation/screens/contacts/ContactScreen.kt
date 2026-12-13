@@ -118,7 +118,7 @@ fun ContactScreenContent(
 
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     var query by rememberSaveable { mutableStateOf("") }
-    var viewMode by rememberSaveable { mutableIntStateOf(prefs.getContactsViewMode()) }
+    var viewMode by rememberSaveable { mutableIntStateOf(if (prefs.getContactsViewMode() >= 2) 1 else 0) }
     val labelEngine = koinInject<SyntheticLabelEngine>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
@@ -135,7 +135,7 @@ fun ContactScreenContent(
     // Scroll direction tracking — branch on active scroll state
     var scrollingUp by remember { mutableStateOf(true) }
     LaunchedEffect(listState, gridState, viewMode) {
-        if (viewMode == 2) {
+        if (viewMode == 1) {
             var previousIndex = gridState.firstVisibleItemIndex
             var previousOffset = gridState.firstVisibleItemScrollOffset
             snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
@@ -164,7 +164,7 @@ fun ContactScreenContent(
         }
     }
 
-    val activeFirstIndex = if (viewMode == 2) gridState.firstVisibleItemIndex else listState.firstVisibleItemIndex
+    val activeFirstIndex = if (viewMode == 1) gridState.firstVisibleItemIndex else listState.firstVisibleItemIndex
     val showSearchBar = scrollingUp || activeFirstIndex == 0 || query.isNotBlank()
 
     BackHandler(enabled = selectedIds.isNotEmpty()) {
@@ -173,7 +173,7 @@ fun ContactScreenContent(
 
     val showButton by remember(viewMode) {
         derivedStateOf {
-            if (viewMode == 2) gridState.firstVisibleItemIndex > 2
+            if (viewMode == 1) gridState.firstVisibleItemIndex > 2
             else listState.firstVisibleItemIndex > 2
         }
     }
@@ -350,19 +350,14 @@ fun ContactScreenContent(
                             Spacer(modifier = Modifier.width(6.dp))
                             FormaTonalIconButton(
                                 onClick = {
-                                    viewMode = (viewMode + 1) % 3
+                                    viewMode = (viewMode + 1) % 2
                                     prefs.setContactsViewMode(viewMode)
                                 },
-                                icon = when (viewMode) {
-                                    0 -> Icons.AutoMirrored.Filled.ViewList
-                                    1 -> Icons.Default.AccountBox
-                                    else -> Icons.Default.GridView
-                                },
-                                contentDescription = when (viewMode) {
-                                    0 -> stringResource(R.string.contacts_view_photo_list)
-                                    1 -> stringResource(R.string.contacts_view_grid)
-                                    else -> stringResource(R.string.contacts_view_list)
-                                },
+                                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
+                                contentDescription = if (viewMode == 0)
+                                    stringResource(R.string.contacts_view_grid)
+                                else
+                                    stringResource(R.string.contacts_view_list),
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(36.dp)
@@ -489,7 +484,7 @@ fun ContactScreenContent(
                 visible = showButton && selectedIds.isEmpty(),
                 onClick = {
                     scope.launch {
-                        if (viewMode == 2) gridState.animateScrollToItem(0)
+                        if (viewMode == 1) gridState.animateScrollToItem(0)
                         else listState.animateScrollToItem(0)
                     }
                 }
@@ -805,7 +800,7 @@ fun ContactContent(
                     FormaFullScreenLoadingIndicator(modifier = Modifier.fillMaxSize())
                 } else if (contacts.isEmpty()) {
                     EmptyContactsState()
-                } else if (viewMode == 2) {
+                } else if (viewMode == 1) {
                     ContactGrid(
                         contacts = contacts,
                         navigator = navigator,
@@ -824,7 +819,7 @@ fun ContactContent(
                         onToggleSelection = onToggleSelection,
                         grouped = groupedContacts,
                         header = topCardHeader,
-                        showLargePhotos = viewMode == 1
+                        showLargePhotos = false
                     )
                 }
             } else {
