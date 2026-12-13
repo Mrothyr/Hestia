@@ -4,13 +4,11 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -20,7 +18,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,10 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -87,10 +88,9 @@ fun MainScreen(
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
     val scope = rememberCoroutineScope()
 
-    // ── Pager state (3 pages: Favorites | Contacts | Auth-Gate) ─────────
-    val pagerState = rememberPagerState(initialPage = defaultTab) { 3 }
-    val currentPage = pagerState.currentPage
-    val selectedTab = if (currentPage >= 1) 1 else 0
+    // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
+    val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
+    val selectedTab = pagerState.currentPage
 
     var hasRedirected by rememberSaveable { mutableStateOf(false) }
 
@@ -102,18 +102,32 @@ fun MainScreen(
         }
     }
 
-    // ── Unfiltered bypass mode (auth-gated via page 2) ──────────────────
+    // ── Unfiltered bypass mode (overscroll on contacts page → auth) ─────
     var bypassFilters by rememberSaveable { mutableStateOf(false) }
     var triggerAuth by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val executor = remember { Executors.newSingleThreadExecutor() }
+    val density = LocalDensity.current
+    val overscrollThresholdPx = with(density) { 80.dp.toPx() }
 
-    // Detect swipe towards page 2 → trigger auth → snap back
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.targetPage }.collect { page ->
-            if (page == 2) {
-                if (!bypassFilters) triggerAuth = true
-                pagerState.animateScrollToPage(1)
+    // Detect leftward overscroll on contacts page (page 1)
+    val authScrollConnection = remember {
+        object : NestedScrollConnection {
+            var accumulated = 0f
+            var fired = false
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (pagerState.currentPage == 1 && available.x < 0 && source == NestedScrollSource.UserInput) {
+                    accumulated += available.x
+                    if (accumulated < -overscrollThresholdPx && !fired) {
+                        fired = true
+                        triggerAuth = true
+                    }
+                } else {
+                    accumulated = 0f
+                    fired = false
+                }
+                return Offset.Zero
             }
         }
     }
@@ -122,6 +136,8 @@ fun MainScreen(
     LaunchedEffect(triggerAuth) {
         if (!triggerAuth || activity == null) return@LaunchedEffect
         triggerAuth = false
+
+        if (bypassFilters) return@LaunchedEffect // already authenticated
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
             .setTitle(activity.getString(R.string.auth_unfiltered_title))
@@ -227,32 +243,24 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        HorizontalPager(
-            state = pagerState,
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            beyondViewportPageCount = 1,
-            key = { it }
-        ) { page ->
-            when (page) {
-                0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
-                1 -> ContactScreenContent(
-                    navigator = navigator,
-                    bypassFilters = bypassFilters,
-                    onDismissBypass = { bypassFilters = false }
-                )
-                2 -> Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Icons.Outlined.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.outlineVariant,
-                        modifier = Modifier.size(48.dp)
+                .padding(innerPadding)
+                .nestedScroll(authScrollConnection)
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                key = { it }
+            ) { page ->
+                when (page) {
+                    0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                    1 -> ContactScreenContent(
+                        navigator = navigator,
+                        bypassFilters = bypassFilters,
+                        onDismissBypass = { bypassFilters = false }
                     )
                 }
             }
