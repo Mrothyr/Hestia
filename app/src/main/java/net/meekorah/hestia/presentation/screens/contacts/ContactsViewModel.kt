@@ -178,55 +178,58 @@ class ContactsViewModel(
             }
         }
 
-        if (sortOrder == 1) {
-            baseFiltered.sortedBy { contact ->
-                val sortKey = when {
-                    !contact.familyName.isNullOrBlank() -> contact.familyName
-                    !contact.givenName.isNullOrBlank() -> contact.givenName
-                    else -> contact.name.split(" ").lastOrNull() ?: contact.name
-                }
-                ContactUtils.stripTitlePrefix(sortKey).lowercase()
-            }
-        } else {
-            baseFiltered.sortedBy { contact ->
-                val sortKey = when {
-                    !contact.givenName.isNullOrBlank() -> contact.givenName
-                    else -> contact.name
-                }
-                ContactUtils.stripTitlePrefix(sortKey).lowercase()
-            }
-        }
+        sortContacts(baseFiltered, sortOrder)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val groupedContacts = combine(filteredContacts, _sortOrder) { contacts, sortOrder ->
-        val mainGroups = contacts.groupBy { contact ->
-            val nameToUse = if (sortOrder == 1) {
-                when {
-                    !contact.familyName.isNullOrBlank() -> contact.familyName
-                    !contact.givenName.isNullOrBlank() -> contact.givenName
-                    else -> contact.name.split(" ").lastOrNull() ?: contact.name
-                }
-            } else {
-                when {
-                    !contact.givenName.isNullOrBlank() -> contact.givenName
-                    else -> contact.name
-                }
+        groupContacts(contacts, sortOrder)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** All contacts ignoring account visibility (auth bypass), sorted like [filteredContacts]. */
+    val unfilteredContacts = combine(_allContacts, _sortOrder) { contacts, sortOrder ->
+        val ownProfileIds = _ownProfileContactIds.value
+        val nonProfileContacts = if (ownProfileIds.isEmpty()) contacts
+            else contacts.filter { it.id !in ownProfileIds }
+        sortContacts(nonProfileContacts, sortOrder)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val unfilteredGroupedContacts = combine(unfilteredContacts, _sortOrder) { contacts, sortOrder ->
+        groupContacts(contacts, sortOrder)
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private fun sortKey(contact: Contact, sortOrder: Int): String {
+        val name = if (sortOrder == 1) {
+            when {
+                !contact.familyName.isNullOrBlank() -> contact.familyName
+                !contact.givenName.isNullOrBlank() -> contact.givenName
+                else -> contact.name.split(" ").lastOrNull() ?: contact.name
             }
-            val firstChar = ContactUtils.stripTitlePrefix(nameToUse).firstOrNull()?.uppercaseChar() ?: '#'
+        } else {
+            when {
+                !contact.givenName.isNullOrBlank() -> contact.givenName
+                else -> contact.name
+            }
+        }
+        return ContactUtils.stripTitlePrefix(name)
+    }
+
+    private fun sortContacts(contacts: List<Contact>, sortOrder: Int): List<Contact> =
+        contacts.sortedBy { sortKey(it, sortOrder).lowercase() }
+
+    /** Groups by first letter of the sort key, so section headers match the sort order. */
+    private fun groupContacts(contacts: List<Contact>, sortOrder: Int): Map<Char, List<Contact>> {
+        val mainGroups = contacts.groupBy { contact ->
+            val firstChar = sortKey(contact, sortOrder).firstOrNull()?.uppercaseChar() ?: '#'
             if (firstChar.isLetter()) firstChar else '#'
-        }.toMutableMap()
-
-        val finalMap = linkedMapOf<Char, List<Contact>>()
-
-        mainGroups.keys.filter { it.isLetter() }.sorted().forEach { char ->
-            finalMap[char] = mainGroups[char]!!
         }
 
-        val hashGroup = mainGroups['#']
-        if (hashGroup != null) finalMap['#'] = hashGroup
-
-        finalMap
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+        val finalMap = linkedMapOf<Char, List<Contact>>()
+        mainGroups.keys.filter { it.isLetter() }.sorted().forEach { char ->
+            finalMap[char] = mainGroups.getValue(char)
+        }
+        mainGroups['#']?.let { finalMap['#'] = it }
+        return finalMap
+    }
 
     val contactsByNumber: StateFlow<Map<String, Contact>> = _allContacts.map { contacts ->
         val map = mutableMapOf<String, Contact>()
