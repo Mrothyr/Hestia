@@ -24,13 +24,13 @@ import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import net.meekorah.forma.component.FormaDropdownMenu
+import net.meekorah.forma.component.FormaDropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import net.meekorah.forma.component.FormaTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -268,10 +268,10 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                 onClick = { renameTarget = null }
             )
         ) {
-            OutlinedTextField(
+            FormaTextField(
                 value = newName,
                 onValueChange = { newName = it },
-                label = { Text(stringResource(R.string.tags_create_name_hint)) },
+                label = stringResource(R.string.tags_create_name_hint),
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -346,10 +346,10 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                     onClick = { showCreateDialog = false }
                 )
             ) {
-                OutlinedTextField(
+                FormaTextField(
                     value = newName,
                     onValueChange = { newName = it },
-                    label = { Text(stringResource(R.string.tags_create_name_hint)) },
+                    label = stringResource(R.string.tags_create_name_hint),
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -400,10 +400,10 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
-                    OutlinedTextField(
+                    FormaTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text(stringResource(R.string.tags_create_name_hint)) },
+                        label = stringResource(R.string.tags_create_name_hint),
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -445,11 +445,11 @@ private fun TagRow(
                         contentDescription = stringResource(R.string.content_desc_more_actions)
                     )
                 }
-                DropdownMenu(
+                FormaDropdownMenu(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false }
                 ) {
-                    DropdownMenuItem(
+                    FormaDropdownMenuItem(
                         text = { Text(stringResource(R.string.tags_action_rename)) },
                         onClick = {
                             showMenu = false
@@ -457,7 +457,7 @@ private fun TagRow(
                         },
                         leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) }
                     )
-                    DropdownMenuItem(
+                    FormaDropdownMenuItem(
                         text = {
                             Text(
                                 if (tag.hidden) stringResource(R.string.tags_action_show)
@@ -477,24 +477,14 @@ private fun TagRow(
                         }
                     )
                     if (onDelete != null) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(R.string.tags_action_delete),
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                            },
+                        FormaDropdownMenuItem(
+                            text = { Text(stringResource(R.string.tags_action_delete)) },
                             onClick = {
                                 showMenu = false
                                 onDelete()
                             },
-                            leadingIcon = {
-                                Icon(
-                                    Icons.Outlined.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error
-                                )
-                            }
+                            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                            destructive = true
                         )
                     }
                 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.meekorah.forma.component.FormaBottomSheet
 import net.meekorah.hestia.R
 import net.meekorah.hestia.util.formatPhoneNumber
 
@@ -29,13 +30,9 @@ fun AddToContactBottomSheet(
     onCreateNewContact: () -> Unit,
     onAddToExistingContact: () -> Unit
 ) {
-    ModalBottomSheet(
+    FormaBottomSheet(
         onDismissRequest = onDismissRequest,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-        modifier = Modifier.imePadding()
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         Column(
             modifier = Modifier

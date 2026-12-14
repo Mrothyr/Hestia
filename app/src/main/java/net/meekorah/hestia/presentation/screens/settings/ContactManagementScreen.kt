@@ -47,11 +47,16 @@ import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDivider
+import net.meekorah.forma.component.FormaLinearProgressIndicator
+import net.meekorah.forma.component.FormaDropdownMenu
+import net.meekorah.forma.component.FormaDropdownMenuItem
 import net.meekorah.forma.component.FormaExpressiveCard
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaSwitchListItem
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -323,21 +328,13 @@ fun ContactManagementScreen(
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(12.dp))
-                            Button(
+                            FormaActionButton(
                                 onClick = { showMergeAllDialog = true },
-                                enabled = !isMerging,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                            ) {
-                                if (isMerging) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 2.dp)
-                                } else {
-                                    Icon(Icons.AutoMirrored.Outlined.CallMerge, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(stringResource(R.string.contact_management_merge_all))
-                                }
-                            }
+                                text = stringResource(R.string.contact_management_merge_all),
+                                icon = Icons.AutoMirrored.Outlined.CallMerge,
+                                loading = isMerging,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
 
                         Spacer(Modifier.height(14.dp))
@@ -404,9 +401,10 @@ fun ContactManagementScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            HorizontalDivider(
+                            FormaDivider(
                                 modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                visible = true
                             )
                             Surface(
                                 onClick = {
@@ -437,9 +435,10 @@ fun ContactManagementScreen(
                                     )
                                 }
                             }
-                            HorizontalDivider(
+                            FormaDivider(
                                 modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                visible = true
                             )
                         }
 
@@ -576,11 +575,10 @@ fun ContactManagementScreen(
                                 onClick = { showStandardizeConfirm = true }
                             )
                             if (standardizeProgress != null) {
-                                LinearProgressIndicator(
+                                FormaLinearProgressIndicator(
                                     progress = { standardizeProgress ?: 0f },
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                                        .padding(horizontal = 16.dp, vertical = 4.dp)
                                 )
                             }
                         }
@@ -853,7 +851,7 @@ fun DuplicateGroupItem(
                         .fillMaxWidth()
                         .padding(top = 10.dp, start = 8.dp, end = 8.dp)
                 ) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    FormaDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), visible = true)
                     Text(
                         text = stringResource(R.string.contact_mgmt_contacts_to_combine),
                         style = MaterialTheme.typography.labelMedium,
@@ -1009,12 +1007,12 @@ fun StorageTargetCard(
             }
         }
 
-        DropdownMenu(
+        FormaDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
             options.forEach { option ->
-                DropdownMenuItem(
+                FormaDropdownMenuItem(
                     text = {
                         Text(option.getLocalizedName(context), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     },
@@ -1089,13 +1087,12 @@ fun MoveContactsSelectionDialog(
                 Spacer(Modifier.height(10.dp))
 
                 // Search & Select All
-                OutlinedTextField(
+                FormaTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text(stringResource(R.string.contact_management_search_contacts)) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    placeholder = stringResource(R.string.contact_management_search_contacts),
+                    leadingIcon = Icons.Default.Search,
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
                     singleLine = true
                 )
 
@@ -1118,7 +1115,7 @@ fun MoveContactsSelectionDialog(
                     }
                 }
 
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                FormaDivider(modifier = Modifier.padding(vertical = 4.dp), visible = true)
 
                 // Contacts list with checkboxes
                 LazyColumn(

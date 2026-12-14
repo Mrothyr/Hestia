@@ -10,18 +10,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -42,6 +38,7 @@ import androidx.fragment.app.FragmentActivity
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import net.meekorah.forma.component.FormaFilterChip
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaFullScreenLoadingIndicator
 import net.meekorah.forma.component.FormaResetButton
@@ -244,16 +241,13 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
                             ) {
                                 availableLabels.forEach { label ->
                                     val selected = label.id in includeIds
-                                    FilterChip(
+                                    FormaFilterChip(
                                         selected = selected,
                                         onClick = {
                                             val newIds = if (selected) includeIds - label.id else includeIds + label.id
                                             prefs.setPersistentTagIncludeIds(newIds)
                                         },
-                                        label = { Text(label.displayName) },
-                                        leadingIcon = if (selected) {
-                                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                        } else null
+                                        label = { Text(label.displayName) }
                                     )
                                 }
                             }
@@ -275,16 +269,13 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
                             ) {
                                 availableLabels.forEach { label ->
                                     val selected = label.id in excludeIds
-                                    FilterChip(
+                                    FormaFilterChip(
                                         selected = selected,
                                         onClick = {
                                             val newIds = if (selected) excludeIds - label.id else excludeIds + label.id
                                             prefs.setPersistentTagExcludeIds(newIds)
                                         },
-                                        label = { Text(label.displayName) },
-                                        leadingIcon = if (selected) {
-                                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-                                        } else null
+                                        label = { Text(label.displayName) }
                                     )
                                 }
                             }

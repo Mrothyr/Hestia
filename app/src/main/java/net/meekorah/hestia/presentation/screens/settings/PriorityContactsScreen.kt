@@ -31,6 +31,7 @@ import net.meekorah.hestia.util.areNumbersEqual
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.presentation.components.HestiaAvatar
 import net.meekorah.forma.component.FormaExpressiveCard
+import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
@@ -197,14 +198,12 @@ fun PriorityContactsScreen(
             // Search Bar (if list is non-empty)
             if (priorityContactsList.isNotEmpty()) {
                 item {
-                    OutlinedTextField(
+                    FormaTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(R.string.search_contacts)) },
-                        leadingIcon = {
-                            Icon(Icons.Outlined.Search, contentDescription = null)
-                        },
+                        placeholder = stringResource(R.string.search_contacts),
+                        leadingIcon = Icons.Outlined.Search,
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
@@ -215,8 +214,7 @@ fun PriorityContactsScreen(
                                 }
                             }
                         },
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp)
+                        singleLine = true
                     )
                 }
             }

@@ -28,11 +28,14 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
 import net.meekorah.forma.component.FormaConfirmationDialog
+import net.meekorah.forma.component.FormaDialog
+import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaLinearProgressIndicator
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSliderListItem
 import net.meekorah.forma.component.FormaSwitchListItem
+import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -549,163 +552,131 @@ fun BackupRestoreScreen(
     if (showPasswordDialog) {
         val isForImport = passwordDialogForImport
         val isSettingNew = !isForImport
-        AlertDialog(
+        val canConfirm = if (isSettingNew) {
+            passwordDraft.isNotBlank() && passwordDraft == confirmPasswordDraft
+        } else {
+            passwordDraft.isNotBlank()
+        }
+        FormaDialog(
             onDismissRequest = { showPasswordDialog = false },
-            icon = {
-                Icon(
-                    imageVector = if (isForImport) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
+            icon = if (isForImport) Icons.Outlined.LockOpen else Icons.Outlined.Lock,
+            title = when {
+                isForImport -> stringResource(R.string.settings_backup_password_dialog_title)
+                backupPassword.isBlank() -> stringResource(R.string.settings_backup_set_password)
+                else -> stringResource(R.string.settings_backup_change_password)
             },
-            title = {
-                Text(
-                    text = when {
-                        isForImport -> stringResource(R.string.settings_backup_password_dialog_title)
-                        backupPassword.isBlank() -> stringResource(R.string.settings_backup_set_password)
-                        else -> stringResource(R.string.settings_backup_change_password)
+            supportingText = if (isForImport) {
+                stringResource(R.string.settings_backup_import_encrypted_contacts_supporting)
+            } else {
+                stringResource(R.string.settings_backup_password_helper)
+            },
+            confirmAction = FormaDialogAction(
+                label = stringResource(
+                    if (isForImport) R.string.action_confirm
+                    else R.string.action_save
+                ),
+                enabled = canConfirm,
+                onClick = {
+                    backupPassword = passwordDraft
+                    prefs.setContactBackupPassword(passwordDraft)
+                    if (passwordDialogEnablesEncryption) {
+                        encryptionEnabled = true
+                        prefs.setContactBackupEncryptionEnabled(true)
+                    }
+                    if (passwordDialogEnablesAutoBackupEncryption) {
+                        autoBackupEncryptionEnabled = true
+                        prefs.setAutoBackupEncryptionEnabled(true)
+                    }
+                    showPasswordDialog = false
+                    scope.launch {
+                        snackbarHostState.showSnackbar(context.getString(R.string.settings_backup_password_saved))
+                    }
+                    if (passwordDialogForImport) {
+                        importEncryptedContactsLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+                    } else if (passwordDialogTriggersExport) {
+                        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+                        exportEncryptedContactsLauncher.launch("contacts_backup_$timestamp.vcf.enc")
+                    }
+                }
+            ),
+            dismissAction = FormaDialogAction(
+                label = stringResource(R.string.action_cancel),
+                onClick = { showPasswordDialog = false }
+            )
+        ) {
+            FormaTextField(
+                value = passwordDraft,
+                onValueChange = {
+                    passwordDraft = it
+                    passwordError = null
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(R.string.settings_backup_password),
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            contentDescription = null
+                        )
+                    }
+                },
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                singleLine = true
+            )
+
+            if (isSettingNew) {
+                val confirmHasError = passwordError != null || (confirmPasswordDraft.isNotBlank() && confirmPasswordDraft != passwordDraft)
+                val mismatchText = stringResource(R.string.settings_backup_password_mismatch)
+                FormaTextField(
+                    value = confirmPasswordDraft,
+                    onValueChange = {
+                        confirmPasswordDraft = it
+                        passwordError = null
                     },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = if (isForImport) {
-                            stringResource(R.string.settings_backup_import_encrypted_contacts_supporting)
-                        } else {
-                            stringResource(R.string.settings_backup_password_helper)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    OutlinedTextField(
-                        value = passwordDraft,
-                        onValueChange = {
-                            passwordDraft = it
-                            passwordError = null
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.settings_backup_password)) },
-                        trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                    contentDescription = null
-                                )
-                            }
-                        },
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp)
-                    )
-
-                    if (isSettingNew) {
-                        OutlinedTextField(
-                            value = confirmPasswordDraft,
-                            onValueChange = {
-                                confirmPasswordDraft = it
-                                passwordError = null
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.settings_backup_confirm_password)) },
-                            isError = passwordError != null || (confirmPasswordDraft.isNotBlank() && confirmPasswordDraft != passwordDraft),
-                            supportingText = if (passwordError != null || (confirmPasswordDraft.isNotBlank() && confirmPasswordDraft != passwordDraft)) {
-                                { Text(passwordError ?: stringResource(R.string.settings_backup_password_mismatch), color = MaterialTheme.colorScheme.error) }
-                            } else null,
-                            trailingIcon = {
-                                IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                                    Icon(
-                                        imageVector = if (confirmPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                        contentDescription = null
-                                    )
-                                }
-                            },
-                            visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp)
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                val canConfirm = if (isSettingNew) {
-                    passwordDraft.isNotBlank() && passwordDraft == confirmPasswordDraft
-                } else {
-                    passwordDraft.isNotBlank()
-                }
-                Button(
-                    enabled = canConfirm,
-                    shape = RoundedCornerShape(12.dp),
-                    onClick = {
-                        backupPassword = passwordDraft
-                        prefs.setContactBackupPassword(passwordDraft)
-                        if (passwordDialogEnablesEncryption) {
-                            encryptionEnabled = true
-                            prefs.setContactBackupEncryptionEnabled(true)
+                    label = stringResource(R.string.settings_backup_confirm_password),
+                    isError = confirmHasError,
+                    supportingText = if (confirmHasError) passwordError ?: mismatchText else null,
+                    trailingIcon = {
+                        IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
+                            Icon(
+                                imageVector = if (confirmPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                contentDescription = null
+                            )
                         }
-                        if (passwordDialogEnablesAutoBackupEncryption) {
-                            autoBackupEncryptionEnabled = true
-                            prefs.setAutoBackupEncryptionEnabled(true)
-                        }
-                        showPasswordDialog = false
-                        scope.launch {
-                            snackbarHostState.showSnackbar(context.getString(R.string.settings_backup_password_saved))
-                        }
-                        if (passwordDialogForImport) {
-                            importEncryptedContactsLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                        } else if (passwordDialogTriggersExport) {
-                            val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                            exportEncryptedContactsLauncher.launch("contacts_backup_$timestamp.vcf.enc")
-                        }
-                    }
-                ) {
-                    Text(
-                        stringResource(
-                            if (isForImport) R.string.action_confirm
-                            else R.string.action_save
-                        )
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPasswordDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
+                    },
+                    visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    singleLine = true
+                )
             }
-        )
+        }
     }
 
     contactImportProgress?.let { progress ->
-        AlertDialog(
+        FormaDialog(
             onDismissRequest = {},
-            title = { Text(stringResource(R.string.settings_backup_import_progress_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FormaLinearProgressIndicator(
-                        progress = {
-                            if (progress.total == 0) 0f
-                            else progress.imported.toFloat() / progress.total
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        stringResource(
-                            R.string.settings_backup_import_progress_count,
-                            progress.imported,
-                            progress.total
-                        )
-                    )
-                }
-            },
-            confirmButton = {}
-        )
+            title = stringResource(R.string.settings_backup_import_progress_title),
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            showCloseButton = false
+        ) {
+            FormaLinearProgressIndicator(
+                progress = {
+                    if (progress.total == 0) 0f
+                    else progress.imported.toFloat() / progress.total
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                stringResource(
+                    R.string.settings_backup_import_progress_count,
+                    progress.imported,
+                    progress.total
+                )
+            )
+        }
     }
 }

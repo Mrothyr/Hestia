@@ -73,7 +73,9 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaBottomSheet
 import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.rememberGridDragDropState
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
@@ -769,11 +771,9 @@ private fun AddFavoriteBottomSheet(
         }
     }
 
-    ModalBottomSheet(
+    FormaBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ) {
         Column(
             modifier = Modifier
@@ -801,23 +801,12 @@ private fun AddFavoriteBottomSheet(
 
             Spacer(Modifier.height(14.dp))
 
-            OutlinedTextField(
+            FormaTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = {
-                    Text(
-                        stringResource(R.string.search_contacts),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
+                placeholder = stringResource(R.string.search_contacts),
+                leadingIcon = Icons.Default.Search,
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = { searchQuery = "" }) {
@@ -828,14 +817,7 @@ private fun AddFavoriteBottomSheet(
                         }
                     }
                 },
-                shape = RoundedCornerShape(16.dp),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedBorderColor = Color.Transparent,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary
-                )
+                singleLine = true
             )
 
             Spacer(Modifier.height(14.dp))

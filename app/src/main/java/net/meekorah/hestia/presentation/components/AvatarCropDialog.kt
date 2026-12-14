@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
+import net.meekorah.forma.component.FormaContainedLoadingIndicatorView
 import net.meekorah.forma.component.FormaImmersiveOverlay
 import net.meekorah.forma.component.FormaTonalIconButton
 import androidx.compose.runtime.Composable
@@ -188,10 +189,7 @@ fun AvatarCropDialog(
                     contentAlignment = Alignment.Center
                 ) {
                     if (isLoading) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(48.dp)
-                        )
+                        FormaContainedLoadingIndicatorView()
                     } else if (sourceBitmap != null) {
                         val bmp = sourceBitmap!!
                         val imageBitmap = remember(bmp) { bmp.asImageBitmap() }
@@ -274,9 +272,9 @@ fun AvatarCropDialog(
                             .height(50.dp)
                     )
 
-                    Button(
+                    FormaActionButton(
                         onClick = {
-                            val bmp = sourceBitmap ?: return@Button
+                            val bmp = sourceBitmap ?: return@FormaActionButton
                             isSaving = true
                             scope.launch {
                                 val croppedUri = cropAndSaveBitmap(
@@ -295,24 +293,14 @@ fun AvatarCropDialog(
                                 }
                             }
                         },
-                        enabled = !isSaving && sourceBitmap != null,
+                        text = stringResource(R.string.action_crop),
+                        icon = Icons.Default.Check,
+                        loading = isSaving,
+                        enabled = sourceBitmap != null,
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        if (isSaving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.action_crop))
-                        }
-                    }
+                            .height(50.dp)
+                    )
                 }
             }
         }

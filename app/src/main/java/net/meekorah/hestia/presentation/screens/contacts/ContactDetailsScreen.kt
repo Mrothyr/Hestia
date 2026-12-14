@@ -494,11 +494,11 @@ fun ContactDetailsScreen(
                                 icon = Icons.Default.MoreVert,
                                 contentDescription = null
                             )
-                            DropdownMenu(
+                            FormaDropdownMenu(
                                 expanded = showOverflowMenu,
                                 onDismissRequest = { showOverflowMenu = false }
                             ) {
-                                DropdownMenuItem(
+                                FormaDropdownMenuItem(
                                     text = { Text(stringResource(R.string.action_edit)) },
                                     leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                                     onClick = {
@@ -506,7 +506,7 @@ fun ContactDetailsScreen(
                                         navigator.navigate(ContactEditScreenDestination(contactId = fc.id))
                                     }
                                 )
-                                DropdownMenuItem(
+                                FormaDropdownMenuItem(
                                     text = {
                                         Text(
                                             if (contactBlocked) stringResource(R.string.contact_unblock)
@@ -531,20 +531,10 @@ fun ContactDetailsScreen(
                                         blockedVersion++
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            stringResource(R.string.action_delete),
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Delete,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
+                                FormaDropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_delete)) },
+                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    destructive = true,
                                     onClick = {
                                         showOverflowMenu = false
                                         showDeleteDialog = true

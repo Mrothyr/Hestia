@@ -24,7 +24,12 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.hestia.domain.model.WebCommunity
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaConfirmationDialog
+import net.meekorah.forma.component.FormaDialog
+import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveCard
+import net.meekorah.forma.component.FormaFloatingActionButton
+import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -51,7 +56,7 @@ fun WebCommunitiesScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
+            FormaFloatingActionButton(
                 onClick = { showAddDialog = true }
             ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.web_community_add))
@@ -199,70 +204,55 @@ fun WebCommunitiesScreen(
         var name by remember { mutableStateOf("") }
         var urlPrefix by remember { mutableStateOf("https://") }
 
-        AlertDialog(
+        FormaDialog(
             onDismissRequest = { showAddDialog = false },
-            title = { Text(stringResource(R.string.web_community_add)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text(stringResource(R.string.web_community_name_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = urlPrefix,
-                        onValueChange = { urlPrefix = it },
-                        label = { Text(stringResource(R.string.web_community_url_hint)) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+            title = stringResource(R.string.web_community_add),
+            confirmAction = FormaDialogAction(
+                label = stringResource(R.string.web_community_add),
+                enabled = name.isNotBlank() && urlPrefix.length > 8,
+                onClick = {
+                    if (name.isNotBlank() && urlPrefix.isNotBlank()) {
+                        val updated = communities + WebCommunity(name.trim(), urlPrefix.trim())
+                        prefs.setWebCommunities(updated)
+                        showAddDialog = false
+                    }
                 }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (name.isNotBlank() && urlPrefix.isNotBlank()) {
-                            val updated = communities + WebCommunity(name.trim(), urlPrefix.trim())
-                            prefs.setWebCommunities(updated)
-                            showAddDialog = false
-                        }
-                    },
-                    enabled = name.isNotBlank() && urlPrefix.length > 8
-                ) {
-                    Text(stringResource(R.string.web_community_add))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
-        )
+            ),
+            dismissAction = FormaDialogAction(
+                label = stringResource(android.R.string.cancel),
+                onClick = { showAddDialog = false }
+            )
+        ) {
+            FormaTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = stringResource(R.string.web_community_name_hint),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            FormaTextField(
+                value = urlPrefix,
+                onValueChange = { urlPrefix = it },
+                label = stringResource(R.string.web_community_url_hint),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 
     // Delete confirmation
     communityToDelete?.let { community ->
-        AlertDialog(
+        FormaConfirmationDialog(
             onDismissRequest = { communityToDelete = null },
-            title = { Text(stringResource(R.string.web_community_delete_confirm, community.name)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val updated = communities.filter { it.urlPrefix != community.urlPrefix }
-                        prefs.setWebCommunities(updated)
-                        communityToDelete = null
-                    }
-                ) {
-                    Text(stringResource(android.R.string.ok))
-                }
+            title = stringResource(R.string.web_community_delete_confirm, community.name),
+            message = community.urlPrefix,
+            onConfirm = {
+                val updated = communities.filter { it.urlPrefix != community.urlPrefix }
+                prefs.setWebCommunities(updated)
+                communityToDelete = null
             },
-            dismissButton = {
-                TextButton(onClick = { communityToDelete = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            }
+            confirmLabel = stringResource(android.R.string.ok),
+            dismissLabel = stringResource(android.R.string.cancel)
         )
     }
 }

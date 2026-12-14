@@ -1016,29 +1016,15 @@ fun ContactManagementTopCard(
                             .height(38.dp)
                     )
 
-                    if (isMerging) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = MaterialTheme.colorScheme.error,
-                                strokeWidth = 2.dp
-                            )
-                        }
-                    } else {
-                        FormaActionButton(
-                            onClick = onMergeAll,
-                            text = stringResource(R.string.contact_management_merge_all),
-                            style = FormaActionButtonStyle.Filled,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(38.dp)
-                        )
-                    }
+                    FormaActionButton(
+                        onClick = onMergeAll,
+                        text = stringResource(R.string.contact_management_merge_all),
+                        style = FormaActionButtonStyle.Filled,
+                        loading = isMerging,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(38.dp)
+                    )
                 }
             } else {
                 Spacer(modifier = Modifier.height(10.dp))
