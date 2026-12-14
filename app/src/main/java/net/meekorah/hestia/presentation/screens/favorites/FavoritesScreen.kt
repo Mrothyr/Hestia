@@ -860,49 +860,18 @@ private fun AddFavoriteBottomSheet(
                         key = { _, contact -> "sheet_fav_${contact.id}" },
                         contentType = { _, _ -> "sheet_contact" }
                     ) { _, contact ->
-                        Surface(
-                            onClick = {
-                                onAddFavorite(contact)
-                                onDismiss()
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
+                        val phone = contact.phoneNumbers.firstOrNull() ?: ""
+                        FormaListItem(
+                            headline = ContactUtils.formatContactName(contact, displayOrder),
+                            supporting = if (phone.isNotBlank()) formatPhoneNumber(phone) else null,
+                            leadingContent = {
                                 FormaAvatar(
                                     name = contact.name,
                                     photoUri = contact.photoUri,
-                                    textStyle = MaterialTheme.typography.titleSmall,
-                                    modifier = Modifier.size(42.dp)
+                                    modifier = Modifier.size(40.dp)
                                 )
-
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = ContactUtils.formatContactName(contact, displayOrder),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    val phone = contact.phoneNumbers.firstOrNull() ?: ""
-                                    if (phone.isNotBlank()) {
-                                        Text(
-                                            text = formatPhoneNumber(phone),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
+                            },
+                            trailingContent = {
                                 FormaTonalIconButton(
                                     onClick = {
                                         onAddFavorite(contact)
@@ -914,8 +883,12 @@ private fun AddFavoriteBottomSheet(
                                     iconSize = 18.dp,
                                     modifier = Modifier.size(36.dp)
                                 )
+                            },
+                            onClick = {
+                                onAddFavorite(contact)
+                                onDismiss()
                             }
-                        }
+                        )
                     }
                 }
             }

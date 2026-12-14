@@ -79,6 +79,24 @@ object ContactUtils {
         }
     }
 
+    fun getFriendlyAccountType(context: Context, account: Account): String {
+        return when {
+            account.type == "com.google" -> "Google"
+            account.type == "com.whatsapp" -> context.getString(R.string.brand_whatsapp)
+            account.type.contains("telegram", ignoreCase = true) -> context.getString(R.string.brand_telegram)
+            account.type.contains("exchange", ignoreCase = true) -> "Exchange"
+            account.type.contains("eas", ignoreCase = true) -> "Exchange"
+            account.type.contains("nine", ignoreCase = true) -> "Nine"
+            account.type.contains("davx", ignoreCase = true) -> "DAVx5"
+            account.type.contains("caldav", ignoreCase = true) -> "CalDAV"
+            account.type.contains("carddav", ignoreCase = true) -> "CardDAV"
+            account.type.contains("xiaomi", ignoreCase = true) -> context.getString(R.string.account_mi_account)
+            account.type.contains("sim", ignoreCase = true) -> context.getString(R.string.account_sim_card)
+            account.type.contains("samsung", ignoreCase = true) -> "Samsung"
+            else -> account.type.substringAfterLast('.').replaceFirstChar { it.uppercase() }
+        }
+    }
+
     fun getAccountIcon(account: Account): ImageVector {
         return when {
             account.type == "com.google" -> Icons.Default.Email

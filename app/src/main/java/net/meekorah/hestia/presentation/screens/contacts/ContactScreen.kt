@@ -82,6 +82,9 @@ import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaFilterChip
+import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 
 private data class ContactTag(
     val id: String,
@@ -581,21 +584,10 @@ fun BatchActionBar(
                 onClick = { showMoveDialog = false }
             )
         ) {
-            Surface(
-                onClick = {
-                    onMove(null)
-                    showMoveDialog = false
-                },
-                shape = RoundedCornerShape(16.dp),
-                color = Color.Transparent,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp, horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+            FormaListItem(
+                headline = stringResource(R.string.label_local_memory),
+                supporting = stringResource(R.string.contact_move_local_memory_supporting),
+                leadingContent = {
                     Surface(
                         modifier = Modifier.size(40.dp),
                         shape = CircleShape,
@@ -605,38 +597,18 @@ fun BatchActionBar(
                             Icon(Icons.Default.CloudOff, null, modifier = Modifier.size(20.dp))
                         }
                     }
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            stringResource(R.string.label_local_memory),
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            stringResource(R.string.contact_move_local_memory_supporting),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                },
+                onClick = {
+                    onMove(null)
+                    showMoveDialog = false
                 }
-            }
+            )
 
             availableAccounts.forEachIndexed { index, account ->
-                Surface(
-                    onClick = {
-                        onMove(account)
-                        showMoveDialog = false
-                    },
-                    shape = RoundedCornerShape(16.dp),
-                    color = Color.Transparent,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp, horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                FormaListItem(
+                    headline = ContactUtils.getFriendlyAccountName(LocalContext.current, account),
+                    supporting = account.name,
+                    leadingContent = {
                         Surface(
                             modifier = Modifier.size(40.dp),
                             shape = CircleShape,
@@ -646,21 +618,12 @@ fun BatchActionBar(
                                 Icon(ContactUtils.getAccountIcon(account), null, modifier = Modifier.size(20.dp))
                             }
                         }
-                        Spacer(Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                ContactUtils.getFriendlyAccountName(LocalContext.current, account),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                account.name,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                    },
+                    onClick = {
+                        onMove(account)
+                        showMoveDialog = false
                     }
-                }
+                )
             }
         }
     }
@@ -1043,59 +1006,37 @@ fun ContactManagementTopCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    OutlinedButton(
+                    FormaActionButton(
                         onClick = onOpenManagement,
+                        text = stringResource(R.string.contact_management_card_review),
+                        style = FormaActionButtonStyle.Outlined,
                         modifier = Modifier
                             .weight(1f)
-                            .height(38.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Icon(
-                            Icons.Outlined.Visibility,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.contact_management_card_review),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
+                            .height(38.dp)
+                    )
 
-                    Button(
-                        onClick = onMergeAll,
-                        enabled = !isMerging,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(38.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError
-                        )
-                    ) {
-                        if (isMerging) {
+                    if (isMerging) {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
-                                color = MaterialTheme.colorScheme.onError,
+                                color = MaterialTheme.colorScheme.error,
                                 strokeWidth = 2.dp
                             )
-                        } else {
-                            Icon(
-                                Icons.Outlined.MergeType,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.contact_management_merge_all),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
                         }
+                    } else {
+                        FormaActionButton(
+                            onClick = onMergeAll,
+                            text = stringResource(R.string.contact_management_merge_all),
+                            style = FormaActionButtonStyle.Filled,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                        )
                     }
                 }
             } else {

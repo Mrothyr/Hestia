@@ -633,8 +633,18 @@ fun ContactEditScreen(
                                 } else {
                                     stringResource(
                                         R.string.own_profile_storage_sync,
-                                        profileSyncAccounts.joinToString(", ") {
-                                            ContactUtils.getFriendlyAccountName(context, it)
+                                        profileSyncAccounts.let { accounts ->
+                                            val names = accounts.map { ContactUtils.getFriendlyAccountName(context, it) }
+                                            val hasDupes = names.size != names.toSet().size
+                                            if (hasDupes) {
+                                                accounts.joinToString(", ") { acc ->
+                                                    val name = ContactUtils.getFriendlyAccountName(context, acc)
+                                                    val typeLabel = ContactUtils.getFriendlyAccountType(context, acc)
+                                                    "$name ($typeLabel)"
+                                                }
+                                            } else {
+                                                names.joinToString(", ")
+                                            }
                                         }
                                     )
                                 },

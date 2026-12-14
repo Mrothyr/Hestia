@@ -33,6 +33,8 @@ import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScr
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaDivider
+import net.meekorah.forma.component.FormaGroupedCardContainer
 import net.meekorah.forma.component.FormaSectionHeader
 import kotlinx.coroutines.launch
 
@@ -126,8 +128,8 @@ fun AZListScroll(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 100.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            contentPadding = PaddingValues(bottom = 100.dp, end = if (showCards) 28.dp else 0.dp),
+            verticalArrangement = Arrangement.spacedBy(if (showCards) 0.dp else 3.dp)
         ) {
             if (header != null) {
                 item(key = "header_top") {
@@ -155,58 +157,28 @@ fun AZListScroll(
                     key = { _, contact -> contact.id },
                     contentType = { _, _ -> "contact" }
                 ) { index, contact ->
-                    val shape = if (showSectionHeaders) {
-                        hestiaGroupedItemShape(index, contactsForChar.size)
+                    val itemIndex = if (showSectionHeaders) index else (flatContactIndices[contact.id] ?: index)
+                    val itemTotal = if (showSectionHeaders) contactsForChar.size else totalFlatCount
+                    val isSelected = selectedIds.contains(contact.id)
+
+                    val displayName = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
+                        ContactUtils.formatContactName(contact, displayOrder)
                     } else {
-                        val overallIdx = flatContactIndices[contact.id] ?: index
-                        hestiaGroupedItemShape(overallIdx, totalFlatCount)
+                        contact.emails.firstOrNull()
+                            ?: contact.emailEntries.firstOrNull()?.address
+                            ?: contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
+                            ?: contact.name.ifBlank { stringResource(R.string.label_unknown) }
                     }
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(if (showCards) Modifier.padding(horizontal = 16.dp) else Modifier)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(
-                                    if (showCards) {
-                                        Modifier
-                                            .clip(shape)
-                                            .background(
-                                                if (selectedIds.contains(contact.id))
-                                                    MaterialTheme.colorScheme.secondaryContainer
-                                                else
-                                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                            )
-                                    } else {
-                                        if (selectedIds.contains(contact.id))
-                                            Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-                                        else
-                                            Modifier
-                                    }
-                                )
-                        ) {
-                        val displayName = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
-                            ContactUtils.formatContactName(contact, displayOrder)
-                        } else {
-                            contact.emails.firstOrNull()
-                                ?: contact.emailEntries.firstOrNull()?.address
-                                ?: contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
-                                ?: contact.name.ifBlank { stringResource(R.string.label_unknown) }
-                        }
+                    val avatarNameValue = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
+                        contact.name
+                    } else {
+                        contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: ""
+                    }
 
-                        val avatarNameValue = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
-                            contact.name
-                        } else {
-                            contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: ""
-                        }
+                    val avatarSize = if (showLargePhotos) 64.dp else 40.dp
 
-                        val isSelected = selectedIds.contains(contact.id)
-
-                        val avatarSize = if (showLargePhotos) 64.dp else 40.dp
-
+                    val listItem: @Composable () -> Unit = {
                         FormaListItem(
                             headline = displayName,
                             supporting = null,
@@ -248,17 +220,42 @@ fun AZListScroll(
                             selected = isSelected,
                             isCompact = false
                         )
-                        }
-                        val showDivider = if (showSectionHeaders) {
-                            index < contactsForChar.size - 1
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (showCards) Modifier.padding(horizontal = 16.dp) else Modifier)
+                    ) {
+                        if (showCards) {
+                            val containerColor = if (isSelected)
+                                MaterialTheme.colorScheme.secondaryContainer
+                            else
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            FormaGroupedCardContainer(
+                                index = itemIndex,
+                                total = itemTotal,
+                                containerColor = containerColor
+                            ) {
+                                listItem()
+                            }
                         } else {
-                            lastContactId != contact.id
-                        }
-                        if (!showCards && showDivider) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(horizontal = 16.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-                            )
+                            if (isSelected) {
+                                Box(Modifier.background(MaterialTheme.colorScheme.secondaryContainer)) {
+                                    listItem()
+                                }
+                            } else {
+                                listItem()
+                            }
+
+                            val showDivider = if (showSectionHeaders) {
+                                index < contactsForChar.size - 1
+                            } else {
+                                lastContactId != contact.id
+                            }
+                            if (showDivider) {
+                                FormaDivider(Modifier.padding(horizontal = 16.dp))
+                            }
                         }
                     }
                 }
