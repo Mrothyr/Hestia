@@ -765,7 +765,7 @@ fun ContactContent(
                         if (profileId != null) {
                             navigator.navigate(ContactDetailsScreenDestination(contactId = profileId))
                         } else {
-                            navigator.navigate(ContactEditScreenDestination())
+                            navigator.navigate(ContactEditScreenDestination(isOwnProfile = true))
                         }
                     }
                 )

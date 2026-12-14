@@ -12,7 +12,12 @@ object ProfileContentHasher {
      */
     fun computeHash(contact: Contact): String {
         val canonical = buildString {
-            appendCanonical("name", contact.name)
+            // Display name is derived from the structured parts and may be formatted
+            // differently per source — only hash it when no structured name exists
+            val hasStructured = listOf(
+                contact.prefix, contact.givenName, contact.middleName, contact.familyName, contact.suffix
+            ).any { !it.isNullOrBlank() }
+            if (!hasStructured) appendCanonical("name", contact.name)
             appendCanonical("given", contact.givenName)
             appendCanonical("middle", contact.middleName)
             appendCanonical("family", contact.familyName)

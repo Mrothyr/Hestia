@@ -135,11 +135,20 @@ fun ContactEditScreen(
     contactId: String? = null,
     initialName: String? = null,
     initialPhone: String? = null,
+    isOwnProfile: Boolean = false,
     navigator: DestinationsNavigator
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val context = LocalContext.current
+
+    // Device profile: no account choice, no merge/delete, saved via the profile path
+    val profileMode = isOwnProfile ||
+        contactId?.toLongOrNull()?.let { android.provider.ContactsContract.isProfileId(it) } == true
+    var profileSyncAccounts by remember { mutableStateOf<List<Account>>(emptyList()) }
+    LaunchedEffect(profileMode) {
+        if (profileMode) profileSyncAccounts = contactsVM.getProfileSyncAccounts()
+    }
 
     val initialSplit = remember { splitDisplayName(initialName ?: "") }
     var givenName by remember { mutableStateOf(initialSplit.givenName) }
@@ -291,6 +300,7 @@ fun ContactEditScreen(
     }
 
     LaunchedEffect(availableAccounts) {
+        if (profileMode) return@LaunchedEffect
         if (contactId != null && contactId != "0" && contactId != "null") {
             if (selectedAccount == null) {
                 val existing = contactsVM.getFullContactById(contactId)
@@ -329,9 +339,11 @@ fun ContactEditScreen(
             TopAppBar(
                 title = {
                     Text(
-                        if (contactId == null || contactId == "0" || contactId == "null") stringResource(R.string.contact_create_title) else stringResource(
-                            R.string.contact_edit_title
-                        ),
+                        when {
+                            profileMode -> stringResource(R.string.own_profile_edit_title)
+                            contactId == null || contactId == "0" || contactId == "null" -> stringResource(R.string.contact_create_title)
+                            else -> stringResource(R.string.contact_edit_title)
+                        },
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 6.dp)
                     )
@@ -357,7 +369,7 @@ fun ContactEditScreen(
                     }
                 },
                 actions = {
-                    if (contactId != null && contactId != "0" && contactId != "null") {
+                    if (!profileMode && contactId != null && contactId != "0" && contactId != "null") {
                         FormaTopBarIconButton(
                             onClick = { showDeleteDialog = true },
                             icon = Icons.Default.Delete,
@@ -433,11 +445,16 @@ fun ContactEditScreen(
                                     photoUri = photoUri,
                                     isFavorite = loadedExistingContact?.isFavorite ?: false,
                                     customRingtone = loadedExistingContact?.customRingtone,
-                                    accountName = selectedAccount?.name,
-                                    accountType = selectedAccount?.type,
-                                    notes = notes.ifBlank { null }
+                                    accountName = if (profileMode) null else selectedAccount?.name,
+                                    accountType = if (profileMode) null else selectedAccount?.type,
+                                    notes = notes.ifBlank { null },
+                                    isOwnProfile = profileMode
                                 )
-                                val success = contactsVM.saveContact(contactToSave)
+                                val success = if (profileMode) {
+                                    contactsVM.saveOwnProfile(contactToSave)
+                                } else {
+                                    contactsVM.saveContact(contactToSave)
+                                }
                                 if (success) {
                                     navigator.navigateUp()
                                 } else {
@@ -512,7 +529,7 @@ fun ContactEditScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (isNewContact) {
+            if (isNewContact && !profileMode) {
                 item {
                     val currentPhone = phones.firstOrNull { it.number.isNotBlank() }?.number ?: initialPhone
                     FormaExpressiveGroup(
@@ -602,8 +619,34 @@ fun ContactEditScreen(
                 }
             }
 
+            if (profileMode) {
+                item {
+                    FormaExpressiveGroup(
+                        title = stringResource(R.string.own_profile_storage_header),
+                        icon = Icons.Outlined.Cloud
+                    ) {
+                        item {
+                            FormaListItem(
+                                headline = stringResource(R.string.own_profile_storage_title),
+                                supporting = if (profileSyncAccounts.isEmpty()) {
+                                    stringResource(R.string.own_profile_storage_no_accounts)
+                                } else {
+                                    stringResource(
+                                        R.string.own_profile_storage_sync,
+                                        profileSyncAccounts.joinToString(", ") {
+                                            ContactUtils.getFriendlyAccountName(context, it)
+                                        }
+                                    )
+                                },
+                                leadingIcon = Icons.Outlined.Person
+                            )
+                        }
+                    }
+                }
+            }
+
             // Save to Account Group
-            item {
+            if (!profileMode) item {
                 FormaExpressiveGroup(
                     title = stringResource(R.string.contact_edit_account_header),
                     icon = Icons.Outlined.Cloud

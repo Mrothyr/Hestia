@@ -278,7 +278,9 @@ class ContactsViewModel(
                 _allContacts.value = filteredResult
                 _isLoading.value = false
                 refreshDuplicates()
-                refreshOwnProfile()
+                // Sync picks up profile edits made elsewhere (other apps, account web UI);
+                // hash comparison makes it a no-op when nothing changed
+                if (preferenceManager.isOwnProfileSyncEnabled()) triggerProfileSync() else refreshOwnProfile()
             } catch (e: Exception) {
                 _isLoading.value = false
                 android.util.Log.e("ContactsVM", "Error in fetchContactsInternal", e)
@@ -315,6 +317,27 @@ class ContactsViewModel(
             }
         }
     }
+
+    /** Saves the device profile, then propagates it to the tagged account copies. */
+    suspend fun saveOwnProfile(contact: Contact): Boolean {
+        return withContext(Dispatchers.IO) {
+            val success = contactsRepo.saveOwnProfile(contact)
+            if (success) {
+                try {
+                    ownProfileManager.performSync()
+                } catch (e: Exception) {
+                    android.util.Log.e("ContactsVM", "Error syncing profile after save", e)
+                }
+                _ownProfile.value = ownProfileManager.getOwnProfile()
+                _ownProfileContactIds.value = ownProfileManager.getOwnProfileContactIds()
+                scheduleRefresh(delayMs = 500)
+            }
+            success
+        }
+    }
+
+    suspend fun getProfileSyncAccounts(): List<Account> =
+        withContext(Dispatchers.IO) { ownProfileManager.getSyncTargetAccounts() }
 
     fun triggerProfileSync() {
         viewModelScope.launch(Dispatchers.IO) {

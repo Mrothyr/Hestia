@@ -30,5 +30,6 @@ interface IContactsRepository {
 
     // Own profile
     fun getOwnProfile(): Contact?
+    fun saveOwnProfile(contact: Contact): Boolean
     fun getOwnProfileContactIds(): Set<String>
 }

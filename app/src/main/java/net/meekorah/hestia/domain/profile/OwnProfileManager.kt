@@ -139,10 +139,14 @@ class OwnProfileManager(
                 }
             }
 
-            // Save all hashes
-            saveHash(SOURCE_KEY_PROFILE, winnerHash)
+            // Store hashes of what was actually persisted (re-read), not the winner hash:
+            // if the provider normalizes a field differently, the next run must not see
+            // a phantom change — that would trigger an endless write/observe loop.
+            val persistedProfile = contactsRepo.getOwnProfile()
+            saveHash(SOURCE_KEY_PROFILE, persistedProfile?.let { ProfileContentHasher.computeHash(it) } ?: winnerHash)
             accountSources.forEach { source ->
-                saveHash(source.sourceKey, winnerHash)
+                val persisted = findTaggedContact(source.account)
+                saveHash(source.sourceKey, persisted?.let { ProfileContentHasher.computeHash(it) } ?: winnerHash)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Sync failed", e)
@@ -150,6 +154,9 @@ class OwnProfileManager(
             isSyncInProgress = false
         }
     }
+
+    /** Accounts that receive a tagged copy of the profile. */
+    fun getSyncTargetAccounts(): List<Account> = getWritableAccounts()
 
     private fun getWritableAccounts(): List<Account> {
         return try {
@@ -281,47 +288,10 @@ class OwnProfileManager(
     }
 
     private fun writeToSystemProfile(source: Contact) {
-        try {
-            val cr = context.contentResolver
-            val profileUri = ContactsContract.Profile.CONTENT_RAW_CONTACTS_URI
-
-            // Find existing raw contact for profile
-            var rawContactId: Long? = null
-            cr.query(
-                profileUri,
-                arrayOf(ContactsContract.RawContacts._ID),
-                null, null, null
-            )?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    rawContactId = cursor.getLong(0)
-                }
-            }
-
-            if (rawContactId == null) return // Can't write if no raw contact exists
-
-            val ops = ArrayList<ContentProviderOperation>()
-
-            // Update structured name
-            ops.add(
-                ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
-                    .withSelection(
-                        "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
-                        arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-                    )
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, source.givenName)
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME, source.familyName)
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.MIDDLE_NAME, source.middleName)
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.PREFIX, source.prefix)
-                    .withValue(ContactsContract.CommonDataKinds.StructuredName.SUFFIX, source.suffix)
-                    .build()
-            )
-
-            if (ops.isNotEmpty()) {
-                cr.applyBatch(ContactsContract.AUTHORITY, ops)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error writing to system profile", e)
-        }
+        val ok = contactsRepo.saveOwnProfile(
+            source.copy(notes = stripOwnProfileToken(source.notes), isOwnProfile = true)
+        )
+        if (!ok) Log.e(TAG, "Writing system profile failed")
     }
 
     private fun writeToAccountContact(source: Contact, account: Account) {
@@ -345,7 +315,6 @@ class OwnProfileManager(
         val cr = context.contentResolver
         val ops = ArrayList<ContentProviderOperation>()
 
-        // Insert raw contact
         ops.add(
             ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
                 .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, account.name)
@@ -353,61 +322,27 @@ class OwnProfileManager(
                 .build()
         )
 
-        // Structured name
-        ops.add(
-            ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, source.givenName ?: source.name)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME, source.familyName)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.MIDDLE_NAME, source.middleName)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.PREFIX, source.prefix)
-                .withValue(ContactsContract.CommonDataKinds.StructuredName.SUFFIX, source.suffix)
-                .build()
-        )
-
-        // Phone numbers
-        source.phones.forEach { phone ->
-            ops.add(
-                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phone.number)
-                    .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, phone.type)
-                    .build()
-            )
-        }
-
-        // Emails
-        source.emailEntries.forEach { email ->
-            ops.add(
-                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.Email.ADDRESS, email.address)
-                    .withValue(ContactsContract.CommonDataKinds.Email.TYPE, email.type)
-                    .build()
-            )
-        }
-
-        // Tag: group membership
+        // Tag: group membership, or note token as fallback
         val groupId = findOrCreateOwnProfileGroup(account)
+        val cleanNotes = stripOwnProfileToken(source.notes)
+        val notes = if (groupId != null) cleanNotes
+            else listOfNotNull(cleanNotes, NOTE_TOKEN).joinToString(" ")
+
+        ContactDataRows.build(source, notes).forEach { values ->
+            ops.add(
+                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
+                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+                    .withValues(values)
+                    .build()
+            )
+        }
+
         if (groupId != null) {
             ops.add(
                 ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
                     .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID, groupId)
-                    .build()
-            )
-        } else {
-            // Fallback: add note token
-            val noteText = (source.notes?.let { "$it " } ?: "") + NOTE_TOKEN
-            ops.add(
-                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE)
-                    .withValue(ContactsContract.CommonDataKinds.Note.NOTE, noteText)
                     .build()
             )
         }
@@ -434,7 +369,14 @@ class OwnProfileManager(
                 phoneNumbers = source.phoneNumbers,
                 emailEntries = source.emailEntries,
                 emails = source.emails,
-                notes = preserveOwnProfileToken(existing.notes, source.notes)
+                addressEntries = source.addressEntries,
+                addresses = source.addresses,
+                organizations = source.organizations,
+                websites = source.websites,
+                events = source.events,
+                relations = source.relations,
+                notes = preserveOwnProfileToken(existing.notes, source.notes),
+                isOwnProfile = false
             )
             contactsRepo.saveContact(updated)
         } catch (e: Exception) {

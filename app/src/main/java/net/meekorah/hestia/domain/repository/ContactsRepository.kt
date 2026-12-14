@@ -600,6 +600,28 @@ class ContactsRepository(
         } else {
             resolveLookupKey(contactId) ?: return null
         }
+        if (isProfileContactId(resolvedId)) return getOwnProfile()
+        return readContactData(
+            dataUri = ContactsContract.Data.CONTENT_URI,
+            selection = "${ContactsContract.Data.CONTACT_ID} = ?",
+            selectionArgs = arrayOf(resolvedId),
+            accountLookupId = resolvedId
+        )
+    }
+
+    private fun isProfileContactId(id: String): Boolean =
+        id.toLongOrNull()?.let { ContactsContract.isProfileId(it) } == true
+
+    /**
+     * Reads one contact from a data view. Shared by normal contacts and the device
+     * profile so both parse identically (required for stable profile sync hashes).
+     */
+    private fun readContactData(
+        dataUri: Uri,
+        selection: String?,
+        selectionArgs: Array<String>?,
+        accountLookupId: String?
+    ): Contact? {
         val projection = arrayOf(
             ContactsContract.Data.CONTACT_ID,
             ContactsContract.Data.DISPLAY_NAME_PRIMARY,
@@ -623,10 +645,10 @@ class ContactsRepository(
 
         try {
             contentResolver.query(
-                ContactsContract.Data.CONTENT_URI,
+                dataUri,
                 projection,
-                "${ContactsContract.Data.CONTACT_ID} = ?",
-                arrayOf(resolvedId),
+                selection,
+                selectionArgs,
                 null
             )?.use { cursor ->
                 val idIdx = cursor.getColumnIndex(ContactsContract.Data.CONTACT_ID)
@@ -654,7 +676,11 @@ class ContactsRepository(
                     val ringtone = cursor.getString(ringtoneIdx)
 
                     val currentContact = contact ?: run {
-                        val (accInfo, linked) = getAccountInfoWithLinked(resolvedId)
+                        val (accInfo, linked) = if (accountLookupId != null) {
+                            getAccountInfoWithLinked(accountLookupId)
+                        } else {
+                            Pair(Pair<String?, String?>(null, null), emptyList<AccountEntry>())
+                        }
                         Contact(
                             id = id,
                             name = formatName(cursor.getString(nameIdx) ?: unknownLabel),
@@ -1090,6 +1116,9 @@ class ContactsRepository(
     }
 
     override fun saveContactWithResult(contact: Contact): Pair<Boolean, String?> {
+        // Profile lives in a separate provider DB — normal raw contact lookup would miss it
+        // and insert a duplicate regular contact instead.
+        if (isProfileContactId(contact.id)) return Pair(saveOwnProfile(contact), contact.id)
         val isSim = contact.accountType?.contains("sim", ignoreCase = true) == true
         val ops = ArrayList<ContentProviderOperation>()
         val photoBytes = if (isSim) null else contact.photoUri?.let { getPhotoBytes(it) }
@@ -2242,104 +2271,88 @@ class ContactsRepository(
 
     override fun getOwnProfile(): Contact? {
         return try {
-            val profileUri = ContactsContract.Profile.CONTENT_URI
-            val cursor = contentResolver.query(
-                profileUri,
-                arrayOf(
-                    ContactsContract.Profile._ID,
-                    ContactsContract.Profile.DISPLAY_NAME_PRIMARY,
-                    ContactsContract.Profile.PHOTO_URI,
-                    ContactsContract.Profile.STARRED
-                ),
-                null, null, null
-            ) ?: return null
-
-            cursor.use {
-                if (!it.moveToFirst()) return null
-                val id = it.getString(0) ?: return null
-                val name = it.getString(1) ?: ""
-                val photoUri = it.getString(2)
-                val starred = it.getInt(3) == 1
-
-                // Load structured name
-                val dataUri = ContactsContract.Profile.CONTENT_URI.buildUpon()
-                    .appendPath("data").build()
-                var givenName: String? = null
-                var middleName: String? = null
-                var familyName: String? = null
-                var prefix: String? = null
-                var suffix: String? = null
-                var nickname: String? = null
-                val phones = mutableListOf<PhoneNumberEntry>()
-                val emails = mutableListOf<EmailEntry>()
-                var notes: String? = null
-
-                contentResolver.query(
-                    dataUri,
-                    arrayOf(
-                        ContactsContract.Data.MIMETYPE,
-                        ContactsContract.Data.DATA1,
-                        ContactsContract.Data.DATA2,
-                        ContactsContract.Data.DATA3,
-                        ContactsContract.Data.DATA4,
-                        ContactsContract.Data.DATA5,
-                        ContactsContract.Data.DATA6
-                    ),
-                    null, null, null
-                )?.use { dataCursor ->
-                    while (dataCursor.moveToNext()) {
-                        when (dataCursor.getString(0)) {
-                            ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE -> {
-                                givenName = dataCursor.getString(1)
-                                familyName = dataCursor.getString(2)?.takeIf { s -> s.isNotBlank() }
-                                    ?: dataCursor.getString(3)
-                                prefix = dataCursor.getString(4)
-                                middleName = dataCursor.getString(5)
-                                suffix = dataCursor.getString(6)
-                            }
-                            ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE -> {
-                                val number = dataCursor.getString(1) ?: continue
-                                val type = dataCursor.getInt(2)
-                                phones.add(PhoneNumberEntry(number, type))
-                            }
-                            ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE -> {
-                                val address = dataCursor.getString(1) ?: continue
-                                val type = dataCursor.getInt(2)
-                                emails.add(EmailEntry(address, type))
-                            }
-                            ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE -> {
-                                notes = dataCursor.getString(1)
-                            }
-                            ContactsContract.CommonDataKinds.Nickname.CONTENT_ITEM_TYPE -> {
-                                nickname = dataCursor.getString(1)
-                            }
-                        }
-                    }
-                }
-
-                Contact(
-                    id = id,
-                    name = name,
-                    givenName = givenName,
-                    middleName = middleName,
-                    familyName = familyName,
-                    prefix = prefix,
-                    suffix = suffix,
-                    nickname = nickname,
-                    phoneNumbers = phones.map { p -> p.number },
-                    phones = phones,
-                    emails = emails.map { e -> e.address },
-                    emailEntries = emails,
-                    photoUri = photoUri,
-                    isFavorite = starred,
-                    isOwnProfile = true,
-                    notes = notes
-                )
-            }
+            val dataUri = Uri.withAppendedPath(
+                ContactsContract.Profile.CONTENT_URI,
+                ContactsContract.Contacts.Data.CONTENT_DIRECTORY
+            )
+            readContactData(dataUri, null, null, accountLookupId = null)
+                ?.copy(isOwnProfile = true)
         } catch (e: Exception) {
             Log.e("ContactsRepository", "Error reading own profile", e)
             null
         }
+    }
+
+    override fun saveOwnProfile(contact: Contact): Boolean {
+        return try {
+            val rawId = findOrCreateProfileRawContactId() ?: return false
+            val rawDataUri = ContactsContract.Profile.CONTENT_RAW_CONTACTS_URI.buildUpon()
+                .appendPath(rawId.toString())
+                .appendPath(ContactsContract.RawContacts.Data.CONTENT_DIRECTORY)
+                .build()
+
+            val existingPhotoUri = getOwnProfile()?.photoUri
+            val photoChanged = contact.photoUri != existingPhotoUri
+
+            val ops = ArrayList<ContentProviderOperation>()
+            contentResolver.query(
+                rawDataUri,
+                arrayOf(ContactsContract.Data._ID, ContactsContract.Data.MIMETYPE),
+                null, null, null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val mime = cursor.getString(1)
+                    val replace = mime in net.meekorah.hestia.domain.profile.ContactDataRows.MANAGED_MIMETYPES ||
+                        (photoChanged && mime == ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                    if (replace) {
+                        ops.add(
+                            ContentProviderOperation.newDelete(
+                                ContentUris.withAppendedId(ContactsContract.Data.CONTENT_URI, cursor.getLong(0))
+                            ).build()
+                        )
+                    }
+                }
+            }
+
+            net.meekorah.hestia.domain.profile.ContactDataRows.build(contact).forEach { values ->
+                ops.add(ContentProviderOperation.newInsert(rawDataUri).withValues(values).build())
+            }
+
+            if (photoChanged) {
+                contact.photoUri?.let { getPhotoBytes(it) }?.let { bytes ->
+                    ops.add(
+                        ContentProviderOperation.newInsert(rawDataUri)
+                            .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                            .withValue(ContactsContract.CommonDataKinds.Photo.PHOTO, bytes)
+                            .build()
+                    )
+                }
+            }
+
+            contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+            invalidateCache()
+            true
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error saving own profile", e)
+            false
+        }
+    }
+
+    private fun findOrCreateProfileRawContactId(): Long? {
+        contentResolver.query(
+            ContactsContract.Profile.CONTENT_RAW_CONTACTS_URI,
+            arrayOf(ContactsContract.RawContacts._ID),
+            "${ContactsContract.RawContacts.DELETED} = 0",
+            null, null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) return cursor.getLong(0)
+        }
+        val values = ContentValues().apply {
+            putNull(ContactsContract.RawContacts.ACCOUNT_NAME)
+            putNull(ContactsContract.RawContacts.ACCOUNT_TYPE)
+        }
+        val uri = contentResolver.insert(ContactsContract.Profile.CONTENT_RAW_CONTACTS_URI, values) ?: return null
+        return ContentUris.parseId(uri)
     }
 
     override fun getOwnProfileContactIds(): Set<String> {

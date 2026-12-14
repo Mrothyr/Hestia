@@ -64,6 +64,8 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinActivityViewModel
+import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -73,6 +75,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
+    val contactsVM: ContactsViewModel = koinActivityViewModel()
     val settingsState by prefs.settingsChanged.collectAsState()
     val listState = rememberLazyListState()
     val appInfo = remember { getAppVersion(context) }
@@ -209,7 +212,10 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_own_profile_sync_supporting),
                             leadingIcon = Icons.Outlined.AccountCircle,
                             checked = profileSyncEnabled,
-                            onCheckedChange = { prefs.setOwnProfileSyncEnabled(it) }
+                            onCheckedChange = {
+                                prefs.setOwnProfileSyncEnabled(it)
+                                if (it) contactsVM.triggerProfileSync()
+                            }
                         )
                     }
                     item {
