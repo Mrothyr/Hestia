@@ -50,6 +50,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaCheckbox
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDivider
@@ -1143,7 +1144,7 @@ fun MoveContactsSelectionDialog(
                                 .padding(vertical = 6.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Checkbox(
+                            FormaCheckbox(
                                 checked = isChecked,
                                 onCheckedChange = { checked ->
                                     selectedIds = if (checked) selectedIds + contact.id else selectedIds - contact.id

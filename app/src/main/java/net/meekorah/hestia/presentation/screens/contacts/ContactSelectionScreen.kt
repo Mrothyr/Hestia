@@ -38,6 +38,7 @@ import net.meekorah.hestia.presentation.components.NumberPickerDialog
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
+import net.meekorah.forma.component.FormaCheckbox
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
@@ -469,7 +470,7 @@ fun ContactSelectionScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (isMultiSelect) {
-                                        Checkbox(
+                                        FormaCheckbox(
                                             checked = isCustomSelected,
                                             onCheckedChange = { checked ->
                                                 selectedPhoneNumbers = if (checked) {
@@ -653,7 +654,7 @@ fun ContactSelectionScreen(
                                         },
                                         trailingContent = {
                                             if (isMultiSelect) {
-                                                Checkbox(
+                                                FormaCheckbox(
                                                     checked = isSelected,
                                                     onCheckedChange = { checked ->
                                                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
