@@ -51,7 +51,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTonalIconButton
+import net.meekorah.forma.component.FormaIconButton
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import net.meekorah.hestia.R
@@ -340,16 +342,13 @@ fun ContactScreenContent(
                                         )
                                     }
                                     if (query.isNotEmpty()) {
-                                        IconButton(
+                                        FormaIconButton(
                                             onClick = { query = "" },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Clear,
-                                                contentDescription = stringResource(R.string.action_clear),
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
+                                            icon = Icons.Default.Clear,
+                                            modifier = Modifier.size(32.dp),
+                                            contentDescription = stringResource(R.string.action_clear),
+                                            iconSize = 18.dp
+                                        )
                                     }
                                 }
                             }
@@ -450,16 +449,13 @@ fun ContactScreenContent(
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(
+                            FormaIconButton(
                                 onClick = onDismissBypass,
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.action_close),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                                icon = Icons.Default.Close,
+                                modifier = Modifier.size(32.dp),
+                                contentDescription = stringResource(R.string.action_close),
+                                iconSize = 18.dp
+                            )
                         }
                     }
                 }
@@ -533,9 +529,11 @@ fun BatchActionBar(
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onClear) {
-                Icon(Icons.Default.Close, stringResource(R.string.action_clear_selection))
-            }
+            FormaIconButton(
+                onClick = onClear,
+                icon = Icons.Default.Close,
+                contentDescription = stringResource(R.string.action_clear_selection)
+            )
             Text(
                 text = pluralStringResource(R.plurals.selection_count_selected, selectedCount, selectedCount),
                 style = MaterialTheme.typography.titleMedium,
@@ -543,21 +541,24 @@ fun BatchActionBar(
                 modifier = Modifier.weight(1f).padding(start = 8.dp)
             )
             if (onSelectAll != null) {
-                IconButton(onClick = onSelectAll) {
-                    Icon(
-                        imageVector = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
-                        contentDescription = stringResource(
-                            if (allSelected) R.string.action_select_none else R.string.action_select_all
-                        )
+                FormaIconButton(
+                    onClick = onSelectAll,
+                    icon = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
+                    contentDescription = stringResource(
+                        if (allSelected) R.string.action_select_none else R.string.action_select_all
                     )
-                }
+                )
             }
-            IconButton(onClick = { showMoveDialog = true }) {
-                Icon(Icons.AutoMirrored.Filled.DriveFileMove, stringResource(R.string.content_desc_move))
-            }
-            IconButton(onClick = { showDeleteConfirmDialog = true }) {
-                Icon(Icons.Default.Delete, stringResource(R.string.action_delete))
-            }
+            FormaIconButton(
+                onClick = { showMoveDialog = true },
+                icon = Icons.AutoMirrored.Filled.DriveFileMove,
+                contentDescription = stringResource(R.string.content_desc_move)
+            )
+            FormaIconButton(
+                onClick = { showDeleteConfirmDialog = true },
+                icon = Icons.Default.Delete,
+                contentDescription = stringResource(R.string.action_delete)
+            )
         }
     }
 
@@ -986,17 +987,14 @@ fun ContactManagementTopCard(
                 }
 
                 if (onHideCard != null) {
-                    IconButton(
+                    FormaIconButton(
                         onClick = onHideCard,
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            Icons.Outlined.Close,
-                            contentDescription = stringResource(R.string.loc_dismiss),
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                        icon = Icons.Outlined.Close,
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = stringResource(R.string.loc_dismiss),
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        iconSize = 18.dp
+                    )
                 }
             }
 

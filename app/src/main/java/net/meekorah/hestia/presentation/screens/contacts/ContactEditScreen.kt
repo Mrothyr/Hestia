@@ -1,6 +1,8 @@
 package net.meekorah.hestia.presentation.screens.contacts
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.forma.component.FormaIconButton
 
 import android.accounts.Account
 import android.provider.ContactsContract
@@ -1457,17 +1459,14 @@ fun HestiaSegmentedTextField(
         },
         trailingIcon = if (value.isNotEmpty()) {
             {
-                IconButton(
+                FormaIconButton(
                     onClick = { onValueChange("") },
-                    modifier = Modifier.size(32.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.action_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
+                    icon = Icons.Default.Close,
+                    modifier = Modifier.size(32.dp),
+                    contentDescription = stringResource(R.string.action_clear),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    iconSize = 18.dp
+                )
             }
         } else null,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -1558,17 +1557,14 @@ fun HestiaSegmentedTypedField(
                 },
                 trailingIcon = if (value.isNotEmpty()) {
                     {
-                        IconButton(
+                        FormaIconButton(
                             onClick = { onValueChange("") },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.action_clear),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                            icon = Icons.Default.Close,
+                            modifier = Modifier.size(32.dp),
+                            contentDescription = stringResource(R.string.action_clear),
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            iconSize = 18.dp
+                        )
                     }
                 } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -1583,19 +1579,16 @@ fun HestiaSegmentedTypedField(
             )
 
             if (onDelete != null) {
-                IconButton(
+                FormaIconButton(
                     onClick = onDelete,
+                    icon = Icons.Default.RemoveCircleOutline,
                     modifier = Modifier
                         .padding(end = 4.dp)
-                        .size(40.dp)
-                ) {
-                    Icon(
-                        Icons.Default.RemoveCircleOutline,
-                        contentDescription = stringResource(R.string.action_delete),
-                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                        .size(40.dp),
+                    contentDescription = stringResource(R.string.action_delete),
+                    contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                    iconSize = 22.dp
+                )
             }
         }
 
@@ -1740,34 +1733,28 @@ fun HestiaSegmentedDateField(
                 }
 
                 if (value.isNotEmpty()) {
-                    IconButton(
+                    FormaIconButton(
                         onClick = { onValueChange("") },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.action_clear),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                        icon = Icons.Default.Close,
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = stringResource(R.string.action_clear),
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        iconSize = 18.dp
+                    )
                 }
             }
 
             if (onDelete != null) {
-                IconButton(
+                FormaIconButton(
                     onClick = onDelete,
+                    icon = Icons.Default.RemoveCircleOutline,
                     modifier = Modifier
                         .padding(end = 4.dp)
-                        .size(40.dp)
-                ) {
-                    Icon(
-                        Icons.Default.RemoveCircleOutline,
-                        contentDescription = stringResource(R.string.action_delete),
-                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                        .size(40.dp),
+                    contentDescription = stringResource(R.string.action_delete),
+                    contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                    iconSize = 22.dp
+                )
             }
         }
 
@@ -1923,17 +1910,14 @@ fun HestiaSegmentedRemovableField(
             },
             trailingIcon = if (value.isNotEmpty()) {
                 {
-                    IconButton(
+                    FormaIconButton(
                         onClick = { onValueChange("") },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(R.string.action_clear),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                        icon = Icons.Default.Close,
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = stringResource(R.string.action_clear),
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        iconSize = 18.dp
+                    )
                 }
             } else null,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
@@ -1949,19 +1933,16 @@ fun HestiaSegmentedRemovableField(
         )
 
         if (onDelete != null) {
-            IconButton(
+            FormaIconButton(
                 onClick = onDelete,
+                icon = Icons.Default.RemoveCircleOutline,
                 modifier = Modifier
                     .padding(end = 4.dp)
-                    .size(40.dp)
-            ) {
-                Icon(
-                    Icons.Default.RemoveCircleOutline,
-                    contentDescription = stringResource(R.string.action_delete),
-                    tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+                    .size(40.dp),
+                contentDescription = stringResource(R.string.action_delete),
+                contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                iconSize = 22.dp
+            )
         }
     }
 }

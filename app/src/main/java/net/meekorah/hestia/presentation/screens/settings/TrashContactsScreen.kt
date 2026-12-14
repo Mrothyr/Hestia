@@ -1,6 +1,8 @@
 package net.meekorah.hestia.presentation.screens.settings
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.forma.component.FormaIconButton
 
 import android.widget.Toast
 import androidx.compose.animation.*
@@ -212,7 +214,7 @@ fun TrashContactsScreen(
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                IconButton(
+                                FormaIconButton(
                                     onClick = {
                                         viewModel.restoreTrashedContact(item.rawContactId) {
                                             Toast.makeText(
@@ -221,26 +223,20 @@ fun TrashContactsScreen(
                                                 Toast.LENGTH_SHORT
                                             ).show()
                                         }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Restore,
-                                        contentDescription = stringResource(R.string.contacts_trash_restore_action),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
+                                    },
+                                    icon = Icons.Default.Restore,
+                                    contentDescription = stringResource(R.string.contacts_trash_restore_action),
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                )
 
-                                IconButton(
+                                FormaIconButton(
                                     onClick = {
                                         contactToDeletePermanently = item
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.DeleteForever,
-                                        contentDescription = stringResource(R.string.contacts_trash_delete_action),
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                }
+                                    },
+                                    icon = Icons.Default.DeleteForever,
+                                    contentDescription = stringResource(R.string.contacts_trash_delete_action),
+                                    contentColor = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }

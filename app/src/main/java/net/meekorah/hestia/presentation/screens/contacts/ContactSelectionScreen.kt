@@ -39,7 +39,9 @@ import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 import com.ramcosta.composedestinations.annotation.Destination
@@ -397,13 +399,12 @@ fun ContactSelectionScreen(
                                 },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
-                                            Icon(
-                                                Icons.Default.Close,
-                                                contentDescription = stringResource(R.string.action_clear),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
+                                        FormaIconButton(
+                                            onClick = { searchQuery = "" },
+                                            icon = Icons.Default.Close,
+                                            contentDescription = stringResource(R.string.action_clear),
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 },
                                 colors = TextFieldDefaults.colors(

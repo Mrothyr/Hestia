@@ -76,7 +76,9 @@ import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaBottomSheet
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaTextField
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTonalIconButton
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.rememberGridDragDropState
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
@@ -353,16 +355,13 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                             )
                         }
                         if (query.isNotEmpty()) {
-                            IconButton(
+                            FormaIconButton(
                                 onClick = { query = "" },
-                                modifier = Modifier.size(32.dp)
-                            ) {
-                                Icon(
-                                    Icons.Default.Clear,
-                                    contentDescription = stringResource(R.string.action_clear),
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                                icon = Icons.Default.Clear,
+                                modifier = Modifier.size(32.dp),
+                                contentDescription = stringResource(R.string.action_clear),
+                                iconSize = 18.dp
+                            )
                         }
                     }
                 }
@@ -809,12 +808,11 @@ private fun AddFavoriteBottomSheet(
                 leadingIcon = Icons.Default.Search,
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.content_desc_clear_search)
-                            )
-                        }
+                        FormaIconButton(
+                            onClick = { searchQuery = "" },
+                            icon = Icons.Default.Clear,
+                            contentDescription = stringResource(R.string.content_desc_clear_search)
+                        )
                     }
                 },
                 singleLine = true

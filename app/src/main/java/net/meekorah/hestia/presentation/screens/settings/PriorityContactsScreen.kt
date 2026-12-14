@@ -31,6 +31,7 @@ import net.meekorah.hestia.util.areNumbersEqual
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.presentation.components.HestiaAvatar
 import net.meekorah.forma.component.FormaExpressiveCard
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -206,12 +207,11 @@ fun PriorityContactsScreen(
                         leadingIcon = Icons.Outlined.Search,
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(
-                                        Icons.Default.Close,
-                                        contentDescription = stringResource(R.string.content_desc_clear_search)
-                                    )
-                                }
+                                FormaIconButton(
+                                    onClick = { searchQuery = "" },
+                                    icon = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.content_desc_clear_search)
+                                )
                             }
                         },
                         singleLine = true
@@ -297,17 +297,13 @@ fun PriorityContactsScreen(
                                     )
                                 }
                             }
-                            IconButton(
+                            FormaIconButton(
                                 onClick = {
                                     prefs.setPriorityContact(contact.id, contact.phoneNumbers, false)
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.loc_remove_from_priority),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                                },
+                                icon = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.loc_remove_from_priority)
+                            )
                         }
                     }
                 }

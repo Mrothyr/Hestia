@@ -28,6 +28,7 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
 import net.meekorah.forma.component.FormaConfirmationDialog
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveGroup
@@ -613,12 +614,10 @@ fun BackupRestoreScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(R.string.settings_backup_password),
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                            contentDescription = null
-                        )
-                    }
+                    FormaIconButton(
+                        onClick = { passwordVisible = !passwordVisible },
+                        icon = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                    )
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -639,12 +638,10 @@ fun BackupRestoreScreen(
                     isError = confirmHasError,
                     supportingText = if (confirmHasError) passwordError ?: mismatchText else null,
                     trailingIcon = {
-                        IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
-                            Icon(
-                                imageVector = if (confirmPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
-                                contentDescription = null
-                            )
-                        }
+                        FormaIconButton(
+                            onClick = { confirmPasswordVisible = !confirmPasswordVisible },
+                            icon = if (confirmPasswordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility
+                        )
                     },
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

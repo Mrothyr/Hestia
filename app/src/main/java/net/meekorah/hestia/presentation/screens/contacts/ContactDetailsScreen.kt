@@ -1,7 +1,9 @@
 package net.meekorah.hestia.presentation.screens.contacts
 
 import android.widget.Toast
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.forma.component.FormaIconButton
 import android.Manifest
 import android.util.Log
 import android.content.*
@@ -1380,13 +1382,12 @@ fun ContactDetailsScreen(
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = { showFullScreenPhoto = false }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
-                                tint = Color.White
-                            )
-                        }
+                        FormaIconButton(
+                            onClick = { showFullScreenPhoto = false },
+                            icon = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.action_back),
+                            contentColor = Color.White
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = displayName,

@@ -8,7 +8,9 @@ import net.meekorah.forma.shape.formaCornerDp
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import net.meekorah.hestia.presentation.components.HestiaAvatar
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
+import net.meekorah.forma.component.FormaIconButton
 
 import android.accounts.Account
 import android.view.HapticFeedbackConstants
@@ -825,9 +827,13 @@ fun DuplicateGroupItem(
                     )
                 }
                 Spacer(Modifier.width(4.dp))
-                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_dismiss), modifier = Modifier.size(18.dp))
-                }
+                FormaIconButton(
+                    onClick = onDismiss,
+                    icon = Icons.Default.Close,
+                    modifier = Modifier.size(32.dp),
+                    contentDescription = stringResource(R.string.action_dismiss),
+                    iconSize = 18.dp
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -1079,9 +1085,11 @@ fun MoveContactsSelectionDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.content_desc_close))
-                    }
+                    FormaIconButton(
+                        onClick = onDismiss,
+                        icon = Icons.Default.Close,
+                        contentDescription = stringResource(R.string.content_desc_close)
+                    )
                 }
 
                 Spacer(Modifier.height(10.dp))

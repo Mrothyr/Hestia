@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.meekorah.forma.component.FormaBottomSheet
+import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.hestia.R
 import net.meekorah.hestia.util.formatPhoneNumber
 
@@ -94,16 +96,13 @@ fun AddToContactBottomSheet(
                     }
                 }
 
-                IconButton(
+                FormaIconButton(
                     onClick = onDismissRequest,
-                    modifier = Modifier.size(36.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.action_close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                    icon = Icons.Default.Close,
+                    modifier = Modifier.size(36.dp),
+                    contentDescription = stringResource(R.string.action_close),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))

@@ -28,7 +28,7 @@ import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import net.meekorah.forma.component.FormaIconButton
 import androidx.compose.material3.MaterialTheme
 import net.meekorah.forma.component.FormaTextField
 import androidx.compose.material3.Scaffold
@@ -439,12 +439,11 @@ private fun TagRow(
         leadingIcon = iconForSource(tag.source),
         trailingContent = {
             Box {
-                IconButton(onClick = { showMenu = true }) {
-                    Icon(
-                        Icons.Outlined.MoreVert,
-                        contentDescription = stringResource(R.string.content_desc_more_actions)
-                    )
-                }
+                FormaIconButton(
+                    onClick = { showMenu = true },
+                    icon = Icons.Outlined.MoreVert,
+                    contentDescription = stringResource(R.string.content_desc_more_actions)
+                )
                 FormaDropdownMenu(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false }

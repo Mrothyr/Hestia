@@ -23,12 +23,14 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.hestia.domain.model.WebCommunity
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveCard
 import net.meekorah.forma.component.FormaFloatingActionButton
+import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -183,15 +185,12 @@ fun WebCommunitiesScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            IconButton(
-                                onClick = { communityToDelete = community }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.web_community_delete_confirm, community.name),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            FormaIconButton(
+                                onClick = { communityToDelete = community },
+                                icon = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.web_community_delete_confirm, community.name),
+                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
