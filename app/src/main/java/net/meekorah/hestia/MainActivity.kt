@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.util.Log
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,7 +30,7 @@ import org.koin.android.ext.android.inject
 
 val LocalIntentTrigger = compositionLocalOf { mutableIntStateOf(0) }
 
-open class MainActivity : ComponentActivity() {
+open class MainActivity : FragmentActivity() {
     private val preferenceManager: PreferenceManager by inject()
     protected var intentState by mutableStateOf<Intent?>(null)
     private var intentTrigger by mutableIntStateOf(0)

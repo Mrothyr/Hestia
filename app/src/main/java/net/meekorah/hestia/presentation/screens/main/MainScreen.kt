@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavController
@@ -115,6 +116,7 @@ fun MainScreen(
     val authScrollConnection = remember {
         object : NestedScrollConnection {
             var accumulated = 0f
+            var firedThisGesture = false
 
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (pagerState.settledPage == 1 &&
@@ -123,13 +125,21 @@ fun MainScreen(
                     source == NestedScrollSource.UserInput
                 ) {
                     accumulated += available.x
-                    if (accumulated < -authThresholdPx && !bypassFilters) {
+                    if (!firedThisGesture && accumulated < -authThresholdPx && !bypassFilters) {
+                        firedThisGesture = true
                         triggerAuth = true
                     }
                     return Offset(available.x, 0f) // consume leftward scroll
                 }
                 accumulated = 0f
                 return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                // Gesture ended — reset for next swipe
+                accumulated = 0f
+                firedThisGesture = false
+                return Velocity.Zero
             }
         }
     }
