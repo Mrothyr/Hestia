@@ -1,5 +1,5 @@
 package net.meekorah.hestia.presentation.screens.settings
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -62,9 +62,9 @@ fun TrashContactsScreen(
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.loc_trash_contacts),
-                navigator = navigator,
+                onBackClick = { navigator.navigateUp() },
                 actions = {
                     if (trashedContacts.isNotEmpty()) {
                         FormaTopBarIconButton(

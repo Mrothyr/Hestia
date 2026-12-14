@@ -34,7 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.util.getAppVersion
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
@@ -57,9 +57,9 @@ fun AboutScreen(
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.about_title),
-                navigator = navigator
+                onBackClick = { navigator.navigateUp() }
             )
         },
         containerColor = MaterialTheme.colorScheme.surface

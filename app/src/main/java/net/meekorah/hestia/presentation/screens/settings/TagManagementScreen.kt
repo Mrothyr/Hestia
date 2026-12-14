@@ -57,7 +57,7 @@ import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.domain.repository.ContactsRepository
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.TagOverride
@@ -156,9 +156,9 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.tags_title),
-                navigator = navigator
+                onBackClick = { navigator.navigateUp() }
             )
         },
         floatingActionButton = {

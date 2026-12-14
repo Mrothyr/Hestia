@@ -58,6 +58,7 @@ import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import net.meekorah.forma.component.FormaNavigationBar
 import net.meekorah.forma.component.FormaNavigationBarItem
+import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.contacts.ContactScreenContent
@@ -189,8 +190,8 @@ fun MainScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            TopAppBar(
-                title = {
+            FormaTopAppBar(
+                titleContent = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -231,13 +232,7 @@ fun MainScreen(
                         icon = Icons.Outlined.Settings,
                         contentDescription = stringResource(R.string.settings_title)
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                }
             )
         },
         bottomBar = {

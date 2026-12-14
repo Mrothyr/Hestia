@@ -7,7 +7,7 @@ import net.meekorah.forma.shape.formaCornerDp
 
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import net.meekorah.hestia.presentation.components.HestiaAvatar
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -179,9 +179,9 @@ fun ContactManagementScreen(
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_contact_management_headline),
-                navigator = navigator,
+                onBackClick = { navigator.navigateUp() },
                 actions = {
                     FormaTopBarIconButton(
                         onClick = { navigator.navigate(TrashContactsScreenDestination) },

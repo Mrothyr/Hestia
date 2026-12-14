@@ -2,6 +2,7 @@ package net.meekorah.hestia.presentation.screens.contacts
 
 import android.widget.Toast
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
 import android.Manifest
@@ -543,28 +544,10 @@ fun ContactDetailsScreen(
         containerColor = MaterialTheme.colorScheme.surface,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { },
-                navigationIcon = {
-                    Surface(
-                        onClick = { navigator.navigateUp() },
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 12.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                },
+            FormaTopAppBar(
+                titleContent = { },
+                onBack = { navigator.navigateUp() },
+                backContentDescription = stringResource(R.string.action_back),
                 actions = {
                     if (fullContact != null) {
                         val fc = fullContact!!
@@ -634,11 +617,7 @@ fun ContactDetailsScreen(
                             contentDescription = shareContactLabel
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+                }
             )
         }
     ) { innerPadding ->

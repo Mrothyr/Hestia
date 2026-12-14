@@ -24,7 +24,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.hestia.domain.model.WebCommunity
 import net.meekorah.forma.component.FormaIconButton
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
@@ -52,9 +52,9 @@ fun WebCommunitiesScreen(
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_web_communities),
-                navigator = navigator
+                onBackClick = { navigator.navigateUp() }
             )
         },
         floatingActionButton = {

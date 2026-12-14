@@ -44,6 +44,7 @@ import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
+import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.LocalCardRoundness
@@ -117,8 +118,8 @@ fun ContactSelectionScreen(
     CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = {
+                FormaTopAppBar(
+                    titleContent = {
                         Text(
                             text = if (isMultiSelect && totalSelectedCount > 0) {
                                 stringResource(R.string.loc_selectedcontactids_size_selected, totalSelectedCount)
@@ -129,26 +130,8 @@ fun ContactSelectionScreen(
                             modifier = Modifier.padding(start = 6.dp)
                         )
                     },
-                    navigationIcon = {
-                        Surface(
-                            onClick = { navigator.navigateUp() },
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(start = 12.dp)
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.size(40.dp)
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.action_back),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    },
+                    onBack = { navigator.navigateUp() },
+                    backContentDescription = stringResource(R.string.action_back),
                     actions = {
                         if (isMultiSelect) {
                             val allSelected = filteredContacts.isNotEmpty() && filteredContacts.all {
@@ -177,11 +160,7 @@ fun ContactSelectionScreen(
                             icon = Icons.Outlined.PersonAdd,
                             contentDescription = stringResource(R.string.contact_create_new)
                         )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
+                    }
                 )
             },
             bottomBar = {

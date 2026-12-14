@@ -47,7 +47,7 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.label.LabelSource
 import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.PreferenceManager
@@ -95,9 +95,9 @@ fun ContactFilterHubScreen(navigator: DestinationsNavigator) {
     if (!authenticated) {
         Scaffold(
             topBar = {
-                MenuTopAppBar(
+                FormaMenuTopAppBar(
                     text = stringResource(R.string.contact_filter_hub_title),
-                    navigator = navigator
+                    onBackClick = { navigator.navigateUp() }
                 )
             },
             containerColor = MaterialTheme.colorScheme.surface
@@ -154,9 +154,9 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.contact_filter_hub_title),
-                navigator = navigator
+                onBackClick = { navigator.navigateUp() }
             )
         },
         containerColor = MaterialTheme.colorScheme.surface

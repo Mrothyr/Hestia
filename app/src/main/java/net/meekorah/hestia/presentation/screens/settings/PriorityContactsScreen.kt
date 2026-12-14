@@ -1,5 +1,5 @@
 package net.meekorah.hestia.presentation.screens.settings
-import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaMenuTopAppBar
 
 import net.meekorah.hestia.util.ContactUtils
 import androidx.compose.foundation.background
@@ -110,9 +110,9 @@ fun PriorityContactsScreen(
 
     Scaffold(
         topBar = {
-            MenuTopAppBar(
+            FormaMenuTopAppBar(
                 text = stringResource(R.string.priority_contacts_title),
-                navigator = navigator
+                onBackClick = { navigator.navigateUp() }
             )
         }
     ) { padding ->

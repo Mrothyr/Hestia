@@ -68,6 +68,7 @@ import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDatePickerDialog
+import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
@@ -342,8 +343,8 @@ fun ContactEditScreen(
         contentWindowInsets = WindowInsets.systemBars,
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
-                title = {
+            FormaTopAppBar(
+                titleContent = {
                     Text(
                         when {
                             profileMode -> stringResource(R.string.own_profile_edit_title)
@@ -354,26 +355,8 @@ fun ContactEditScreen(
                         modifier = Modifier.padding(start = 6.dp)
                     )
                 },
-                navigationIcon = {
-                    Surface(
-                        onClick = { navigator.navigateUp() },
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 12.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(R.string.action_back),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                },
+                onBack = { navigator.navigateUp() },
+                backContentDescription = stringResource(R.string.action_back),
                 actions = {
                     if (!profileMode && contactId != null && contactId != "0" && contactId != "null") {
                         FormaTopBarIconButton(
