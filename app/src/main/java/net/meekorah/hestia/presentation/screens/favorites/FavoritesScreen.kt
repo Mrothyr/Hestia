@@ -1,5 +1,6 @@
 package net.meekorah.hestia.presentation.screens.favorites
 
+import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 
@@ -165,21 +166,11 @@ private fun EmptyPermissionState(onGrantClick: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        FormaActionButton(
+            text = stringResource(R.string.action_grant_permission),
             onClick = onGrantClick,
-            shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.action_grant_permission),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
+        )
     }
 }
 
@@ -727,27 +718,12 @@ private fun EmptyFavoritesState(onAddClick: () -> Unit) {
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(24.dp))
-        Button(
+        FormaActionButton(
+            text = stringResource(R.string.favorites_add_empty_button),
             onClick = onAddClick,
-            shape = RoundedCornerShape(50),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
+            icon = Icons.Default.Add,
             contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = stringResource(R.string.favorites_add_empty_button),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
+        )
     }
 }
 

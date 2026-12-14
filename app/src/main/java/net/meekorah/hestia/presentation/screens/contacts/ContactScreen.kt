@@ -884,13 +884,10 @@ fun PermissionRequiredState(onRequestPermission: () -> Unit) {
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(32.dp))
-        Button(
-            onClick = onRequestPermission,
-            shape = RoundedCornerShape(24.dp),
-            elevation = ButtonDefaults.buttonElevation(0.dp)
-        ) {
-            Text(stringResource(R.string.action_grant_permission_lower))
-        }
+        FormaActionButton(
+            text = stringResource(R.string.action_grant_permission_lower),
+            onClick = onRequestPermission
+        )
     }
 }
 

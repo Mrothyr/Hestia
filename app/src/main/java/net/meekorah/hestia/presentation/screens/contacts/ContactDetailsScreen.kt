@@ -454,25 +454,15 @@ fun ContactDetailsScreen(
                 )
 
                 Spacer(Modifier.height(20.dp))
-                Button(
+                FormaActionButton(
+                    text = shareContactLabel,
                     onClick = {
                         showQrDialog = false
                         shareContact()
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = shareContactLabel,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+                    icon = Icons.Default.Share,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
@@ -1274,20 +1264,16 @@ fun ContactDetailsScreen(
 
                                 if (availableSocialApps.size > 4) {
                                     item {
-                                        TextButton(
+                                        FormaActionButton(
+                                            text = if (isSocialExpanded) {
+                                                stringResource(R.string.contact_show_less)
+                                            } else {
+                                                stringResource(R.string.contact_show_all_social_apps, availableSocialApps.size)
+                                            },
                                             onClick = { isSocialExpanded = !isSocialExpanded },
+                                            style = FormaActionButtonStyle.Text,
                                             modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Text(
-                                                text = if (isSocialExpanded) {
-                                                    stringResource(R.string.contact_show_less)
-                                                } else {
-                                                    stringResource(R.string.contact_show_all_social_apps, availableSocialApps.size)
-                                                },
-                                                style = MaterialTheme.typography.labelLarge,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
+                                        )
                                     }
                                 }
                             }

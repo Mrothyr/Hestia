@@ -64,6 +64,8 @@ import android.net.Uri
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.presentation.components.AvatarCropDialog
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
@@ -379,7 +381,8 @@ fun ContactEditScreen(
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
-                    Button(
+                    FormaActionButton(
+                        text = stringResource(R.string.action_save),
                         onClick = {
                             isSaving = true
                             scope.launch {
@@ -465,22 +468,11 @@ fun ContactEditScreen(
                                 }
                             }
                         },
-                        enabled = (displayName.isNotBlank() || nickname.isNotBlank() || phones.any { it.number.isNotBlank() } || emails.any { it.address.isNotBlank() }) && !isSaving,
-                        modifier = Modifier.padding(end = 8.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        elevation = ButtonDefaults.buttonElevation(0.dp)
-                    ) {
-                        if (isSaving) {
-                            LoadingIndicator(
-                                modifier = Modifier.size(18.dp),
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        } else {
-                            Icon(Icons.Default.Check, null)
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_save))
-                    }
+                        icon = Icons.Default.Check,
+                        loading = isSaving,
+                        enabled = displayName.isNotBlank() || nickname.isNotBlank() || phones.any { it.number.isNotBlank() } || emails.any { it.address.isNotBlank() },
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
                 }
             )
         }
@@ -1141,7 +1133,8 @@ fun ContactEditScreen(
                                         icon = Icons.Outlined.Business
                                     )
                                     if (organizations.size > 1 || org.company.isNotBlank()) {
-                                        TextButton(
+                                        FormaActionButton(
+                                            text = stringResource(R.string.action_delete),
                                             onClick = {
                                                 if (organizations.size > 1) {
                                                     organizations.removeAt(index)
@@ -1149,21 +1142,11 @@ fun ContactEditScreen(
                                                     organizations[0] = EditableOrganization(company = "")
                                                 }
                                             },
+                                            icon = Icons.Default.RemoveCircleOutline,
+                                            style = FormaActionButtonStyle.Text,
+                                            destructive = true,
                                             modifier = Modifier.align(Alignment.End)
-                                        ) {
-                                            Icon(
-                                                Icons.Default.RemoveCircleOutline,
-                                                contentDescription = stringResource(R.string.action_delete),
-                                                tint = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(Modifier.width(6.dp))
-                                            Text(
-                                                stringResource(R.string.action_delete),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
-                                            )
-                                        }
+                                        )
                                     }
                                 }
                             }

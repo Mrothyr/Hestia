@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaDialog
@@ -332,13 +334,13 @@ fun BackupRestoreScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     if (backupPassword.isNotBlank()) {
-                                        TextButton(
-                                            onClick = { showRemovePasswordConfirm = true }
-                                        ) {
-                                            Icon(Icons.Outlined.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            Text(stringResource(R.string.action_remove))
-                                        }
+                                        FormaActionButton(
+                                            text = stringResource(R.string.action_remove),
+                                            onClick = { showRemovePasswordConfirm = true },
+                                            icon = Icons.Outlined.Delete,
+                                            style = FormaActionButtonStyle.Text,
+                                            destructive = true
+                                        )
                                         Spacer(Modifier.width(8.dp))
                                         FilledTonalButton(
                                             onClick = { requestPassword() },

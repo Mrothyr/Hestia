@@ -36,6 +36,8 @@ import net.meekorah.hestia.presentation.components.hestiaGroupedItemShape
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
 import net.meekorah.hestia.presentation.components.NumberPickerDialog
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
@@ -151,7 +153,8 @@ fun ContactSelectionScreen(
                                 if (returnContactId) selectedContactIds.contains(it.id)
                                 else it.phoneNumbers.any { num -> selectedPhoneNumbers.contains(num) }
                             }
-                            TextButton(
+                            FormaActionButton(
+                                text = if (allSelected) stringResource(R.string.action_deselect_all) else stringResource(R.string.action_select_all),
                                 onClick = {
                                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                     if (allSelected) {
@@ -163,13 +166,9 @@ fun ContactSelectionScreen(
                                         selectedContactIds = selectedContactIds + filteredContacts.map { it.id }.toSet()
                                         selectedPhoneNumbers = selectedPhoneNumbers + filteredContacts.flatMap { it.phoneNumbers }.toSet()
                                     }
-                                }
-                            ) {
-                                Text(
-                                    text = if (allSelected) stringResource(R.string.action_deselect_all) else stringResource(R.string.action_select_all),
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
+                                },
+                                style = FormaActionButtonStyle.Text
+                            )
                         }
                         FormaTopBarIconButton(
                             onClick = { navigator.navigate(ContactEditScreenDestination(initialPhone = initialPhoneToAssign)) },
@@ -222,16 +221,17 @@ fun ContactSelectionScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                TextButton(
+                                FormaActionButton(
+                                    text = stringResource(R.string.action_clear_short),
                                     onClick = {
                                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                         selectedContactIds = emptySet()
                                         selectedPhoneNumbers = emptySet()
-                                    }
-                                ) {
-                                    Text(stringResource(R.string.action_clear_short))
-                                }
-                                Button(
+                                    },
+                                    style = FormaActionButtonStyle.Text
+                                )
+                                FormaActionButton(
+                                    text = "$resolvedActionButtonText ($totalSelectedCount)",
                                     onClick = {
                                         view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                         val csvResult = if (returnContactId) {
@@ -241,19 +241,8 @@ fun ContactSelectionScreen(
                                         }
                                         resultNavigator.navigateBack(result = csvResult)
                                     },
-                                    shape = RoundedCornerShape(formaCornerDp(16, roundness)),
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary
-                                    )
-                                ) {
-                                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = "$resolvedActionButtonText ($totalSelectedCount)",
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
+                                    icon = Icons.Default.Check
+                                )
                             }
                         }
                     }
@@ -570,16 +559,13 @@ fun ContactSelectionScreen(
                                     )
                                     if (initialPhoneToAssign != null) {
                                         Spacer(Modifier.height(16.dp))
-                                        Button(
+                                        FormaActionButton(
+                                            text = stringResource(R.string.contact_create_new),
                                             onClick = {
                                                 navigator.navigate(ContactEditScreenDestination(initialPhone = initialPhoneToAssign))
                                             },
-                                            shape = RoundedCornerShape(formaCornerDp(16, roundness))
-                                        ) {
-                                            Icon(Icons.Outlined.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(stringResource(R.string.contact_create_new))
-                                        }
+                                            icon = Icons.Outlined.PersonAdd
+                                        )
                                     }
                                 }
                             }

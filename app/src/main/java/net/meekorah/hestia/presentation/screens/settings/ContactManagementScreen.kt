@@ -50,6 +50,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDivider
 import net.meekorah.forma.component.FormaLinearProgressIndicator
@@ -538,7 +539,8 @@ fun ContactManagementScreen(
                             Text(stringResource(R.string.contact_management_select_to_move), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
 
-                        Button(
+                        FormaActionButton(
+                            text = stringResource(R.string.contact_management_move_all, sourceContacts.size),
                             onClick = {
                                 if (selectedSourceStorage == selectedDestStorage) {
                                     scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.contact_management_same_source_dest)) }
@@ -549,13 +551,9 @@ fun ContactManagementScreen(
                                 }
                             },
                             modifier = Modifier.weight(1f),
-                            shape = CircleShape,
+                            icon = Icons.AutoMirrored.Filled.DriveFileMove,
                             enabled = sourceContacts.isNotEmpty() && selectedSourceStorage != selectedDestStorage
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.DriveFileMove, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.contact_management_move_all, sourceContacts.size), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        )
                     }
                     }
                 }
@@ -1116,11 +1114,13 @@ fun MoveContactsSelectionDialog(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    TextButton(onClick = {
-                        selectedIds = if (selectedIds.size == contacts.size) emptySet() else contacts.map { it.id }.toSet()
-                    }) {
-                        Text(stringResource(if (selectedIds.size == contacts.size) R.string.action_deselect_all else R.string.action_select_all))
-                    }
+                    FormaActionButton(
+                        text = stringResource(if (selectedIds.size == contacts.size) R.string.action_deselect_all else R.string.action_select_all),
+                        onClick = {
+                            selectedIds = if (selectedIds.size == contacts.size) emptySet() else contacts.map { it.id }.toSet()
+                        },
+                        style = FormaActionButtonStyle.Text
+                    )
                 }
 
                 FormaDivider(modifier = Modifier.padding(vertical = 4.dp), visible = true)
@@ -1170,17 +1170,17 @@ fun MoveContactsSelectionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
+                    FormaActionButton(
+                        text = stringResource(R.string.action_cancel),
+                        onClick = onDismiss,
+                        style = FormaActionButtonStyle.Text
+                    )
                     Spacer(Modifier.width(8.dp))
-                    Button(
+                    FormaActionButton(
+                        text = stringResource(R.string.contact_management_move_count, selectedIds.size),
                         onClick = { onConfirmMove(selectedIds.toList()) },
-                        enabled = selectedIds.isNotEmpty(),
-                        shape = RoundedCornerShape(16.dp)
-                    ) {
-                        Text(stringResource(R.string.contact_management_move_count, selectedIds.size))
-                    }
+                        enabled = selectedIds.isNotEmpty()
+                    )
                 }
             }
         }

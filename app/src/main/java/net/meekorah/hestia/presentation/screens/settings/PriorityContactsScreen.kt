@@ -30,6 +30,7 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.areNumbersEqual
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.presentation.components.HestiaAvatar
+import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaExpressiveCard
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
@@ -167,7 +168,8 @@ fun PriorityContactsScreen(
 
             // Add Priority Contact Button
             item {
-                Button(
+                FormaActionButton(
+                    text = stringResource(R.string.priority_contacts_add),
                     onClick = {
                         val selectTitle = context.getString(R.string.priority_contacts_select_title)
                         val addAction = context.getString(R.string.action_add)
@@ -180,20 +182,9 @@ fun PriorityContactsScreen(
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    icon = Icons.Outlined.PersonAdd,
                     contentPadding = PaddingValues(vertical = 12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.PersonAdd,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.priority_contacts_add),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
+                )
             }
 
             // Search Bar (if list is non-empty)
