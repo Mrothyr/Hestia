@@ -36,10 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -84,10 +88,9 @@ fun MainScreen(
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
     val scope = rememberCoroutineScope()
 
-    // ── Pager state (3 pages: Favorites | Contacts | Auth-trigger) ──────
-    // Page 2 is invisible — we snap back immediately when targetPage hits 2
-    val pagerState = rememberPagerState(initialPage = defaultTab) { 3 }
-    val selectedTab = pagerState.currentPage.coerceAtMost(1)
+    // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
+    val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
+    val selectedTab = pagerState.currentPage
 
     var hasRedirected by rememberSaveable { mutableStateOf(false) }
 
@@ -104,13 +107,29 @@ fun MainScreen(
     var triggerAuth by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val executor = remember { Executors.newSingleThreadExecutor() }
+    val density = LocalDensity.current
+    val authThresholdPx = with(density) { 80.dp.toPx() }
 
-    // Snap back from page 2 and trigger auth
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.targetPage }.collect { target ->
-            if (target == 2) {
-                if (!bypassFilters) triggerAuth = true
-                pagerState.scrollToPage(1)
+    // Consume leftward scroll on contacts page via onPreScroll —
+    // runs BEFORE pager/overscroll see the scroll, so no page transition occurs
+    val authScrollConnection = remember {
+        object : NestedScrollConnection {
+            var accumulated = 0f
+
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (pagerState.settledPage == 1 &&
+                    pagerState.currentPage == 1 &&
+                    available.x < 0 &&
+                    source == NestedScrollSource.UserInput
+                ) {
+                    accumulated += available.x
+                    if (accumulated < -authThresholdPx && !bypassFilters) {
+                        triggerAuth = true
+                    }
+                    return Offset(available.x, 0f) // consume leftward scroll
+                }
+                accumulated = 0f
+                return Offset.Zero
             }
         }
     }
@@ -226,22 +245,26 @@ fun MainScreen(
             }
         }
     ) { innerPadding ->
-        HorizontalPager(
-            state = pagerState,
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            beyondViewportPageCount = 1,
-            key = { it }
-        ) { page ->
-            when (page) {
-                0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
-                1 -> ContactScreenContent(
-                    navigator = navigator,
-                    bypassFilters = bypassFilters,
-                    onDismissBypass = { bypassFilters = false }
-                )
-                else -> Box(Modifier.fillMaxSize()) // Auth trigger — snapped back immediately
+                .padding(innerPadding)
+                .nestedScroll(authScrollConnection)
+        ) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                key = { it }
+            ) { page ->
+                when (page) {
+                    0 -> FavoritesScreenContent(navController, navigator, showTopBar = false)
+                    1 -> ContactScreenContent(
+                        navigator = navigator,
+                        bypassFilters = bypassFilters,
+                        onDismissBypass = { bypassFilters = false }
+                    )
+                }
             }
         }
     }

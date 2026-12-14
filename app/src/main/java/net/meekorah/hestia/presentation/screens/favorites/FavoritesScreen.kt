@@ -630,8 +630,6 @@ private fun ExpressiveFavoriteListItem(
     FormaListItem(
         headline = displayName,
         supporting = primaryNumber?.let { formatPhoneNumber(it) },
-        avatarName = if (isEditing) null else contact.name,
-        photoUri = if (isEditing) null else contact.photoUri,
         leadingContent = if (isEditing) { {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -656,9 +654,16 @@ private fun ExpressiveFavoriteListItem(
                 FormaAvatar(
                     name = contact.name,
                     photoUri = contact.photoUri,
+                    modifier = Modifier.size(40.dp)
                 )
             }
-        } } else null,
+        } } else { {
+            FormaAvatar(
+                name = contact.name,
+                photoUri = contact.photoUri,
+                modifier = Modifier.size(40.dp)
+            )
+        } },
         trailingContent = if (isEditing) { {
             Icon(
                 imageVector = Icons.Default.DragHandle,

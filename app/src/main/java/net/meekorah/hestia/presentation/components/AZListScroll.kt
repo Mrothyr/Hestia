@@ -205,15 +205,15 @@ fun AZListScroll(
 
                         val isSelected = selectedIds.contains(contact.id)
 
+                        val avatarSize = if (showLargePhotos) 64.dp else 40.dp
+
                         FormaListItem(
                             headline = displayName,
                             supporting = null,
-                            avatarName = if (showLargePhotos) null else avatarNameValue,
-                            photoUri = if (showLargePhotos) null else contact.photoUri,
-                            leadingContent = if (showLargePhotos) { {
+                            leadingContent = {
                                 if (isSelected) {
                                     Surface(
-                                        modifier = Modifier.size(64.dp),
+                                        modifier = Modifier.size(avatarSize),
                                         shape = MaterialTheme.shapes.medium,
                                         color = MaterialTheme.colorScheme.primary
                                     ) {
@@ -222,7 +222,7 @@ fun AZListScroll(
                                                 imageVector = Icons.Default.Check,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.onPrimary,
-                                                modifier = Modifier.size(28.dp)
+                                                modifier = Modifier.size(if (showLargePhotos) 28.dp else 20.dp)
                                             )
                                         }
                                     }
@@ -230,11 +230,10 @@ fun AZListScroll(
                                     FormaAvatar(
                                         name = avatarNameValue,
                                         photoUri = contact.photoUri,
-                                        modifier = Modifier.size(64.dp),
-                                        textStyle = MaterialTheme.typography.titleMedium
+                                        modifier = Modifier.size(avatarSize)
                                     )
                                 }
-                            } } else null,
+                            },
                             trailingContent = null,
                             onClick = {
                                 if (selectedIds.isNotEmpty()) {
