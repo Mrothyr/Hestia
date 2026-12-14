@@ -2508,6 +2508,98 @@ class ContactsRepository(
         }
     }
 
+    fun getContactGroupIds(contactId: String): List<Long> {
+        val ids = mutableListOf<Long>()
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID),
+                "${ContactsContract.Data.CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(contactId, ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val col = cursor.getColumnIndex(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID)
+                while (cursor.moveToNext()) {
+                    ids.add(cursor.getLong(col))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error getting groups for contact $contactId", e)
+        }
+        return ids
+    }
+
+    fun addContactToGroup(contactId: String, groupId: Long): Boolean {
+        try {
+            val groupAccount = getGroupAccount(groupId) ?: return false
+            val rawContactId = findRawContactForAccount(contactId, groupAccount.first, groupAccount.second)
+                ?: return false
+            val values = ContentValues().apply {
+                put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE)
+                put(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID, groupId)
+            }
+            return contentResolver.insert(ContactsContract.Data.CONTENT_URI, values) != null
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error adding contact $contactId to group $groupId", e)
+            return false
+        }
+    }
+
+    fun removeContactFromGroup(contactId: String, groupId: Long): Boolean {
+        try {
+            val deleted = contentResolver.delete(
+                ContactsContract.Data.CONTENT_URI,
+                "${ContactsContract.Data.CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID} = ?",
+                arrayOf(contactId, ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE, groupId.toString())
+            )
+            return deleted > 0
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error removing contact $contactId from group $groupId", e)
+            return false
+        }
+    }
+
+    private fun getGroupAccount(groupId: Long): Pair<String, String>? {
+        try {
+            contentResolver.query(
+                ContactsContract.Groups.CONTENT_URI,
+                arrayOf(ContactsContract.Groups.ACCOUNT_NAME, ContactsContract.Groups.ACCOUNT_TYPE),
+                "${ContactsContract.Groups._ID} = ?",
+                arrayOf(groupId.toString()),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val name = cursor.getString(0) ?: return null
+                    val type = cursor.getString(1) ?: return null
+                    return Pair(name, type)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error getting group account for $groupId", e)
+        }
+        return null
+    }
+
+    private fun findRawContactForAccount(contactId: String, accountName: String, accountType: String): Long? {
+        try {
+            contentResolver.query(
+                ContactsContract.RawContacts.CONTENT_URI,
+                arrayOf(ContactsContract.RawContacts._ID),
+                "${ContactsContract.RawContacts.CONTACT_ID} = ? AND ${ContactsContract.RawContacts.ACCOUNT_NAME} = ? AND ${ContactsContract.RawContacts.ACCOUNT_TYPE} = ?",
+                arrayOf(contactId, accountName, accountType),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    return cursor.getLong(0)
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error finding raw contact for $contactId in $accountName", e)
+        }
+        return null
+    }
+
     fun renameGroup(groupId: Long, newTitle: String): Boolean {
         return try {
             val values = ContentValues().apply {

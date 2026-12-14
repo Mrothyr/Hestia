@@ -65,7 +65,12 @@ import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.presentation.components.AddToContactBottomSheet
 import net.meekorah.hestia.presentation.components.HestiaAvatar
+import androidx.compose.foundation.layout.FlowRow
+import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
+import net.meekorah.forma.component.FormaFilterChip
+import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
@@ -82,6 +87,8 @@ import com.ramcosta.composedestinations.generated.destinations.ContactEditScreen
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
+import net.meekorah.hestia.domain.repository.ContactsRepository
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -93,6 +100,7 @@ fun ContactDetailsScreen(
     navigator: DestinationsNavigator
 ) {
     val prefs = org.koin.compose.koinInject<net.meekorah.hestia.util.PreferenceManager>()
+    val contactsRepo = koinInject<ContactsRepository>()
     val contactsViewModel: ContactsViewModel = koinActivityViewModel()
     val clipboardManager = LocalClipboardManager.current
 
@@ -103,6 +111,19 @@ fun ContactDetailsScreen(
     val contactsById by contactsViewModel.contactsById.collectAsState()
 
     val scope = rememberCoroutineScope()
+
+    var contactGroupIds by remember { mutableStateOf<List<Long>>(emptyList()) }
+    var allGroups by remember { mutableStateOf<List<ContactsRepository.GroupInfo>>(emptyList()) }
+    var showTagDialog by remember { mutableStateOf(false) }
+    var tagRefreshTrigger by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(fullContact?.id, tagRefreshTrigger) {
+        val cid = fullContact?.id ?: return@LaunchedEffect
+        kotlinx.coroutines.Dispatchers.IO.let { io ->
+            contactGroupIds = kotlinx.coroutines.withContext(io) { contactsRepo.getContactGroupIds(cid) }
+            allGroups = kotlinx.coroutines.withContext(io) { contactsRepo.getAllGroups() }
+        }
+    }
 
     suspend fun loadContact(): Contact? {
         return try {
@@ -450,6 +471,78 @@ fun ContactDetailsScreen(
                     Text(
                         text = shareContactLabel,
                         style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+        }
+    }
+
+    if (showTagDialog && fullContact != null) {
+        val availableGroups = remember(allGroups, contactGroupIds) {
+            allGroups.filter { it.id !in contactGroupIds }
+        }
+        var newTagName by remember { mutableStateOf("") }
+        FormaDialog(
+            onDismissRequest = { showTagDialog = false },
+            title = stringResource(R.string.contact_tags_dialog_title),
+            icon = Icons.AutoMirrored.Filled.Label
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (availableGroups.isNotEmpty()) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        availableGroups.forEach { group ->
+                            FormaFilterChip(
+                                selected = false,
+                                label = group.title,
+                                onClick = {
+                                    scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                        contactsRepo.addContactToGroup(fullContact!!.id, group.id)
+                                        tagRefreshTrigger++
+                                    }
+                                }
+                            )
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FormaTextField(
+                        value = newTagName,
+                        onValueChange = { newTagName = it },
+                        placeholder = stringResource(R.string.contact_tags_new_placeholder),
+                        modifier = Modifier.weight(1f),
+                        singleLine = true
+                    )
+                    FormaActionButton(
+                        text = stringResource(R.string.contact_tags_create_new),
+                        style = FormaActionButtonStyle.Tonal,
+                        enabled = newTagName.isNotBlank(),
+                        onClick = {
+                            val name = newTagName.trim()
+                            if (name.isNotBlank()) {
+                                val account = allGroups.firstOrNull()
+                                scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    val accountName = account?.accountName ?: ""
+                                    val accountType = account?.accountType ?: ""
+                                    val newGroupId = contactsRepo.createGroup(accountName, accountType, name)
+                                    if (newGroupId != null) {
+                                        contactsRepo.addContactToGroup(fullContact!!.id, newGroupId)
+                                    }
+                                    tagRefreshTrigger++
+                                    newTagName = ""
+                                }
+                            }
+                        }
                     )
                 }
             }
@@ -1070,6 +1163,59 @@ fun ContactDetailsScreen(
                                             clipboardManager.setText(AnnotatedString(notesText))
                                             Toast.makeText(context, context.getString(R.string.contact_copy_to_clipboard), Toast.LENGTH_SHORT).show()
                                         }
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Tags section
+                    if (fullContact != null && !fullContact!!.isOwnProfile) {
+                        item {
+                            val currentGroups = remember(contactGroupIds, allGroups) {
+                                allGroups.filter { it.id in contactGroupIds }
+                            }
+                            FormaExpressiveGroup(
+                                title = stringResource(R.string.contact_tags_title),
+                                icon = Icons.AutoMirrored.Filled.Label
+                            ) {
+                                item {
+                                    if (currentGroups.isEmpty()) {
+                                        FormaListItem(
+                                            headline = stringResource(R.string.contact_tags_none),
+                                            leadingIcon = Icons.AutoMirrored.Filled.LabelOff,
+                                            isCompact = true,
+                                            onClick = { showTagDialog = true }
+                                        )
+                                    } else {
+                                        FlowRow(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            currentGroups.forEach { group ->
+                                                FormaFilterChip(
+                                                    selected = true,
+                                                    label = group.title,
+                                                    onClick = {
+                                                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                                            contactsRepo.removeContactFromGroup(fullContact!!.id, group.id)
+                                                            tagRefreshTrigger++
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                item {
+                                    FormaListItem(
+                                        headline = stringResource(R.string.contact_tags_add),
+                                        leadingIcon = Icons.Default.Add,
+                                        isCompact = true,
+                                        onClick = { showTagDialog = true }
                                     )
                                 }
                             }

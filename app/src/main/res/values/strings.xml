@@ -1041,4 +1041,11 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="shadow_write_permission_label">Write Shadow Contacts</string>
     <string name="shadow_write_permission_desc">Allows writing contacts to the shadow account.</string>
 
+    <string name="contact_tags_title">Tags</string>
+    <string name="contact_tags_add">Add tag</string>
+    <string name="contact_tags_dialog_title">Add tags</string>
+    <string name="contact_tags_none">No tags assigned</string>
+    <string name="contact_tags_create_new">Create new tag</string>
+    <string name="contact_tags_new_placeholder">Tag name</string>
+
 </resources>
