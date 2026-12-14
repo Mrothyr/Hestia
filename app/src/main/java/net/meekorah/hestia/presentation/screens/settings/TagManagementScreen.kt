@@ -202,14 +202,10 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                // Only show user-created groups — synthetic tags are system-generated
+                // and cannot be meaningfully edited or deleted
                 val sourceOrder = listOf(
-                    LabelSource.GROUP to R.string.tags_section_groups,
-                    LabelSource.MESSENGER to R.string.tags_section_messenger,
-                    LabelSource.COMMUNITY to R.string.tags_section_community,
-                    LabelSource.CITY to R.string.tags_section_city,
-                    LabelSource.COUNTRY to R.string.tags_section_country,
-                    LabelSource.ORGANIZATION to R.string.tags_section_organization,
-                    LabelSource.ACCOUNT to R.string.tags_section_account
+                    LabelSource.GROUP to R.string.tags_section_groups
                 )
 
                 for ((source, titleRes) in sourceOrder) {
