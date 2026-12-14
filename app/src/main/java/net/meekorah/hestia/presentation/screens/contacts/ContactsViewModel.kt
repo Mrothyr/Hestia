@@ -399,7 +399,10 @@ class ContactsViewModel(
                     }
                 }
 
-                fetchContacts()
+                // Delay refresh to let ContentProvider commit the STARRED update
+                delay(500)
+                contactsRepo.invalidateCache()
+                fetchContactsInternal()
             } catch (e: Exception) {
                 android.util.Log.e("ContactsVM", "Error toggling favorite", e)
             }
