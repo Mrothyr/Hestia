@@ -83,11 +83,18 @@ fun MainScreen(
     val prefs = koinInject<PreferenceManager>()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
-    val favoritesCount = remember(allContacts) { allContacts.count { it.isFavorite } }
-    val contactsCount = remember(allContacts) { allContacts.size }
+    val filteredContacts by contactsVM.filteredContacts.collectAsState()
     val isLoading by contactsVM.isLoading.collectAsState()
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
     val scope = rememberCoroutineScope()
+
+    // ── Unfiltered bypass mode (swipe past contacts → auth) ────────────
+    var bypassFilters by rememberSaveable { mutableStateOf(false) }
+
+    val favoritesCount = remember(allContacts) { allContacts.count { it.isFavorite } }
+    val contactsCount = remember(filteredContacts, bypassFilters, allContacts) {
+        if (bypassFilters) allContacts.size else filteredContacts.size
+    }
 
     // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
     val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
@@ -102,9 +109,6 @@ fun MainScreen(
             hasRedirected = true
         }
     }
-
-    // ── Unfiltered bypass mode (swipe past contacts → auth) ────────────
-    var bypassFilters by rememberSaveable { mutableStateOf(false) }
     var triggerAuth by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? FragmentActivity
     val executor = remember { Executors.newSingleThreadExecutor() }

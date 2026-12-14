@@ -18,12 +18,10 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.FilterAlt
-import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -53,9 +51,8 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ContactFilterScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactFilterHubScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TagManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
@@ -99,9 +96,6 @@ fun SettingsScreen(
     }
     val showCommunityScreenName = remember(settingsState) {
         prefs.isShowCommunityScreenName()
-    }
-    val tagFilteringEnabled = remember(settingsState) {
-        prefs.isTagFilteringEnabled()
     }
     val labelGroupSyncEnabled = remember(settingsState) {
         prefs.isLabelGroupSyncEnabled()
@@ -242,23 +236,6 @@ fun SettingsScreen(
                     }
                     item {
                         FormaSwitchListItem(
-                            headline = stringResource(R.string.settings_tag_filtering),
-                            supporting = stringResource(R.string.settings_tag_filtering_supporting),
-                            leadingIcon = Icons.Outlined.FilterList,
-                            checked = tagFilteringEnabled,
-                            onCheckedChange = { prefs.setTagFilteringEnabled(it) }
-                        )
-                    }
-                    item {
-                        FormaListItem(
-                            headline = stringResource(R.string.contact_filter_title),
-                            supporting = stringResource(R.string.contact_filter_supporting),
-                            leadingIcon = Icons.Outlined.FilterAlt,
-                            onClick = { navigator.navigate(ContactFilterScreenDestination) }
-                        )
-                    }
-                    item {
-                        FormaSwitchListItem(
                             headline = stringResource(R.string.settings_label_group_sync),
                             supporting = stringResource(R.string.settings_label_group_sync_supporting),
                             leadingIcon = Icons.AutoMirrored.Outlined.Label,
@@ -302,10 +279,10 @@ fun SettingsScreen(
                 ) {
                     item {
                         FormaListItem(
-                            headline = stringResource(R.string.settings_manage_visibility),
-                            supporting = stringResource(R.string.settings_manage_visibility_supporting),
-                            leadingIcon = Icons.Outlined.Visibility,
-                            onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
+                            headline = stringResource(R.string.settings_contact_filters),
+                            supporting = stringResource(R.string.settings_contact_filters_supporting),
+                            leadingIcon = Icons.Outlined.FilterAlt,
+                            onClick = { navigator.navigate(ContactFilterHubScreenDestination) }
                         )
                     }
                     item {

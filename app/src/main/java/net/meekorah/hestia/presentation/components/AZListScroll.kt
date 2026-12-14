@@ -178,10 +178,12 @@ fun AZListScroll(
 
                     val avatarSize = if (showLargePhotos) 64.dp else 40.dp
 
+                    val primaryPhone = contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
+
                     val listItem: @Composable () -> Unit = {
                         FormaListItem(
                             headline = displayName,
-                            supporting = null,
+                            supporting = primaryPhone,
                             leadingContent = {
                                 if (isSelected) {
                                     Surface(

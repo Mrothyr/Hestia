@@ -76,6 +76,8 @@ import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaTonalIconButton
 import net.meekorah.forma.component.rememberGridDragDropState
+import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
+import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
@@ -99,7 +101,9 @@ fun FavoritesScreenContent(
 ) {
     val permState = rememberPermissionState(Manifest.permission.READ_CONTACTS)
     val isGranted = permState.status == PermissionStatus.Granted
+    val avatarStyle = rememberHestiaAvatarStyle()
 
+    CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -114,6 +118,7 @@ fun FavoritesScreenContent(
                 FavoritesGridContent(navigator)
             }
         }
+    }
     }
 }
 

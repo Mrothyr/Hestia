@@ -1032,6 +1032,13 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="auth_unfiltered_subtitle">Verify to view all contacts</string>
     <string name="unfiltered_mode_banner">Showing all contacts (unfiltered)</string>
 
+    <!-- Auth-protected filter hub -->
+    <string name="auth_filter_settings_title">Authentication required</string>
+    <string name="auth_filter_settings_subtitle">Verify to change filter settings</string>
+    <string name="settings_contact_filters">Contact filters</string>
+    <string name="settings_contact_filters_supporting">Account visibility and tag filtering</string>
+    <string name="contact_filter_hub_title">Contact Filters</string>
+
     <!-- Shadow Account -->
     <string name="shadow_account_label">Shadow Store</string>
     <string name="shadow_read_permission_label">Read Shadow Contacts</string>

@@ -55,7 +55,7 @@ import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSwitchListItem
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ContactVisibilityScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.ContactFilterHubScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
@@ -591,7 +591,7 @@ fun ContactManagementScreen(
                             headline = stringResource(R.string.settings_manage_visibility),
                             supporting = stringResource(R.string.settings_manage_visibility_supporting),
                             leadingIcon = Icons.Outlined.Visibility,
-                            onClick = { navigator.navigate(ContactVisibilityScreenDestination) }
+                            onClick = { navigator.navigate(ContactFilterHubScreenDestination) }
                         )
                     }
 
