@@ -68,6 +68,7 @@ import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDatePickerDialog
+import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
 import net.meekorah.forma.component.FormaExpressiveGroup
@@ -1416,11 +1417,11 @@ fun HestiaSegmentedTextField(
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
 
-    TextField(
+    FormaTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
-        placeholder = placeholder?.let { { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)) } },
+        label = label,
+        placeholder = placeholder,
         modifier = modifier
             .fillMaxWidth()
             .bringIntoViewRequester(bringIntoViewRequester)
@@ -1431,7 +1432,7 @@ fun HestiaSegmentedTextField(
                     }
                 }
             },
-        leadingIcon = icon?.let {
+        leadingContent = icon?.let {
             {
                 Icon(
                     imageVector = it,
@@ -1454,15 +1455,9 @@ fun HestiaSegmentedTextField(
             }
         } else null,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
         singleLine = singleLine,
-        minLines = minLines
+        minLines = minLines,
+        embedded = true
     )
 }
 
@@ -1494,10 +1489,10 @@ fun HestiaSegmentedTypedField(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextField(
+            FormaTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text(label) },
+                label = label,
                 modifier = Modifier
                     .weight(1f)
                     .bringIntoViewRequester(bringIntoViewRequester)
@@ -1508,7 +1503,7 @@ fun HestiaSegmentedTypedField(
                             }
                         }
                     },
-                leadingIcon = {
+                leadingContent = {
                     Box(
                         modifier = Modifier.size(36.dp),
                         contentAlignment = Alignment.Center
@@ -1552,14 +1547,8 @@ fun HestiaSegmentedTypedField(
                     }
                 } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                ),
-                singleLine = true
+                singleLine = true,
+                embedded = true
             )
 
             if (onDelete != null) {
@@ -1819,12 +1808,12 @@ fun HestiaSegmentedRemovableField(
             .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        TextField(
+        FormaTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(label) },
+            label = label,
             modifier = Modifier.weight(1f),
-            leadingIcon = {
+            leadingContent = {
                 Box(
                     modifier = Modifier.size(36.dp),
                     contentAlignment = Alignment.Center
@@ -1868,15 +1857,9 @@ fun HestiaSegmentedRemovableField(
                 }
             } else null,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                disabledContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
             singleLine = false,
-            maxLines = 3
+            maxLines = 3,
+            embedded = true
         )
 
         if (onDelete != null) {

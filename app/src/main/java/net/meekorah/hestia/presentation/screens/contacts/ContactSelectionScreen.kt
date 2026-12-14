@@ -43,6 +43,7 @@ import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.LocalCardRoundness
@@ -369,18 +370,12 @@ fun ContactSelectionScreen(
                             shape = RoundedCornerShape(formaCornerDp(20, roundness)),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
-                            TextField(
+                            FormaTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 modifier = Modifier.fillMaxWidth(),
-                                placeholder = {
-                                    Text(
-                                        stringResource(R.string.search_contacts_placeholder),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                },
-                                leadingIcon = {
+                                placeholder = stringResource(R.string.search_contacts_placeholder),
+                                leadingContent = {
                                     Icon(
                                         Icons.Default.Search,
                                         contentDescription = null,
@@ -397,14 +392,8 @@ fun ContactSelectionScreen(
                                         )
                                     }
                                 },
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    disabledContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent
-                                ),
-                                singleLine = true
+                                singleLine = true,
+                                embedded = true
                             )
                         }
                     }
