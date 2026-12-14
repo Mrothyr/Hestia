@@ -67,6 +67,7 @@ import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
+import net.meekorah.forma.component.FormaDatePickerDialog
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
 import net.meekorah.forma.component.FormaExpressiveGroup
@@ -1792,51 +1793,14 @@ fun HestiaSegmentedDateField(
         }
     }
 
-    if (showDatePicker) {
-        val parsedMillis = remember(value) {
-            try {
-                if (value.isNotBlank()) {
-                    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-                        timeZone = TimeZone.getTimeZone("UTC")
-                    }
-                    sdf.parse(value)?.time
-                } else null
-            } catch (e: Exception) {
-                null
-            }
-        }
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = parsedMillis ?: System.currentTimeMillis()
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        datePickerState.selectedDateMillis?.let { utcMillis ->
-                            val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-                                timeInMillis = utcMillis
-                            }
-                            val y = cal.get(Calendar.YEAR)
-                            val m = cal.get(Calendar.MONTH) + 1
-                            val d = cal.get(Calendar.DAY_OF_MONTH)
-                            onValueChange(String.format(Locale.US, "%04d-%02d-%02d", y, m, d))
-                        }
-                        showDatePicker = false
-                    }
-                ) {
-                    Text(stringResource(R.string.action_done))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
-        ) {
-            DatePicker(state = datePickerState)
-        }
-    }
+    FormaDatePickerDialog(
+        visible = showDatePicker,
+        onDismiss = { showDatePicker = false },
+        onDateSelected = { onValueChange(it) },
+        initialDate = value.takeIf { it.isNotBlank() },
+        confirmText = stringResource(R.string.action_done),
+        dismissText = stringResource(R.string.action_cancel)
+    )
 }
 
 @Composable
