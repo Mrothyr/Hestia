@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,7 +84,6 @@ fun MainScreen(
     val prefs = koinInject<PreferenceManager>()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val allContacts by contactsVM.allContacts.collectAsState()
-    val filteredContacts by contactsVM.filteredContacts.collectAsState()
     val isLoading by contactsVM.isLoading.collectAsState()
     val defaultTab = remember { prefs.getDefaultStartTab().coerceIn(0, 1) }
     val scope = rememberCoroutineScope()
@@ -92,9 +92,7 @@ fun MainScreen(
     var bypassFilters by rememberSaveable { mutableStateOf(false) }
 
     val favoritesCount = remember(allContacts) { allContacts.count { it.isFavorite } }
-    val contactsCount = remember(filteredContacts, bypassFilters, allContacts) {
-        if (bypassFilters) allContacts.size else filteredContacts.size
-    }
+    var contactsCount by remember { mutableIntStateOf(0) }
 
     // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
     val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
@@ -276,7 +274,8 @@ fun MainScreen(
                     1 -> ContactScreenContent(
                         navigator = navigator,
                         bypassFilters = bypassFilters,
-                        onDismissBypass = { bypassFilters = false }
+                        onDismissBypass = { bypassFilters = false },
+                        onDisplayedCountChange = { contactsCount = it }
                     )
                 }
             }

@@ -6,19 +6,25 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,11 +44,10 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaFullScreenLoadingIndicator
-import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaResetButton
-import net.meekorah.forma.component.FormaSelectionDialog
 import net.meekorah.forma.component.FormaSwitchListItem
 import net.meekorah.hestia.R
+import net.meekorah.hestia.domain.label.LabelSource
 import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.presentation.components.MenuTopAppBar
@@ -139,23 +144,16 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
     }
 
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
-    val filterMode = remember(settingsState) { prefs.getPersistentTagFilterMode() }
-    val filterIds = remember(settingsState) { prefs.getPersistentTagFilterIds() }
+    val includeIds = remember(settingsState) { prefs.getPersistentTagIncludeIds() }
+    val excludeIds = remember(settingsState) { prefs.getPersistentTagExcludeIds() }
     val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
 
     val availableLabels = remember(contacts, providerCtx, tagOverrides) {
         labelEngine.getAvailableLabels(contacts, providerCtx, tagOverrides)
+            .filter { it.source == LabelSource.GROUP }
     }
-
-    var showModeDialog by remember { mutableStateOf(false) }
-
-    val modeLabels = listOf(
-        stringResource(R.string.contact_filter_mode_off),
-        stringResource(R.string.contact_filter_mode_include),
-        stringResource(R.string.contact_filter_mode_exclude)
-    )
 
     Scaffold(
         topBar = {
@@ -231,67 +229,69 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
                 }
             }
 
-            // ── Persistent Tag Filter ───────────────────────────────────
-            item {
-                FormaExpressiveGroup(
-                    title = stringResource(R.string.contact_filter_title),
-                    icon = Icons.Outlined.FilterAlt
-                ) {
-                    item {
-                        FormaListItem(
-                            headline = stringResource(R.string.contact_filter_mode_label),
-                            supporting = modeLabels.getOrElse(filterMode) { modeLabels[0] },
-                            leadingIcon = Icons.Outlined.FilterAlt,
-                            onClick = { showModeDialog = true }
-                        )
-                    }
-                }
-            }
-
-            if (filterMode != 0 && availableLabels.isNotEmpty()) {
+            // ── Include Tags ───────────────────────────────────────────
+            if (availableLabels.isNotEmpty()) {
                 item {
                     FormaExpressiveGroup(
-                        title = stringResource(R.string.contact_filter_select_tags),
+                        title = stringResource(R.string.contact_filter_include_tags),
                         icon = Icons.Outlined.FilterAlt
                     ) {
-                        for (label in availableLabels) {
-                            item {
-                                val isSelected = label.id in filterIds
-                                FormaSwitchListItem(
-                                    headline = label.displayName,
-                                    checked = isSelected,
-                                    onCheckedChange = { checked ->
-                                        val newIds = if (checked) {
-                                            filterIds + label.id
-                                        } else {
-                                            filterIds - label.id
-                                        }
-                                        prefs.setPersistentTagFilterIds(newIds)
-                                    }
-                                )
+                        item {
+                            FlowRow(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                availableLabels.forEach { label ->
+                                    val selected = label.id in includeIds
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            val newIds = if (selected) includeIds - label.id else includeIds + label.id
+                                            prefs.setPersistentTagIncludeIds(newIds)
+                                        },
+                                        label = { Text(label.displayName) },
+                                        leadingIcon = if (selected) {
+                                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                        } else null
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ── Exclude Tags ───────────────────────────────────────────
+                item {
+                    FormaExpressiveGroup(
+                        title = stringResource(R.string.contact_filter_exclude_tags),
+                        icon = Icons.Outlined.FilterAlt
+                    ) {
+                        item {
+                            FlowRow(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                availableLabels.forEach { label ->
+                                    val selected = label.id in excludeIds
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            val newIds = if (selected) excludeIds - label.id else excludeIds + label.id
+                                            prefs.setPersistentTagExcludeIds(newIds)
+                                        },
+                                        label = { Text(label.displayName) },
+                                        leadingIcon = if (selected) {
+                                            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                        } else null
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
         }
-    }
-
-    if (showModeDialog) {
-        FormaSelectionDialog(
-            onDismissRequest = { showModeDialog = false },
-            title = stringResource(R.string.contact_filter_mode_label),
-            items = modeLabels,
-            itemLabel = { it },
-            onItemSelected = { selected ->
-                val newMode = modeLabels.indexOf(selected)
-                if (newMode >= 0) {
-                    prefs.setPersistentTagFilterMode(newMode)
-                }
-                showModeDialog = false
-            },
-            icon = Icons.Outlined.FilterAlt,
-            isSelected = { it == modeLabels[filterMode] }
-        )
     }
 }

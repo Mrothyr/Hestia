@@ -105,7 +105,8 @@ fun ContactScreenContent(
     navigator: DestinationsNavigator,
     onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
     bypassFilters: Boolean = false,
-    onDismissBypass: () -> Unit = {}
+    onDismissBypass: () -> Unit = {},
+    onDisplayedCountChange: ((Int) -> Unit)? = null
 ) {
     val permState = rememberMultiplePermissionsState(
         listOf(
@@ -187,23 +188,21 @@ fun ContactScreenContent(
     val contacts = if (bypassFilters) unfilteredContactsState else filteredContactsState
 
     // ── Persistent tag filter ────────────────────────────────────────────
-    val persistentFilterMode = remember(settingsState) { prefs.getPersistentTagFilterMode() }
-    val persistentFilterIds = remember(settingsState) { prefs.getPersistentTagFilterIds() }
+    val persistentIncludeIds = remember(settingsState) { prefs.getPersistentTagIncludeIds() }
+    val persistentExcludeIds = remember(settingsState) { prefs.getPersistentTagExcludeIds() }
 
     val contactLabelsMap = remember(contacts, providerCtx, tagOverrides) {
         labelEngine.computeAllLabels(contacts, providerCtx, tagOverrides)
     }
 
-    val persistentFiltered = remember(contacts, persistentFilterMode, persistentFilterIds, contactLabelsMap, bypassFilters) {
-        if (bypassFilters || persistentFilterMode == 0 || persistentFilterIds.isEmpty()) contacts
+    val persistentFiltered = remember(contacts, persistentIncludeIds, persistentExcludeIds, contactLabelsMap, bypassFilters) {
+        if (bypassFilters || (persistentIncludeIds.isEmpty() && persistentExcludeIds.isEmpty())) contacts
         else contacts.filter { contact ->
             val labels = contactLabelsMap[contact.id] ?: emptyList()
-            val hasMatchingTag = labels.any { it.id in persistentFilterIds }
-            when (persistentFilterMode) {
-                1 -> hasMatchingTag   // include
-                2 -> !hasMatchingTag  // exclude
-                else -> true
-            }
+            val labelIds = labels.map { it.id }.toSet()
+            val includeOk = persistentIncludeIds.isEmpty() || persistentIncludeIds.any { it in labelIds }
+            val excludeOk = persistentExcludeIds.isEmpty() || persistentExcludeIds.none { it in labelIds }
+            includeOk && excludeOk
         }
     }
 
@@ -213,6 +212,10 @@ fun ContactScreenContent(
             val labels = contactLabelsMap[contact.id] ?: emptyList()
             selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
         }
+    }
+
+    LaunchedEffect(tagFilteredContacts.size) {
+        onDisplayedCountChange?.invoke(tagFilteredContacts.size)
     }
 
     val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds, tagOverrides) {
@@ -662,19 +665,17 @@ fun ContactContent(
     val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
     // Apply persistent tag filter inside ContactContent too
-    val persistentFilterModeCC = remember(settingsState) { prefs.getPersistentTagFilterMode() }
-    val persistentFilterIdsCC = remember(settingsState) { prefs.getPersistentTagFilterIds() }
+    val persistentIncludeIdsCC = remember(settingsState) { prefs.getPersistentTagIncludeIds() }
+    val persistentExcludeIdsCC = remember(settingsState) { prefs.getPersistentTagExcludeIds() }
 
-    val persistentFilteredCC = remember(allVmContacts, persistentFilterModeCC, persistentFilterIdsCC, contactLabelsMap, bypassFilters) {
-        if (bypassFilters || persistentFilterModeCC == 0 || persistentFilterIdsCC.isEmpty()) allVmContacts
+    val persistentFilteredCC = remember(allVmContacts, persistentIncludeIdsCC, persistentExcludeIdsCC, contactLabelsMap, bypassFilters) {
+        if (bypassFilters || (persistentIncludeIdsCC.isEmpty() && persistentExcludeIdsCC.isEmpty())) allVmContacts
         else allVmContacts.filter { contact ->
             val labels = contactLabelsMap[contact.id] ?: emptyList()
-            val hasMatchingTag = labels.any { it.id in persistentFilterIdsCC }
-            when (persistentFilterModeCC) {
-                1 -> hasMatchingTag
-                2 -> !hasMatchingTag
-                else -> true
-            }
+            val labelIds = labels.map { it.id }.toSet()
+            val includeOk = persistentIncludeIdsCC.isEmpty() || persistentIncludeIdsCC.any { it in labelIds }
+            val excludeOk = persistentExcludeIdsCC.isEmpty() || persistentExcludeIdsCC.none { it in labelIds }
+            includeOk && excludeOk
         }
     }
 
@@ -690,7 +691,7 @@ fun ContactContent(
         if (query.isBlank()) tagFiltered
         else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
     }
-    val persistentFilterActive = persistentFilterModeCC != 0 && persistentFilterIdsCC.isNotEmpty()
+    val persistentFilterActive = persistentIncludeIdsCC.isNotEmpty() || persistentExcludeIdsCC.isNotEmpty()
     // Groups come from the VM so section headers always follow the sort order
     val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds, persistentFilterActive) {
         when {

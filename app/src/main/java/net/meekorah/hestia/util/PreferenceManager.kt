@@ -346,16 +346,22 @@ class PreferenceManager(context: Context) {
 
     // ── Persistent tag filter ────────────────────────────────────────────
 
-    fun getPersistentTagFilterMode(): Int = getInt(KEY_PERSISTENT_TAG_FILTER_MODE, 0)
-    fun setPersistentTagFilterMode(mode: Int) = setInt(KEY_PERSISTENT_TAG_FILTER_MODE, mode)
-
-    fun getPersistentTagFilterIds(): Set<String> {
-        val raw = getString(KEY_PERSISTENT_TAG_FILTER_IDS, null)
+    fun getPersistentTagIncludeIds(): Set<String> {
+        val raw = getString(KEY_PERSISTENT_TAG_INCLUDE_IDS, null)
         if (raw.isNullOrBlank()) return emptySet()
         return try { Json.decodeFromString<Set<String>>(raw) } catch (_: Exception) { emptySet() }
     }
-    fun setPersistentTagFilterIds(ids: Set<String>) {
-        setString(KEY_PERSISTENT_TAG_FILTER_IDS, Json.encodeToString(ids))
+    fun setPersistentTagIncludeIds(ids: Set<String>) {
+        setString(KEY_PERSISTENT_TAG_INCLUDE_IDS, Json.encodeToString(ids))
+    }
+
+    fun getPersistentTagExcludeIds(): Set<String> {
+        val raw = getString(KEY_PERSISTENT_TAG_EXCLUDE_IDS, null)
+        if (raw.isNullOrBlank()) return emptySet()
+        return try { Json.decodeFromString<Set<String>>(raw) } catch (_: Exception) { emptySet() }
+    }
+    fun setPersistentTagExcludeIds(ids: Set<String>) {
+        setString(KEY_PERSISTENT_TAG_EXCLUDE_IDS, Json.encodeToString(ids))
     }
 
     fun getSyncedLabelNames(): Set<String> {
@@ -706,8 +712,8 @@ class PreferenceManager(context: Context) {
         const val KEY_SYNCED_LABEL_NAMES = "synced_label_names"
         const val KEY_TAG_OVERRIDES = "tag_overrides"
         const val KEY_TAG_FILTERING_ENABLED = "tag_filtering_enabled"
-        const val KEY_PERSISTENT_TAG_FILTER_MODE = "persistent_tag_filter_mode"
-        const val KEY_PERSISTENT_TAG_FILTER_IDS = "persistent_tag_filter_ids"
+        const val KEY_PERSISTENT_TAG_INCLUDE_IDS = "persistent_tag_include_ids"
+        const val KEY_PERSISTENT_TAG_EXCLUDE_IDS = "persistent_tag_exclude_ids"
         const val KEY_SOCIAL_APPS_DISPLAY_MODE = "social_apps_display_mode"
 
         // ── App icon ────────────────────────────────────────────────────
@@ -771,8 +777,7 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_BACKUP_RETENTION_COUNT to CONTACT_BACKUP_RETENTION_DEFAULT,
             KEY_SOCIAL_APPS_DISPLAY_MODE to 0,
             KEY_DEFAULT_START_TAB to 0,
-            KEY_CONTACTS_VIEW_MODE to 0,
-            KEY_PERSISTENT_TAG_FILTER_MODE to 0
+            KEY_CONTACTS_VIEW_MODE to 0
         )
 
         fun getKnownDefaultFloats(): Map<String, Float> = emptyMap()
