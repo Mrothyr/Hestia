@@ -1,5 +1,6 @@
 package net.meekorah.hestia.presentation.screens.settings
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -60,7 +61,7 @@ fun TrashContactsScreen(
         viewModel.fetchTrashedContacts()
     }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.loc_trash_contacts),
@@ -76,8 +77,7 @@ fun TrashContactsScreen(
                     }
                 }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.surface
+        }
     ) { padding ->
         if (trashedContacts.isEmpty()) {
             Box(

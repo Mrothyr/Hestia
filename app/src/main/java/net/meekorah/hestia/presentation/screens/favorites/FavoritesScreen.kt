@@ -1,6 +1,7 @@
 package net.meekorah.hestia.presentation.screens.favorites
 
 import net.meekorah.forma.component.FormaActionButton
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 
@@ -109,9 +110,8 @@ fun FavoritesScreenContent(
     val avatarStyle = rememberHestiaAvatarStyle()
 
     CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
-    Scaffold(
+    FormaScaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
@@ -171,15 +172,14 @@ fun BackupRestoreScreen(
 
     val listState = rememberLazyListState()
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_backup_restore_headline),
                 onBackClick = { navigator.navigateUp() }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surface
+        snackbarHostState = snackbarHostState
     ) { padding ->
         LazyColumn(
             state = listState,

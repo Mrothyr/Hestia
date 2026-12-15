@@ -22,7 +22,7 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import net.meekorah.forma.component.FormaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -55,14 +55,13 @@ fun AboutScreen(
     val appInfo = remember { getAppVersion(context) }
     val listState = rememberLazyListState()
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.about_title),
                 onBackClick = { navigator.navigateUp() }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.surface
+        }
     ) { padding ->
         LazyColumn(
             state = listState,

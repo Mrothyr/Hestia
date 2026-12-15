@@ -1,5 +1,6 @@
 package net.meekorah.hestia.presentation.screens.settings
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaScaffold
 
 import net.meekorah.hestia.util.ContactUtils
 import androidx.compose.foundation.background
@@ -108,7 +109,7 @@ fun PriorityContactsScreen(
         }
     }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.priority_contacts_title),

@@ -25,6 +25,7 @@ import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.hestia.domain.model.WebCommunity
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
@@ -50,7 +51,7 @@ fun WebCommunitiesScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var communityToDelete by remember { mutableStateOf<WebCommunity?>(null) }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_web_communities),

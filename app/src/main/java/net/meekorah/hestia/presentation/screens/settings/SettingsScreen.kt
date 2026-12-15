@@ -24,7 +24,7 @@ import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import net.meekorah.forma.component.FormaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -119,14 +119,13 @@ fun SettingsScreen(
     var showSocialAppsDisplayDialog by remember { mutableStateOf(false) }
     var showStartTabDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_title),
                 onBackClick = { navigator.navigateUp() }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.surface
+        }
     ) { padding ->
         LazyColumn(
             state = listState,

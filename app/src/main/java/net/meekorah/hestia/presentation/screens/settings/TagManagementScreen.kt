@@ -31,7 +31,7 @@ import androidx.compose.material3.Icon
 import net.meekorah.forma.component.FormaIconButton
 import androidx.compose.material3.MaterialTheme
 import net.meekorah.forma.component.FormaTextField
-import androidx.compose.material3.Scaffold
+import net.meekorah.forma.component.FormaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -154,7 +154,7 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
     var deleteTarget by remember { mutableStateOf<TagItem?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.tags_title),
@@ -170,8 +170,7 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                     contentDescription = stringResource(R.string.tags_create_title)
                 )
             }
-        },
-        containerColor = MaterialTheme.colorScheme.surface
+        }
     ) { padding ->
         if (tagItems.isEmpty()) {
             Box(

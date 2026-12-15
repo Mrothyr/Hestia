@@ -5,6 +5,7 @@ import net.meekorah.forma.shape.formaCornerDp
 
 import androidx.compose.material.icons.outlined.MergeType
 import net.meekorah.forma.component.FormaFloatingActionButton
+import net.meekorah.forma.component.FormaScaffold
 
 import android.Manifest
 import android.accounts.Account
@@ -279,7 +280,7 @@ fun ContactScreenContent(
     val avatarStyle = rememberHestiaAvatarStyle()
 
     CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
-        Scaffold(
+        FormaScaffold(
             modifier = Modifier.fillMaxSize(),
         topBar = {
             AnimatedContent(
@@ -416,7 +417,6 @@ fun ContactScreenContent(
                 }
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         Box (

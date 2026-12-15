@@ -68,6 +68,7 @@ import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDatePickerDialog
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaDropdownMenu
@@ -339,9 +340,8 @@ fun ContactEditScreen(
         onResult = { uri -> if (uri != null) cropTargetUriString = uri.toString() }
     )
 
-    Scaffold(
+    FormaScaffold(
         contentWindowInsets = WindowInsets.systemBars,
-        containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             FormaTopAppBar(
                 titleContent = {

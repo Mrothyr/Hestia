@@ -2,6 +2,7 @@ package net.meekorah.hestia.presentation.screens.contacts
 
 import android.widget.Toast
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -540,9 +541,8 @@ fun ContactDetailsScreen(
         }
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+    FormaScaffold(
+        snackbarHostState = snackbarHostState,
         topBar = {
             FormaTopAppBar(
                 titleContent = { },

@@ -8,6 +8,7 @@ import net.meekorah.forma.shape.formaCornerDp
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import net.meekorah.hestia.presentation.components.HestiaAvatar
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -177,7 +178,7 @@ fun ContactManagementScreen(
     val simCount = remember(allContacts, availableAccounts) { allContacts.count { !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) == true } }
     val cloudCount = remember(allContacts, availableAccounts) { allContacts.count { !ContactUtils.isContactLocal(it, availableAccounts) && it.accountType?.contains("sim", ignoreCase = true) != true } }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.settings_contact_management_headline),
@@ -191,8 +192,7 @@ fun ContactManagementScreen(
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surface
+        snackbarHostState = snackbarHostState
     ) { padding ->
         LazyColumn(
             state = listState,

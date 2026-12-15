@@ -18,8 +18,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import net.meekorah.forma.component.FormaScaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -93,14 +92,13 @@ fun ContactFilterHubScreen(navigator: DestinationsNavigator) {
     }
 
     if (!authenticated) {
-        Scaffold(
+        FormaScaffold(
             topBar = {
                 FormaMenuTopAppBar(
                     text = stringResource(R.string.contact_filter_hub_title),
                     onBackClick = { navigator.navigateUp() }
                 )
-            },
-            containerColor = MaterialTheme.colorScheme.surface
+            }
         ) { padding ->
             Box(
                 modifier = Modifier
@@ -152,14 +150,13 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
             .filter { it.source == LabelSource.GROUP }
     }
 
-    Scaffold(
+    FormaScaffold(
         topBar = {
             FormaMenuTopAppBar(
                 text = stringResource(R.string.contact_filter_hub_title),
                 onBackClick = { navigator.navigateUp() }
             )
-        },
-        containerColor = MaterialTheme.colorScheme.surface
+        }
     ) { padding ->
         LazyColumn(
             state = listState,

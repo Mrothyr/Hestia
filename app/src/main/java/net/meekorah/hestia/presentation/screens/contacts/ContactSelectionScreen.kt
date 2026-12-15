@@ -44,6 +44,7 @@ import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
+import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -116,7 +117,7 @@ fun ContactSelectionScreen(
     val totalSelectedCount = if (returnContactId) selectedContactIds.size else selectedPhoneNumbers.size
 
     CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
-        Scaffold(
+        FormaScaffold(
             topBar = {
                 FormaTopAppBar(
                     titleContent = {
@@ -229,7 +230,6 @@ fun ContactSelectionScreen(
                     }
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surface
         ) { padding ->
             if (isLoading && allContacts.isEmpty()) {
                 FormaLoadingIndicatorView(modifier = Modifier.fillMaxSize())
