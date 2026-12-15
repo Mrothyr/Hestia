@@ -119,7 +119,7 @@ fun MainScreen(
             var accumulated = 0f
             var firedThisGesture = false
 
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                 if (pagerState.settledPage == 1 &&
                     pagerState.currentPage == 1 &&
                     available.x < 0 &&
@@ -130,14 +130,11 @@ fun MainScreen(
                         firedThisGesture = true
                         triggerAuth = true
                     }
-                    return Offset(available.x, 0f) // consume leftward scroll
                 }
-                accumulated = 0f
                 return Offset.Zero
             }
 
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                // Gesture ended — reset for next swipe
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
                 accumulated = 0f
                 firedThisGesture = false
                 return Velocity.Zero
