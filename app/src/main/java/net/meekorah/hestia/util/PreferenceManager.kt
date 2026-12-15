@@ -165,56 +165,6 @@ class PreferenceManager(context: Context) {
         setString(KEY_VISIBLE_ACCOUNTS, accounts.joinToString(","))
     }
 
-    // ── Priority contacts ───────────────────────────────────────────────
-
-    fun getPriorityContacts(): Set<String> {
-        return try {
-            prefs.getStringSet(KEY_PRIORITY_CONTACTS, emptySet()) ?: emptySet()
-        } catch (e: Exception) {
-            emptySet()
-        }
-    }
-
-    fun isPriorityContact(contactId: String?, number: String?): Boolean {
-        val prioritySet = getPriorityContacts()
-        if (prioritySet.isEmpty()) return false
-        if (!contactId.isNullOrBlank() && prioritySet.contains(contactId)) return true
-        if (!number.isNullOrBlank()) {
-            val normalized = normalizePhoneNumber(number)
-            if (prioritySet.contains(normalized)) return true
-            if (prioritySet.contains(number.trim())) return true
-            for (p in prioritySet) {
-                if (areNumbersEqual(p, number)) return true
-            }
-        }
-        return false
-    }
-
-    fun setPriorityContact(contactId: String, numbers: List<String>?, isPriority: Boolean) {
-        val current = getPriorityContacts().toMutableSet()
-        if (isPriority) {
-            if (contactId.isNotBlank()) current.add(contactId)
-            numbers?.forEach { num ->
-                if (num.isNotBlank()) {
-                    current.add(normalizePhoneNumber(num))
-                    current.add(num.trim())
-                }
-            }
-        } else {
-            if (contactId.isNotBlank()) current.remove(contactId)
-            numbers?.forEach { num ->
-                if (num.isNotBlank()) {
-                    current.remove(normalizePhoneNumber(num))
-                    current.remove(num.trim())
-                }
-            }
-        }
-        prefs.edit().putStringSet(KEY_PRIORITY_CONTACTS, current).apply()
-        notifySettingsChanged()
-    }
-
-    fun setPriorityContact(contactId: String, number: String?, isPriority: Boolean) =
-        setPriorityContact(contactId, if (number != null) listOf(number) else null, isPriority)
 
     // ── Contact preferred SIM ───────────────────────────────────────────
 
@@ -587,8 +537,6 @@ class PreferenceManager(context: Context) {
         const val KEY_LAST_SELECTED_TAB = "last_selected_bottom_tab"
         const val KEY_SETTINGS_HISTORY = "settings_history"
 
-        // ── Priority contacts ───────────────────────────────────────────
-        const val KEY_PRIORITY_CONTACTS = "priority_contacts_set"
 
         // ── Theme ───────────────────────────────────────────────────────
         const val KEY_DYNAMIC_COLORS = "dynamic_colors"
@@ -786,8 +734,6 @@ class PreferenceManager(context: Context) {
             KEY_DEFAULT_VIDEO_APP to ""
         )
 
-        fun getKnownDefaultStringSets(): Map<String, Set<String>> = mapOf(
-            KEY_PRIORITY_CONTACTS to emptySet()
-        )
+        fun getKnownDefaultStringSets(): Map<String, Set<String>> = emptyMap()
     }
 }

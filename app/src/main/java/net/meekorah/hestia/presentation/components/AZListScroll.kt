@@ -132,8 +132,8 @@ fun AZListScroll(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 100.dp, end = if (showCards) 28.dp else 0.dp),
-            verticalArrangement = Arrangement.spacedBy(if (showCards) 0.dp else 3.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = if (showCards) 28.dp else 16.dp, top = 4.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(if (showCards) 0.dp else 8.dp)
         ) {
             if (header != null) {
                 item(key = "header_top") {

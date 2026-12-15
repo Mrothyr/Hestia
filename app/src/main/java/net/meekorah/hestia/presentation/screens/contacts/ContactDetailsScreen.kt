@@ -41,8 +41,6 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.NotificationImportant
-import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -86,7 +84,6 @@ import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSelectionDialog
-import net.meekorah.forma.component.FormaSwitch
 import net.meekorah.forma.component.FormaScrollToTopButton
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -237,20 +234,11 @@ fun ContactDetailsScreen(
         } else emptyList()
     }
 
-    var isPriorityContact by remember(fullContact?.id, phoneNumber) {
-        mutableStateOf(
-            fullContact?.let {
-                prefs.isPriorityContact(it.id, phoneNumber ?: it.phoneNumbers.firstOrNull())
-            } ?: false
-        )
-    }
-
     LaunchedEffect(fullContact) {
         fullContact?.id?.let {
             favoriteNumber = prefs.getFavoriteNumber(it)
             favoriteEmail = prefs.getFavoriteEmail(it)
             defaultSimId = prefs.getDefaultSimForContact(it)
-            isPriorityContact = prefs.isPriorityContact(it, phoneNumber ?: fullContact?.phoneNumbers?.firstOrNull())
         }
     }
 
@@ -1386,29 +1374,6 @@ fun ContactDetailsScreen(
                                     )
                                 }
 
-                                // Priority Contact
-                                item {
-                                    FormaListItem(
-                                        headline = stringResource(R.string.priority_contact_title),
-                                        supporting = stringResource(R.string.priority_contact_summary),
-                                        leadingIcon = if (isPriorityContact) Icons.Filled.NotificationImportant else Icons.Outlined.NotificationImportant,
-                                        isCompact = true,
-                                        trailingContent = {
-                                            FormaSwitch(
-                                                checked = isPriorityContact,
-                                                onCheckedChange = { checked ->
-                                                    isPriorityContact = checked
-                                                    prefs.setPriorityContact(fc.id, fc.phoneNumbers.ifEmpty { listOfNotNull(phoneNumber) }, checked)
-                                                }
-                                            )
-                                        },
-                                        onClick = {
-                                            val newChecked = !isPriorityContact
-                                            isPriorityContact = newChecked
-                                            prefs.setPriorityContact(fc.id, fc.phoneNumbers.ifEmpty { listOfNotNull(phoneNumber) }, newChecked)
-                                        }
-                                    )
-                                }
                             }
                         }
 

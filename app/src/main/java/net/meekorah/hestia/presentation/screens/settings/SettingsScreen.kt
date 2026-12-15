@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
 import net.meekorah.forma.FormaDesign
@@ -53,7 +52,6 @@ import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestin
 import com.ramcosta.composedestinations.generated.destinations.BackupRestoreScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactFilterHubScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactManagementScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TagManagementScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.WebCommunitiesScreenDestination
@@ -282,14 +280,6 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_contact_filters_supporting),
                             leadingIcon = Icons.Outlined.FilterAlt,
                             onClick = { navigator.navigate(ContactFilterHubScreenDestination) }
-                        )
-                    }
-                    item {
-                        FormaListItem(
-                            headline = stringResource(R.string.settings_priority_contacts),
-                            supporting = stringResource(R.string.settings_priority_contacts_supporting),
-                            leadingIcon = Icons.Outlined.NotificationImportant,
-                            onClick = { navigator.navigate(PriorityContactsScreenDestination) }
                         )
                     }
                     item {

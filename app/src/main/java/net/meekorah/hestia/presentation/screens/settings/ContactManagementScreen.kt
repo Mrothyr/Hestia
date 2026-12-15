@@ -68,7 +68,6 @@ import net.meekorah.forma.component.FormaSwitchListItem
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactFilterHubScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.PriorityContactsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.TrashContactsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import net.meekorah.forma.shape.FormaMaterialShapes
@@ -593,14 +592,6 @@ fun ContactManagementScreen(
                         )
                     }
 
-                    item {
-                        FormaListItem(
-                            headline = stringResource(R.string.priority_contacts_title),
-                            supporting = stringResource(R.string.priority_contacts_supporting),
-                            leadingIcon = Icons.Outlined.NotificationImportant,
-                            onClick = { navigator.navigate(PriorityContactsScreenDestination) }
-                        )
-                    }
 
                     item {
                         var contactManagementCard by remember(settingsState) { mutableStateOf(prefs.isContactManagementCardEnabled()) }
