@@ -23,7 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import net.meekorah.forma.component.FormaScaffold
-import androidx.compose.material3.Surface
+import net.meekorah.forma.component.FormaSurface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -205,7 +205,7 @@ fun MainScreen(
                         )
                         val pillCount = if (selectedTab == 0) favoritesCount else contactsCount
                         if (pillCount > 0) {
-                            Surface(
+                            FormaSurface(
                                 shape = RoundedCornerShape(50),
                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {

@@ -2,13 +2,13 @@ package net.meekorah.hestia.presentation.screens.settings
 import android.content.Context
 import androidx.compose.ui.res.stringResource
 import net.meekorah.hestia.R
-import net.meekorah.forma.LocalCardRoundness
-import net.meekorah.forma.shape.formaCornerDp
 
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import net.meekorah.hestia.presentation.components.HestiaAvatar
+import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -282,19 +282,16 @@ fun ContactManagementScreen(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                modifier = Modifier.size(44.dp),
-                                shape = CircleShape,
+                            FormaCircleBadge(
+                                size = 44.dp,
                                 color = MaterialTheme.colorScheme.primaryContainer
                             ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        Icons.Outlined.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                }
+                                Icon(
+                                    Icons.Outlined.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
@@ -410,7 +407,7 @@ fun ContactManagementScreen(
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
                                 visible = true
                             )
-                            Surface(
+                            FormaSurface(
                                 onClick = {
                                     view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                                     val temp = selectedSourceStorage
@@ -460,7 +457,7 @@ fun ContactManagementScreen(
 
                     // Dynamic Status Note
                     if (selectedSourceStorage == selectedDestStorage) {
-                        Surface(
+                        FormaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
@@ -485,7 +482,7 @@ fun ContactManagementScreen(
                             }
                         }
                     } else if (sourceContacts.isNotEmpty()) {
-                        Surface(
+                        FormaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -748,7 +745,7 @@ fun StorageCountChip(
     containerColor: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    FormaSurface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
         color = containerColor
@@ -784,7 +781,7 @@ fun DuplicateGroupItem(
     val others = group.drop(1)
     var isExpanded by remember { mutableStateOf(false) }
 
-    Surface(
+    FormaSurface(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -917,10 +914,9 @@ fun StorageTargetCard(
     val context = androidx.compose.ui.platform.LocalContext.current
 
     Box(modifier = modifier.fillMaxWidth()) {
-        val roundness = LocalCardRoundness.current
-        Surface(
+        FormaSurface(
             onClick = { expanded = true },
-            shape = RoundedCornerShape(formaCornerDp(20, roundness)),
+            baseCornerDp = 20,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -931,7 +927,7 @@ fun StorageTargetCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Leading morph shape tile
-                Surface(
+                FormaSurface(
                     modifier = Modifier.size(44.dp),
                     shape = morph,
                     color = if (isSource) {
@@ -957,7 +953,7 @@ fun StorageTargetCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Surface(
+                        FormaSurface(
                             shape = CircleShape,
                             color = if (isSource) {
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -995,19 +991,16 @@ fun StorageTargetCard(
 
                 Spacer(Modifier.width(8.dp))
 
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    modifier = Modifier.size(32.dp)
+                FormaCircleBadge(
+                    size = 32.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.ArrowDropDown,
-                            contentDescription = stringResource(R.string.contact_management_select_storage),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+                    Icon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = stringResource(R.string.contact_management_select_storage),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
             }
         }
@@ -1059,7 +1052,7 @@ fun MoveContactsSelectionDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
+        FormaSurface(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight(0.85f),

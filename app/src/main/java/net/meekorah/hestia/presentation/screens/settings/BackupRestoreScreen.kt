@@ -28,6 +28,7 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
@@ -284,7 +285,7 @@ fun BackupRestoreScreen(
                                         )
                                     }
 
-                                    Surface(
+                                    FormaSurface(
                                         shape = CircleShape,
                                         color = if (backupPassword.isNotBlank()) {
                                             MaterialTheme.colorScheme.primaryContainer

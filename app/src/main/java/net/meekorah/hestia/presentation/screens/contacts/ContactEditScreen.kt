@@ -68,7 +68,10 @@ import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDatePickerDialog
+import net.meekorah.forma.component.FormaCircleBadge
+import net.meekorah.forma.component.FormaGroupedItem
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaDropdownMenu
@@ -77,7 +80,6 @@ import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaSelectionDialog
-import net.meekorah.forma.component.formaGroupedItemShape
 import androidx.compose.material.icons.outlined.PersonSearch
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
@@ -767,12 +769,7 @@ fun ContactEditScreen(
                     )
                     phones.forEachIndexed { index, phone ->
                         key(phone.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedTypedField(
                                     value = phone.number,
                                     onValueChange = { phones[index] = phones[index].copy(number = it) },
@@ -798,12 +795,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_phone") {
-                        val shape = formaGroupedItemShape(phones.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = phones.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -849,12 +841,7 @@ fun ContactEditScreen(
                     )
                     emails.forEachIndexed { index, email ->
                         key(email.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedTypedField(
                                     value = email.address,
                                     onValueChange = { emails[index] = emails[index].copy(address = it) },
@@ -880,12 +867,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_email") {
-                        val shape = formaGroupedItemShape(emails.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = emails.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -931,12 +913,7 @@ fun ContactEditScreen(
                     )
                     addresses.forEachIndexed { index, addr ->
                         key(addr.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedTypedField(
                                     value = addr.address,
                                     onValueChange = { addresses[index] = addresses[index].copy(address = it) },
@@ -961,12 +938,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_address") {
-                        val shape = formaGroupedItemShape(addresses.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = addresses.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1012,12 +984,7 @@ fun ContactEditScreen(
                     )
                     events.forEachIndexed { index, event ->
                         key(event.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedDateField(
                                     value = event.date,
                                     onValueChange = { events[index] = events[index].copy(date = it) },
@@ -1042,12 +1009,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_event") {
-                        val shape = formaGroupedItemShape(events.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = events.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1093,11 +1055,7 @@ fun ContactEditScreen(
                     )
                     organizations.forEachIndexed { index, org ->
                         key(org.id) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = formaGroupedItemShape(index, total),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 Column {
                                     HestiaSegmentedTextField(
                                         value = org.company,
@@ -1138,12 +1096,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_organization") {
-                        val shape = formaGroupedItemShape(organizations.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = organizations.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1189,12 +1142,7 @@ fun ContactEditScreen(
                     )
                     websites.forEachIndexed { index, website ->
                         key(website.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedTypedField(
                                     value = website.url,
                                     onValueChange = { websites[index] = websites[index].copy(url = it) },
@@ -1219,12 +1167,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_website") {
-                        val shape = formaGroupedItemShape(websites.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = websites.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1270,12 +1213,7 @@ fun ContactEditScreen(
                     )
                     relations.forEachIndexed { index, relation ->
                         key(relation.id) {
-                            val shape = formaGroupedItemShape(index, total)
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = shape,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
-                            ) {
+                            FormaGroupedItem(index = index, total = total) {
                                 HestiaSegmentedTypedField(
                                     value = relation.name,
                                     onValueChange = { relations[index] = relations[index].copy(name = it) },
@@ -1300,12 +1238,7 @@ fun ContactEditScreen(
                         }
                     }
                     key("add_relation") {
-                        val shape = formaGroupedItemShape(relations.size, total)
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
-                        ) {
+                        FormaGroupedItem(index = relations.size, total = total) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1491,28 +1424,25 @@ fun HestiaSegmentedTypedField(
                         modifier = Modifier.size(36.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Surface(
-                            modifier = Modifier.size(30.dp),
-                            shape = CircleShape,
+                        FormaCircleBadge(
+                            size = 30.dp,
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                if (indexBadge != null) {
-                                    Text(
-                                        text = "$indexBadge",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                } else {
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                            if (indexBadge != null) {
+                                Text(
+                                    text = "$indexBadge",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                             }
                         }
                     }
@@ -1549,7 +1479,7 @@ fun HestiaSegmentedTypedField(
         }
 
         Box(modifier = Modifier.padding(start = 52.dp, top = 2.dp)) {
-            Surface(
+            FormaSurface(
                 onClick = { showTypeMenu = true },
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
@@ -1638,28 +1568,25 @@ fun HestiaSegmentedDateField(
                     modifier = Modifier.size(36.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        modifier = Modifier.size(30.dp),
-                        shape = CircleShape,
+                    FormaCircleBadge(
+                        size = 30.dp,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (indexBadge != null) {
-                                Text(
-                                    text = "$indexBadge",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                        if (indexBadge != null) {
+                            Text(
+                                text = "$indexBadge",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -1715,7 +1642,7 @@ fun HestiaSegmentedDateField(
         }
 
         Box(modifier = Modifier.padding(start = 52.dp, top = 2.dp)) {
-            Surface(
+            FormaSurface(
                 onClick = { showTypeMenu = true },
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
@@ -1801,28 +1728,25 @@ fun HestiaSegmentedRemovableField(
                     modifier = Modifier.size(36.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        modifier = Modifier.size(30.dp),
-                        shape = CircleShape,
+                    FormaCircleBadge(
+                        size = 30.dp,
                         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            if (indexBadge != null) {
-                                Text(
-                                    text = "$indexBadge",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                        if (indexBadge != null) {
+                            Text(
+                                text = "$indexBadge",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        } else {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }

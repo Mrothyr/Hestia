@@ -2,6 +2,7 @@ package net.meekorah.hestia.presentation.screens.favorites
 
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 
@@ -136,9 +137,8 @@ private fun EmptyPermissionState(onGrantClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val roundness = LocalCardRoundness.current
-        Surface(
-            shape = RoundedCornerShape(formaCornerDp(32, roundness)),
+        FormaSurface(
+            baseCornerDp = 32,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.size(120.dp)
         ) {
@@ -308,7 +308,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     .padding(horizontal = 16.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
+                FormaSurface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(28.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -545,15 +545,14 @@ private fun ExpressiveFavoriteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (isEditing) {
-                    Surface(
+                    FormaSurface(
                         onClick = onUnfavorite,
                         modifier = Modifier
                             .padding(start = 4.dp)
                             .size(30.dp),
-                        shape = RoundedCornerShape(formaCornerDp(12, roundness)),
+                        baseCornerDp = 12,
                         color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                        tonalElevation = 2.dp
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
@@ -568,7 +567,7 @@ private fun ExpressiveFavoriteCard(
                 }
             }
 
-            Surface(
+            FormaSurface(
                 shape = avatarShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(84.dp)
@@ -632,13 +631,12 @@ private fun ExpressiveFavoriteListItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Surface(
+                FormaSurface(
                     onClick = onUnfavorite,
                     modifier = Modifier.size(32.dp),
-                    shape = RoundedCornerShape(formaCornerDp(12, roundness)),
+                    baseCornerDp = 12,
                     color = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    tonalElevation = 2.dp
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -688,9 +686,8 @@ private fun EmptyFavoritesState(onAddClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        val roundness = LocalCardRoundness.current
-        Surface(
-            shape = RoundedCornerShape(formaCornerDp(32, roundness)),
+        FormaSurface(
+            baseCornerDp = 32,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.size(120.dp)
         ) {

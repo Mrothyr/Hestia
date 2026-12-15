@@ -4,8 +4,10 @@ import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 
 import androidx.compose.material.icons.outlined.MergeType
+import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaFloatingActionButton
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 
 import android.Manifest
 import android.accounts.Account
@@ -42,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -305,7 +308,7 @@ fun ContactScreenContent(
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
+                            FormaSurface(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(28.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -427,9 +430,10 @@ fun ContactScreenContent(
             Column(modifier = Modifier.fillMaxSize()) {
                 // Unfiltered mode banner
                 if (bypassFilters) {
-                    Surface(
+                    FormaSurface(
                         color = MaterialTheme.colorScheme.tertiaryContainer,
                         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        shape = RectangleShape,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -510,7 +514,7 @@ fun BatchActionBar(
     var showMoveDialog by remember { mutableStateOf(false) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
 
-    Surface(
+    FormaSurface(
         modifier = Modifier
             .fillMaxWidth()
             .windowInsetsPadding(
@@ -592,14 +596,11 @@ fun BatchActionBar(
                 headline = stringResource(R.string.label_local_memory),
                 supporting = stringResource(R.string.contact_move_local_memory_supporting),
                 leadingContent = {
-                    Surface(
-                        modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
+                    FormaCircleBadge(
+                        size = 40.dp,
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.CloudOff, null, modifier = Modifier.size(20.dp))
-                        }
+                        Icon(Icons.Default.CloudOff, null, modifier = Modifier.size(20.dp))
                     }
                 },
                 onClick = {
@@ -613,14 +614,11 @@ fun BatchActionBar(
                     headline = ContactUtils.getFriendlyAccountName(LocalContext.current, account),
                     supporting = account.name,
                     leadingContent = {
-                        Surface(
-                            modifier = Modifier.size(40.dp),
-                            shape = CircleShape,
+                        FormaCircleBadge(
+                            size = 40.dp,
                             color = MaterialTheme.colorScheme.surfaceVariant
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(ContactUtils.getAccountIcon(account), null, modifier = Modifier.size(20.dp))
-                            }
+                            Icon(ContactUtils.getAccountIcon(account), null, modifier = Modifier.size(20.dp))
                         }
                     },
                     onClick = {
@@ -823,8 +821,8 @@ fun EmptyContactsState() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
-            shape = RoundedCornerShape(formaCornerDp(32, roundness)),
+        FormaSurface(
+            baseCornerDp = 32,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = Modifier.size(120.dp)
         ) {
@@ -860,11 +858,10 @@ fun PermissionRequiredState(onRequestPermission: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Surface(
+        FormaSurface(
             shape = RoundedCornerShape(32.dp),
             color = MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.size(120.dp),
-            shadowElevation = 0.dp
+            modifier = Modifier.size(120.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -904,7 +901,7 @@ fun ContactManagementTopCard(
     val totalSets = duplicateGroups.size
     val hasDuplicates = duplicateGroups.isNotEmpty()
 
-    Surface(
+    FormaSurface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -957,7 +954,7 @@ fun ContactManagementTopCard(
                         )
                         if (hasDuplicates) {
                             Spacer(modifier = Modifier.width(6.dp))
-                            Surface(
+                            FormaSurface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.errorContainer,
                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -1135,7 +1132,7 @@ fun ContactGridCard(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Box {
-                Surface(
+                FormaSurface(
                     shape = avatarShape,
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.size(84.dp)
@@ -1152,21 +1149,18 @@ fun ContactGridCard(
                 }
 
                 if (isSelected) {
-                    Surface(
+                    FormaCircleBadge(
                         modifier = Modifier
-                            .size(24.dp)
                             .align(Alignment.BottomEnd),
-                        shape = CircleShape,
+                        size = 24.dp,
                         color = MaterialTheme.colorScheme.primary
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Default.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+                        Icon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
             }

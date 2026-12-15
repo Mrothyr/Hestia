@@ -44,7 +44,9 @@ import net.meekorah.forma.component.FormaLoadingIndicatorView
 import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
+import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -170,14 +172,13 @@ fun ContactSelectionScreen(
                     enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
                     exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
                 ) {
-                    Surface(
+                    FormaSurface(
                         modifier = Modifier
                             .fillMaxWidth()
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 10.dp),
-                        shape = RoundedCornerShape(formaCornerDp(24, roundness)),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shadowElevation = 8.dp
+                        baseCornerDp = 24,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Row(
                             modifier = Modifier
@@ -243,11 +244,11 @@ fun ContactSelectionScreen(
                 ) {
                     // Modern Hero Card
                     item(key = "hero_overview") {
-                        Surface(
+                        FormaSurface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp),
-                            shape = RoundedCornerShape(formaCornerDp(24, roundness)),
+                            baseCornerDp = 24,
                             color = MaterialTheme.colorScheme.surfaceContainerLow
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
@@ -255,9 +256,9 @@ fun ContactSelectionScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Surface(
+                                    FormaSurface(
                                         modifier = Modifier.size(48.dp),
-                                        shape = RoundedCornerShape(formaCornerDp(14, roundness)),
+                                        baseCornerDp = 14,
                                         color = MaterialTheme.colorScheme.primaryContainer,
                                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                                     ) {
@@ -279,7 +280,7 @@ fun ContactSelectionScreen(
                                         )
                                         Spacer(Modifier.height(4.dp))
                                         if (initialPhoneToAssign != null) {
-                                            Surface(
+                                            FormaSurface(
                                                 shape = CircleShape,
                                                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                                                 contentColor = MaterialTheme.colorScheme.primary
@@ -342,11 +343,11 @@ fun ContactSelectionScreen(
 
                     // Modern Search Field Pill
                     item(key = "search_bar") {
-                        Surface(
+                        FormaSurface(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp),
-                            shape = RoundedCornerShape(formaCornerDp(20, roundness)),
+                            baseCornerDp = 20,
                             color = MaterialTheme.colorScheme.surfaceContainerHigh
                         ) {
                             FormaTextField(
@@ -409,7 +410,7 @@ fun ContactSelectionScreen(
                     if (isPhoneQuery) {
                         item(key = "custom_phone_entry") {
                             val isCustomSelected = selectedPhoneNumbers.contains(cleanQuery)
-                            Surface(
+                            FormaSurface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(bottom = 8.dp)
@@ -426,7 +427,7 @@ fun ContactSelectionScreen(
                                             resultNavigator.navigateBack(result = cleanQuery)
                                         }
                                     },
-                                shape = RoundedCornerShape(formaCornerDp(20, roundness)),
+                                baseCornerDp = 20,
                                 color = if (isCustomSelected) {
                                     MaterialTheme.colorScheme.primaryContainer
                                 } else {
@@ -450,15 +451,12 @@ fun ContactSelectionScreen(
                                             modifier = Modifier.padding(end = 8.dp)
                                         )
                                     }
-                                    Surface(
-                                        modifier = Modifier.size(44.dp),
-                                        shape = CircleShape,
+                                    FormaCircleBadge(
+                                        size = 44.dp,
                                         color = MaterialTheme.colorScheme.secondaryContainer,
                                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Outlined.Dialpad, contentDescription = null, modifier = Modifier.size(22.dp))
-                                        }
+                                        Icon(Icons.Outlined.Dialpad, contentDescription = null, modifier = Modifier.size(22.dp))
                                     }
                                     Spacer(Modifier.width(16.dp))
                                     Column(modifier = Modifier.weight(1f)) {
@@ -489,30 +487,27 @@ fun ContactSelectionScreen(
                     // Empty State
                     if (filteredContacts.isEmpty() && !isPhoneQuery) {
                         item(key = "empty_state") {
-                            Surface(
+                            FormaSurface(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 24.dp),
-                                shape = RoundedCornerShape(formaCornerDp(24, roundness)),
+                                baseCornerDp = 24,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow
                             ) {
                                 Column(
                                     modifier = Modifier.padding(32.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Surface(
-                                        modifier = Modifier.size(64.dp),
-                                        shape = CircleShape,
+                                    FormaCircleBadge(
+                                        size = 64.dp,
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                                     ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                Icons.Outlined.PersonSearch,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary,
-                                                modifier = Modifier.size(32.dp)
-                                            )
-                                        }
+                                        Icon(
+                                            Icons.Outlined.PersonSearch,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(32.dp)
+                                        )
                                     }
                                     Spacer(Modifier.height(16.dp))
                                     Text(
@@ -561,7 +556,7 @@ fun ContactSelectionScreen(
                                 } else false
                                 val shape = hestiaGroupedItemShape(index, contactsInGroup.size)
 
-                                Surface(
+                                FormaSurface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = shape,
                                     color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow
@@ -638,7 +633,7 @@ fun ContactSelectionScreen(
                                                     }
                                                 )
                                             } else if (initialPhoneToAssign != null) {
-                                                Surface(
+                                                FormaSurface(
                                                     shape = CircleShape,
                                                     color = MaterialTheme.colorScheme.primaryContainer,
                                                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer

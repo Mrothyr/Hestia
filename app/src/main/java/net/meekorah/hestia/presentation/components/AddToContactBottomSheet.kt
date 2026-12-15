@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.meekorah.forma.component.FormaBottomSheet
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.hestia.R
 import net.meekorah.hestia.util.formatPhoneNumber
@@ -52,7 +53,7 @@ fun AddToContactBottomSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Surface(
+                    FormaSurface(
                         modifier = Modifier.size(46.dp),
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
@@ -149,7 +150,7 @@ private fun AddToContactOptionCard(
     iconContentColor: Color,
     onClick: () -> Unit
 ) {
-    Surface(
+    FormaSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
@@ -161,7 +162,7 @@ private fun AddToContactOptionCard(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(
+            FormaSurface(
                 modifier = Modifier.size(48.dp),
                 shape = RoundedCornerShape(14.dp),
                 color = iconContainerColor,

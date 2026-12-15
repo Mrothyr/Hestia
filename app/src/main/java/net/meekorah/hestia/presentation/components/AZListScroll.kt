@@ -33,6 +33,7 @@ import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScr
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaDivider
 import net.meekorah.forma.component.FormaGroupedCardContainer
 import net.meekorah.forma.component.FormaSectionHeader
@@ -186,7 +187,7 @@ fun AZListScroll(
                             supporting = primaryPhone,
                             leadingContent = {
                                 if (isSelected) {
-                                    Surface(
+                                    FormaSurface(
                                         modifier = Modifier.size(avatarSize),
                                         shape = MaterialTheme.shapes.medium,
                                         color = MaterialTheme.colorScheme.primary
@@ -285,13 +286,12 @@ fun AZListScroll(
         )
 
         if (draggingChar != null) {
-            Surface(
+            FormaSurface(
                 modifier = Modifier
                     .size(100.dp)
                     .align(Alignment.Center),
                 shape = RoundedCornerShape(40.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shadowElevation = 8.dp
+                color = MaterialTheme.colorScheme.primaryContainer
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
@@ -315,7 +315,7 @@ fun AlphabetSideBar(
 ) {
     var columnHeight by remember { mutableStateOf(0) }
 
-    Surface(
+    FormaSurface(
         modifier = modifier
             .width(24.dp)
             .wrapContentHeight()
