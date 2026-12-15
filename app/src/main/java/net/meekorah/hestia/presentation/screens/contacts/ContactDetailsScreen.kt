@@ -170,7 +170,10 @@ fun ContactDetailsScreen(
                     fullContact = matching
                 }
             } else if (contactsById.isNotEmpty() && contactId != null && contactId != "null") {
-                navigator.navigateUp()
+                val ownProfileIds = contactsViewModel.ownProfileContactIds.value
+                if (contactId !in ownProfileIds) {
+                    navigator.navigateUp()
+                }
             }
         } else if (phoneNumber != null) {
             val updated = loadContact()

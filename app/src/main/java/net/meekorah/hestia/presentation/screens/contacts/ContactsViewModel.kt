@@ -126,6 +126,7 @@ class ContactsViewModel(
     val ownProfile: StateFlow<Contact?> = _ownProfile.asStateFlow()
 
     private val _ownProfileContactIds = MutableStateFlow<Set<String>>(emptySet())
+    val ownProfileContactIds: StateFlow<Set<String>> = _ownProfileContactIds.asStateFlow()
 
     val filteredContacts = combine(
         _allContacts,
