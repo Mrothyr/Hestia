@@ -31,10 +31,13 @@ import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSurface
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaDivider
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaGroupedCardContainer
 import net.meekorah.forma.component.FormaSectionHeader
 import kotlinx.coroutines.launch
@@ -189,14 +192,14 @@ fun AZListScroll(
                                 if (isSelected) {
                                     FormaSurface(
                                         modifier = Modifier.size(avatarSize),
-                                        shape = MaterialTheme.shapes.medium,
-                                        color = MaterialTheme.colorScheme.primary
+                                        shape = FormaDesign.shapes.medium,
+                                        color = FormaDesign.colorScheme.primary
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(
+                                            FormaIcon(
                                                 imageVector = Icons.Default.Check,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimary,
+                                                tint = FormaDesign.colorScheme.onPrimary,
                                                 modifier = Modifier.size(if (showLargePhotos) 28.dp else 20.dp)
                                             )
                                         }
@@ -232,9 +235,9 @@ fun AZListScroll(
                     ) {
                         if (showCards) {
                             val containerColor = if (isSelected)
-                                MaterialTheme.colorScheme.secondaryContainer
+                                FormaDesign.colorScheme.secondaryContainer
                             else
-                                MaterialTheme.colorScheme.surfaceContainerLow
+                                FormaDesign.colorScheme.surfaceContainerLow
                             FormaGroupedCardContainer(
                                 index = itemIndex,
                                 total = itemTotal,
@@ -244,7 +247,7 @@ fun AZListScroll(
                             }
                         } else {
                             if (isSelected) {
-                                Box(Modifier.background(MaterialTheme.colorScheme.secondaryContainer)) {
+                                Box(Modifier.background(FormaDesign.colorScheme.secondaryContainer)) {
                                     listItem()
                                 }
                             } else {
@@ -291,13 +294,13 @@ fun AZListScroll(
                     .size(100.dp)
                     .align(Alignment.Center),
                 shape = RoundedCornerShape(40.dp),
-                color = MaterialTheme.colorScheme.primaryContainer
+                color = FormaDesign.colorScheme.primaryContainer
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(
+                    FormaText(
                         text = draggingChar.toString(),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        style = FormaDesign.typography.displayLarge,
+                        color = FormaDesign.colorScheme.onPrimaryContainer
                     )
                 }
             }
@@ -356,16 +359,16 @@ fun AlphabetSideBar(
                     modifier = Modifier
                         .size(18.dp)
                         .clip(CircleShape)
-                        .background(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent),
+                        .background(if (isSelected) FormaDesign.colorScheme.primary else Color.Transparent),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    FormaText(
                         text = char.toString(),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = FormaDesign.typography.labelSmall,
                         fontSize = 10.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary
-                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                        color = if (isSelected) FormaDesign.colorScheme.onPrimary
+                        else FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                     )
                 }
             }

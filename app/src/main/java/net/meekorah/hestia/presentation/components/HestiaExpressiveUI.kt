@@ -81,7 +81,7 @@ fun HestiaGroupedCardContainer(
     index: Int,
     total: Int,
     modifier: Modifier = Modifier,
-    containerColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = net.meekorah.forma.FormaDesign.colorScheme.surfaceContainerLow,
     cornerRadius: Dp = formaCornerDp(20, LocalCardRoundness.current),
     innerCorner: Dp = formaCornerDp(4, LocalCardRoundness.current),
     content: @Composable BoxScope.() -> Unit
@@ -91,7 +91,7 @@ fun HestiaGroupedCardContainer(
 fun HestiaGroupedCardContainer(
     shape: Shape,
     modifier: Modifier = Modifier,
-    containerColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = net.meekorah.forma.FormaDesign.colorScheme.surfaceContainerLow,
     content: @Composable BoxScope.() -> Unit
 ) = FormaGroupedCardContainer(shape, modifier, containerColor, content)
 

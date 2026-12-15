@@ -23,9 +23,9 @@ import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.outlined.NotificationImportant
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaScaffold
-import androidx.compose.material3.Text
+import net.meekorah.forma.component.FormaText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -171,11 +171,11 @@ fun SettingsScreen(
                             supporting = stringResource(R.string.settings_start_tab_supporting),
                             leadingIcon = Icons.Outlined.Home,
                             trailingContent = {
-                                Text(
+                                FormaText(
                                     text = if (startTab == 0) stringResource(R.string.nav_favorites)
                                     else stringResource(R.string.nav_contacts),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodyMedium,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             },
                             onClick = { showStartTabDialog = true }

@@ -1,7 +1,10 @@
 package net.meekorah.hestia.presentation.screens.settings
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaCircleBadge
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaText
 
 import net.meekorah.hestia.util.ContactUtils
 import androidx.compose.foundation.background
@@ -138,27 +141,27 @@ fun PriorityContactsScreen(
                     ) {
                         FormaCircleBadge(
                             size = 44.dp,
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            color = FormaDesign.colorScheme.primaryContainer
                         ) {
-                            Icon(
+                            FormaIcon(
                                 imageVector = Icons.Filled.NotificationImportant,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FormaDesign.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.priority_contacts_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FormaDesign.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.priority_contacts_supporting),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -223,24 +226,24 @@ fun PriorityContactsScreen(
                         ) {
                             FormaCircleBadge(
                                 size = 64.dp,
-                                color = MaterialTheme.colorScheme.surfaceVariant
+                                color = FormaDesign.colorScheme.surfaceVariant
                             ) {
-                                Icon(
+                                FormaIcon(
                                     imageVector = Icons.Outlined.NotificationImportant,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = FormaDesign.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(32.dp)
                                 )
                             }
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.priority_contacts_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FormaDesign.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.priority_contacts_empty_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FormaDesign.typography.bodyMedium,
+                                color = FormaDesign.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 24.dp),
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
@@ -253,7 +256,7 @@ fun PriorityContactsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                            containerColor = FormaDesign.colorScheme.surfaceContainerLow
                         )
                     ) {
                         Row(
@@ -270,17 +273,17 @@ fun PriorityContactsScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                FormaText(
                                     text = formattedName,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = FormaDesign.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 val phone = contact.phoneNumbers.firstOrNull()
                                 if (!phone.isNullOrBlank()) {
-                                    Text(
+                                    FormaText(
                                         text = formatPhoneNumber(phone),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = FormaDesign.typography.bodyMedium,
+                                        color = FormaDesign.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }

@@ -19,7 +19,7 @@ import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import net.meekorah.forma.component.FormaScaffold
-import androidx.compose.material3.Text
+import net.meekorah.forma.component.FormaText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -244,7 +244,7 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
                                             val newIds = if (selected) includeIds - label.id else includeIds + label.id
                                             prefs.setPersistentTagIncludeIds(newIds)
                                         },
-                                        label = { Text(label.displayName) }
+                                        label = { FormaText(label.displayName) }
                                     )
                                 }
                             }
@@ -272,7 +272,7 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
                                             val newIds = if (selected) excludeIds - label.id else excludeIds + label.id
                                             prefs.setPersistentTagExcludeIds(newIds)
                                         },
-                                        label = { Text(label.displayName) }
+                                        label = { FormaText(label.displayName) }
                                     )
                                 }
                             }

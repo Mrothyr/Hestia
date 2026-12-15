@@ -20,13 +20,11 @@ import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import net.meekorah.forma.component.FormaText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -175,13 +173,13 @@ fun MainScreen(
     val tabs = listOf(
         NavTab(
             label = stringResource(R.string.nav_favorites),
-            selectedIcon = { Icon(Icons.Filled.Star, contentDescription = null) },
-            unselectedIcon = { Icon(Icons.Outlined.StarOutline, contentDescription = null) }
+            selectedIcon = { FormaIcon(Icons.Filled.Star, contentDescription = null) },
+            unselectedIcon = { FormaIcon(Icons.Outlined.StarOutline, contentDescription = null) }
         ),
         NavTab(
             label = stringResource(R.string.nav_contacts),
-            selectedIcon = { Icon(Icons.Filled.People, contentDescription = null) },
-            unselectedIcon = { Icon(Icons.Outlined.People, contentDescription = null) }
+            selectedIcon = { FormaIcon(Icons.Filled.People, contentDescription = null) },
+            unselectedIcon = { FormaIcon(Icons.Outlined.People, contentDescription = null) }
         )
     )
 
@@ -195,30 +193,30 @@ fun MainScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
+                        FormaText(
                             text = when (selectedTab) {
                                 0 -> stringResource(R.string.nav_favorites)
                                 else -> stringResource(R.string.nav_contacts)
                             },
-                            style = MaterialTheme.typography.titleLarge,
+                            style = FormaDesign.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
                         val pillCount = if (selectedTab == 0) favoritesCount else contactsCount
                         if (pillCount > 0) {
                             FormaSurface(
                                 shape = RoundedCornerShape(50),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                                color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {
-                                Text(
+                                FormaText(
                                     text = when {
                                         selectedTab == 0 && pillCount == 1 -> stringResource(R.string.favorites_one_pill)
                                         selectedTab == 0 -> stringResource(R.string.favorites_count_pill, pillCount)
                                         pillCount == 1 -> stringResource(R.string.contacts_one_pill)
                                         else -> stringResource(R.string.contacts_count_pill, pillCount)
                                     },
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = FormaDesign.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    color = FormaDesign.colorScheme.onPrimaryContainer,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
@@ -245,7 +243,7 @@ fun MainScreen(
                         icon = {
                             if (selectedTab == index) tab.selectedIcon() else tab.unselectedIcon()
                         },
-                        label = { Text(tab.label) }
+                        label = { FormaText(tab.label) }
                     )
                 }
             }

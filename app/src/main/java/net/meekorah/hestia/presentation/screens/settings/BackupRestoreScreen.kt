@@ -26,6 +26,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import net.meekorah.hestia.R
 import net.meekorah.hestia.presentation.screens.settings.BackupViewModel
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
@@ -40,6 +42,7 @@ import net.meekorah.forma.component.FormaLinearProgressIndicator
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSliderListItem
 import net.meekorah.forma.component.FormaSwitchListItem
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -254,7 +257,7 @@ fun BackupRestoreScreen(
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
                             shape = RoundedCornerShape(20.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh
                             )
                         ) {
                             Column(
@@ -272,15 +275,15 @@ fun BackupRestoreScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        Icon(
+                                        FormaIcon(
                                             imageVector = Icons.Outlined.Key,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = FormaDesign.colorScheme.primary,
                                             modifier = Modifier.size(20.dp)
                                         )
-                                        Text(
+                                        FormaText(
                                             text = stringResource(R.string.settings_backup_password),
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = FormaDesign.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -288,14 +291,14 @@ fun BackupRestoreScreen(
                                     FormaSurface(
                                         shape = CircleShape,
                                         color = if (backupPassword.isNotBlank()) {
-                                            MaterialTheme.colorScheme.primaryContainer
+                                            FormaDesign.colorScheme.primaryContainer
                                         } else {
-                                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.8f)
+                                            FormaDesign.colorScheme.errorContainer.copy(alpha = 0.8f)
                                         },
                                         contentColor = if (backupPassword.isNotBlank()) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                            FormaDesign.colorScheme.onPrimaryContainer
                                         } else {
-                                            MaterialTheme.colorScheme.onErrorContainer
+                                            FormaDesign.colorScheme.onErrorContainer
                                         }
                                     ) {
                                         Row(
@@ -303,30 +306,30 @@ fun BackupRestoreScreen(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
-                                            Icon(
+                                            FormaIcon(
                                                 imageVector = if (backupPassword.isNotBlank()) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(13.dp)
                                             )
-                                            Text(
+                                            FormaText(
                                                 text = stringResource(
                                                     if (backupPassword.isNotBlank()) R.string.settings_backup_password_status_configured
                                                     else R.string.settings_backup_password_status_not_set
                                                 ),
-                                                style = MaterialTheme.typography.labelSmall,
+                                                style = FormaDesign.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
                                 }
 
-                                Text(
+                                FormaText(
                                     text = stringResource(
                                         if (backupPassword.isNotBlank()) R.string.settings_backup_password_desc_configured
                                         else R.string.settings_backup_password_desc_not_set
                                     ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodySmall,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
 
                                 Row(
@@ -347,18 +350,18 @@ fun BackupRestoreScreen(
                                             onClick = { requestPassword() },
                                             shape = RoundedCornerShape(12.dp)
                                         ) {
-                                            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            FormaIcon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(4.dp))
-                                            Text(stringResource(R.string.action_change))
+                                            FormaText(stringResource(R.string.action_change))
                                         }
                                     } else {
                                         FilledTonalButton(
                                             onClick = { requestPassword() },
                                             shape = RoundedCornerShape(12.dp)
                                         ) {
-                                            Icon(Icons.Outlined.Password, contentDescription = null, modifier = Modifier.size(16.dp))
+                                            FormaIcon(Icons.Outlined.Password, contentDescription = null, modifier = Modifier.size(16.dp))
                                             Spacer(Modifier.width(4.dp))
-                                            Text(stringResource(R.string.settings_backup_set_password))
+                                            FormaText(stringResource(R.string.settings_backup_set_password))
                                         }
                                     }
                                 }
@@ -670,7 +673,7 @@ fun BackupRestoreScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            FormaText(
                 stringResource(
                     R.string.settings_backup_import_progress_count,
                     progress.imported,

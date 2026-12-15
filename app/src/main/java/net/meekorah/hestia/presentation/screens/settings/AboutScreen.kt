@@ -21,9 +21,9 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaScaffold
-import androidx.compose.material3.Text
+import net.meekorah.forma.component.FormaText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -85,22 +85,22 @@ fun AboutScreen(
                         modifier = Modifier.size(96.dp)
                     )
                     Spacer(Modifier.height(12.dp))
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.about_app_display_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        style = FormaDesign.typography.headlineMedium,
+                        color = FormaDesign.colorScheme.onSurface
                     )
                     Spacer(Modifier.height(4.dp))
-                    Text(
+                    FormaText(
                         text = "v${appInfo.first} (${appInfo.second})",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.bodyMedium,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(2.dp))
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.about_copyright),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.bodySmall,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             }

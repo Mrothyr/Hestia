@@ -23,7 +23,7 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.hestia.domain.model.WebCommunity
-import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
@@ -32,7 +32,9 @@ import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveCard
 import net.meekorah.forma.component.FormaFloatingActionButton
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTextField
 import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
@@ -63,7 +65,7 @@ fun WebCommunitiesScreen(
             FormaFloatingActionButton(
                 onClick = { showAddDialog = true }
             ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.web_community_add))
+                FormaIcon(Icons.Default.Add, contentDescription = stringResource(R.string.web_community_add))
             }
         }
     ) { padding ->
@@ -87,27 +89,27 @@ fun WebCommunitiesScreen(
                     ) {
                         FormaCircleBadge(
                             size = 44.dp,
-                            color = MaterialTheme.colorScheme.primaryContainer
+                            color = FormaDesign.colorScheme.primaryContainer
                         ) {
-                            Icon(
+                            FormaIcon(
                                 imageVector = Icons.Outlined.Forum,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FormaDesign.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.settings_web_communities),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FormaDesign.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.settings_web_communities_supporting),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -128,19 +130,19 @@ fun WebCommunitiesScreen(
                         ) {
                             FormaCircleBadge(
                                 size = 64.dp,
-                                color = MaterialTheme.colorScheme.surfaceVariant
+                                color = FormaDesign.colorScheme.surfaceVariant
                             ) {
-                                Icon(
+                                FormaIcon(
                                     imageVector = Icons.Outlined.Forum,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = FormaDesign.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(32.dp)
                                 )
                             }
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.web_community_empty),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FormaDesign.typography.bodyMedium,
+                                color = FormaDesign.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -152,7 +154,7 @@ fun WebCommunitiesScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                            containerColor = FormaDesign.colorScheme.surfaceContainerLow
                         )
                     ) {
                         Row(
@@ -170,22 +172,22 @@ fun WebCommunitiesScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                FormaText(
                                     text = community.name,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = FormaDesign.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Text(
+                                FormaText(
                                     text = community.urlPrefix,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodyMedium,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             }
                             FormaIconButton(
                                 onClick = { communityToDelete = community },
                                 icon = Icons.Default.Close,
                                 contentDescription = stringResource(R.string.web_community_delete_confirm, community.name),
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                contentColor = FormaDesign.colorScheme.onSurfaceVariant
                             )
                         }
                     }

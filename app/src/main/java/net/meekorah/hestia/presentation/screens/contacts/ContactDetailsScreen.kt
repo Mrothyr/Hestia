@@ -1,10 +1,13 @@
 package net.meekorah.hestia.presentation.screens.contacts
 
 import android.widget.Toast
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaTopAppBar
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
 import android.Manifest
@@ -445,16 +448,16 @@ fun ContactDetailsScreen(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                Text(
+                FormaText(
                     displayName,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = FormaDesign.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     textAlign = TextAlign.Center
                 )
-                Text(
+                FormaText(
                     formatPhoneNumber(displayPhone),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = FormaDesign.typography.bodyMedium,
+                    color = FormaDesign.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -569,8 +572,8 @@ fun ContactDetailsScreen(
                                 onDismissRequest = { showOverflowMenu = false }
                             ) {
                                 FormaDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.action_edit)) },
-                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                    text = { FormaText(stringResource(R.string.action_edit)) },
+                                    leadingIcon = { FormaIcon(Icons.Default.Edit, contentDescription = null) },
                                     onClick = {
                                         showOverflowMenu = false
                                         navigator.navigate(ContactEditScreenDestination(contactId = fc.id))
@@ -578,13 +581,13 @@ fun ContactDetailsScreen(
                                 )
                                 FormaDropdownMenuItem(
                                     text = {
-                                        Text(
+                                        FormaText(
                                             if (contactBlocked) stringResource(R.string.contact_unblock)
                                             else stringResource(R.string.contact_block)
                                         )
                                     },
                                     leadingIcon = {
-                                        Icon(
+                                        FormaIcon(
                                             if (contactBlocked) Icons.Default.CheckCircle else Icons.Default.Block,
                                             contentDescription = null
                                         )
@@ -602,8 +605,8 @@ fun ContactDetailsScreen(
                                     }
                                 )
                                 FormaDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.action_delete)) },
-                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    text = { FormaText(stringResource(R.string.action_delete)) },
+                                    leadingIcon = { FormaIcon(Icons.Default.Delete, contentDescription = null) },
                                     destructive = true,
                                     onClick = {
                                         showOverflowMenu = false
@@ -649,12 +652,12 @@ fun ContactDetailsScreen(
                                     .size(130.dp)
                                     .clip(CircleShape)
                                     .clickable { showFullScreenPhoto = true },
-                                textStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
+                                textStyle = FormaDesign.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
                             )
                             Spacer(modifier = Modifier.height(10.dp))
-                            Text(
+                            FormaText(
                                 text = displayName,
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = FormaDesign.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,
@@ -665,10 +668,10 @@ fun ContactDetailsScreen(
                             )
                             fullContact?.nickname?.let { nickname ->
                                 Spacer(modifier = Modifier.height(2.dp))
-                                Text(
+                                FormaText(
                                     text = nickname,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodyMedium,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -678,7 +681,7 @@ fun ContactDetailsScreen(
                         FormaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RectangleShape,
-                            color = MaterialTheme.colorScheme.surface
+                            color = FormaDesign.colorScheme.surface
                         ) {
                             Row(
                                 modifier = Modifier
@@ -689,7 +692,7 @@ fun ContactDetailsScreen(
                             FormaExpressiveButton(
                                 icon = Icons.Default.Call,
                                 label = stringResource(R.string.contact_details_call),
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                containerColor = FormaDesign.colorScheme.primaryContainer,
                                 size = 52.dp,
                                 iconSize = 22.dp,
                                 labelMaxLines = if (fullContact == null) 2 else 1,
@@ -708,7 +711,7 @@ fun ContactDetailsScreen(
                             FormaExpressiveButton(
                                 icon = Icons.AutoMirrored.Filled.Message,
                                 label = stringResource(R.string.action_message),
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                containerColor = FormaDesign.colorScheme.secondaryContainer,
                                 size = 52.dp,
                                 iconSize = 22.dp,
                                 labelMaxLines = if (fullContact == null) 2 else 1,
@@ -728,7 +731,7 @@ fun ContactDetailsScreen(
                                 FormaExpressiveButton(
                                     icon = Icons.Default.PersonAdd,
                                     label = stringResource(R.string.contact_add_to_contacts),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    containerColor = FormaDesign.colorScheme.secondaryContainer,
                                     size = 52.dp,
                                     iconSize = 22.dp,
                                     labelMaxLines = 2,
@@ -743,7 +746,7 @@ fun ContactDetailsScreen(
                                     label = if (numberBlocked) stringResource(R.string.action_unblock_number) else stringResource(
                                         R.string.action_block_number
                                     ),
-                                    containerColor = if (numberBlocked) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
+                                    containerColor = if (numberBlocked) FormaDesign.colorScheme.secondaryContainer else FormaDesign.colorScheme.errorContainer,
                                     size = 52.dp,
                                     iconSize = 22.dp,
                                     labelMaxLines = 2,
@@ -761,7 +764,7 @@ fun ContactDetailsScreen(
                                 FormaExpressiveButton(
                                     icon = Icons.Default.VideoCall,
                                     label = stringResource(R.string.contact_details_video),
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    containerColor = FormaDesign.colorScheme.secondaryContainer,
                                     size = 52.dp,
                                     iconSize = 22.dp,
                                     onClick = {
@@ -779,8 +782,8 @@ fun ContactDetailsScreen(
                                 FormaExpressiveButton(
                                     icon = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                                     label = stringResource(R.string.content_desc_favorite),
-                                    containerColor = if (isFavorite) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer,
+                                    containerColor = if (isFavorite) FormaDesign.colorScheme.primaryContainer else FormaDesign.colorScheme.secondaryContainer,
+                                    contentColor = if (isFavorite) FormaDesign.colorScheme.primary else FormaDesign.colorScheme.onSecondaryContainer,
                                     size = 52.dp,
                                     iconSize = 22.dp,
                                     onClick = {
@@ -851,7 +854,7 @@ fun ContactDetailsScreen(
                                             ) {
                                                 FormaDropdownMenuItem(
                                                     text = {
-                                                        Text(
+                                                        FormaText(
                                                             if (isFav) stringResource(R.string.contact_clear_default) else stringResource(
                                                                 R.string.contact_set_as_default
                                                             )
@@ -870,33 +873,33 @@ fun ContactDetailsScreen(
                                                         }
                                                     },
                                                     leadingIcon = {
-                                                        Icon(
+                                                        FormaIcon(
                                                             if (isFav) Icons.Default.RemoveCircleOutline else Icons.Default.CheckCircle,
                                                             null
                                                         )
                                                     }
                                                 )
                                                 FormaDropdownMenuItem(
-                                                    text = { Text(stringResource(R.string.contact_copy_to_clipboard)) },
+                                                    text = { FormaText(stringResource(R.string.contact_copy_to_clipboard)) },
                                                     onClick = {
                                                         showMenu = false
                                                         clipboardManager.setText(AnnotatedString(number))
                                                     },
-                                                    leadingIcon = { Icon(Icons.Default.ContentCopy, null) }
+                                                    leadingIcon = { FormaIcon(Icons.Default.ContentCopy, null) }
                                                 )
                                                 FormaDropdownMenuItem(
-                                                    text = { Text(stringResource(R.string.action_message)) },
+                                                    text = { FormaText(stringResource(R.string.action_message)) },
                                                     onClick = {
                                                         showMenu = false
                                                         val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(number)}"))
                                                         context.startActivity(intent)
                                                     },
-                                                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.Message, null) }
+                                                    leadingIcon = { FormaIcon(Icons.AutoMirrored.Filled.Message, null) }
                                                 )
                                                 val numberBlocked = isNumberBlocked(number)
                                                 FormaDropdownMenuItem(
                                                     text = {
-                                                        Text(
+                                                        FormaText(
                                                             if (numberBlocked) stringResource(R.string.action_unblock_number) else stringResource(
                                                                 R.string.action_block_number
                                                             )
@@ -912,7 +915,7 @@ fun ContactDetailsScreen(
                                                         blockedVersion++
                                                     },
                                                     leadingIcon = {
-                                                        Icon(
+                                                        FormaIcon(
                                                             if (numberBlocked) Icons.Default.LockOpen else Icons.Default.Block,
                                                             null
                                                         )
@@ -956,7 +959,7 @@ fun ContactDetailsScreen(
                                             ) {
                                                 FormaDropdownMenuItem(
                                                     text = {
-                                                        Text(
+                                                        FormaText(
                                                             if (isFav) stringResource(R.string.contact_clear_default) else stringResource(
                                                                 R.string.contact_set_as_default
                                                             )
@@ -973,19 +976,19 @@ fun ContactDetailsScreen(
                                                         }
                                                     },
                                                     leadingIcon = {
-                                                        Icon(
+                                                        FormaIcon(
                                                             if (isFav) Icons.Default.RemoveCircleOutline else Icons.Default.CheckCircle,
                                                             null
                                                         )
                                                     }
                                                 )
                                                 FormaDropdownMenuItem(
-                                                    text = { Text(stringResource(R.string.contact_copy_to_clipboard)) },
+                                                    text = { FormaText(stringResource(R.string.contact_copy_to_clipboard)) },
                                                     onClick = {
                                                         showMenu = false
                                                         clipboardManager.setText(AnnotatedString(email))
                                                     },
-                                                    leadingIcon = { Icon(Icons.Default.ContentCopy, null) }
+                                                    leadingIcon = { FormaIcon(Icons.Default.ContentCopy, null) }
                                                 )
                                             }
                                         }
@@ -1222,7 +1225,7 @@ fun ContactDetailsScreen(
                                                     FormaExpressiveButton(
                                                         painter = painter,
                                                         label = app.name,
-                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                                         size = 52.dp,
                                                         iconSize = 32.dp,
                                                         onClick = {
@@ -1290,7 +1293,7 @@ fun ContactDetailsScreen(
                                                     FormaExpressiveButton(
                                                         painter = painter,
                                                         label = communityLabel,
-                                                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                                        containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                                         size = 52.dp,
                                                         iconSize = 32.dp,
                                                         onClick = {
@@ -1482,7 +1485,7 @@ fun ContactDetailsScreen(
                                 photoUri = null,
                                 iconSize = 96.dp,
                                 modifier = Modifier.size(200.dp),
-                                textStyle = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.Bold)
+                                textStyle = FormaDesign.typography.displayLarge.copy(fontWeight = FontWeight.Bold)
                             )
                         }
                     }
@@ -1501,9 +1504,9 @@ fun ContactDetailsScreen(
                             contentColor = Color.White
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
+                        FormaText(
                             text = displayName,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = FormaDesign.typography.titleLarge,
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,

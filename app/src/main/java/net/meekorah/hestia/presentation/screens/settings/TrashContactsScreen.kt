@@ -1,11 +1,13 @@
 package net.meekorah.hestia.presentation.screens.settings
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopBarIconButton
-import net.meekorah.forma.component.FormaIconButton
 
 import android.widget.Toast
 import androidx.compose.animation.*
@@ -74,7 +76,7 @@ fun TrashContactsScreen(
                             onClick = { showEmptyTrashDialog = true },
                             icon = Icons.Outlined.DeleteSweep,
                             contentDescription = stringResource(R.string.contacts_trash_empty_all),
-                            tint = MaterialTheme.colorScheme.error
+                            tint = FormaDesign.colorScheme.error
                         )
                     }
                 }
@@ -95,26 +97,26 @@ fun TrashContactsScreen(
                 ) {
                     FormaCircleBadge(
                         size = 72.dp,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = FormaDesign.colorScheme.surfaceContainerHigh
                     ) {
-                        Icon(
+                        FormaIcon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = null,
                             modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = FormaDesign.colorScheme.onSurfaceVariant
                         )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.contacts_trash_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.contacts_trash_empty_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FormaDesign.typography.bodyMedium,
+                        color = FormaDesign.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }
@@ -131,23 +133,23 @@ fun TrashContactsScreen(
                     FormaSurface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                        color = FormaDesign.colorScheme.surfaceContainerLow
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
+                            FormaIcon(
                                 imageVector = Icons.Outlined.Info,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FormaDesign.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.contacts_trash_header_hint),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -170,7 +172,7 @@ fun TrashContactsScreen(
                     FormaSurface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                        color = FormaDesign.colorScheme.surfaceContainerLow
                     ) {
                         Row(
                             modifier = Modifier
@@ -187,27 +189,27 @@ fun TrashContactsScreen(
                             Spacer(modifier = Modifier.width(14.dp))
 
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                FormaText(
                                     text = contact.formattedDisplayName.ifBlank { "Unnamed" },
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = FormaDesign.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 val subtitle = contact.phoneNumbers.firstOrNull() ?: deletedDateStr
-                                Text(
+                                FormaText(
                                     text = subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = FormaDesign.typography.bodySmall,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
-                                Text(
+                                FormaText(
                                     text = "$daysRemaining days left",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    style = FormaDesign.typography.labelSmall,
+                                    color = FormaDesign.colorScheme.secondary,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -225,7 +227,7 @@ fun TrashContactsScreen(
                                     },
                                     icon = Icons.Default.Restore,
                                     contentDescription = stringResource(R.string.contacts_trash_restore_action),
-                                    contentColor = MaterialTheme.colorScheme.primary
+                                    contentColor = FormaDesign.colorScheme.primary
                                 )
 
                                 FormaIconButton(
@@ -234,7 +236,7 @@ fun TrashContactsScreen(
                                     },
                                     icon = Icons.Default.DeleteForever,
                                     contentDescription = stringResource(R.string.contacts_trash_delete_action),
-                                    contentColor = MaterialTheme.colorScheme.error
+                                    contentColor = FormaDesign.colorScheme.error
                                 )
                             }
                         }

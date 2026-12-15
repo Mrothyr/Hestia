@@ -1,8 +1,10 @@
 package net.meekorah.hestia.presentation.screens.contacts
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTonalIconButton
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopBarIconButton
-import net.meekorah.forma.component.FormaIconButton
 
 import android.accounts.Account
 import android.provider.ContactsContract
@@ -347,7 +349,7 @@ fun ContactEditScreen(
         topBar = {
             FormaTopAppBar(
                 titleContent = {
-                    Text(
+                    FormaText(
                         when {
                             profileMode -> stringResource(R.string.own_profile_edit_title)
                             contactId == null || contactId == "0" || contactId == "null" -> stringResource(R.string.contact_create_title)
@@ -365,7 +367,7 @@ fun ContactEditScreen(
                             onClick = { showDeleteDialog = true },
                             icon = Icons.Default.Delete,
                             contentDescription = stringResource(R.string.action_delete),
-                            tint = MaterialTheme.colorScheme.error
+                            tint = FormaDesign.colorScheme.error
                         )
                     }
                     FormaActionButton(
@@ -566,8 +568,8 @@ fun ContactEditScreen(
                                     icon = Icons.Default.Delete,
                                     contentDescription = stringResource(R.string.action_delete),
                                     shape = CircleShape,
-                                    containerColor = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                    containerColor = FormaDesign.colorScheme.errorContainer,
+                                    contentColor = FormaDesign.colorScheme.onErrorContainer,
                                     iconSize = 18.dp,
                                     modifier = Modifier.size(38.dp)
                                 )
@@ -590,8 +592,8 @@ fun ContactEditScreen(
                                 },
                                 icon = Icons.Default.AddAPhoto,
                                 shape = CircleShape,
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                containerColor = FormaDesign.colorScheme.primaryContainer,
+                                contentColor = FormaDesign.colorScheme.onPrimaryContainer,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(38.dp)
                             )
@@ -807,18 +809,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_phone),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -879,18 +881,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_email),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -950,18 +952,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_address),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -1021,18 +1023,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_event),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -1108,18 +1110,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_organization),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -1179,18 +1181,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_website),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -1250,18 +1252,18 @@ fun ContactEditScreen(
                                     modifier = Modifier.size(24.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         imageVector = Icons.Default.Add,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
+                                        tint = FormaDesign.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(12.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_edit_add_relation),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.labelLarge,
+                                    color = FormaDesign.colorScheme.primary,
+                                    style = FormaDesign.typography.labelLarge,
                                     fontWeight = FontWeight.Medium
                                 )
                             }
@@ -1350,10 +1352,10 @@ fun HestiaSegmentedTextField(
             },
         leadingContent = icon?.let {
             {
-                Icon(
+                FormaIcon(
                     imageVector = it,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = FormaDesign.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -1365,7 +1367,7 @@ fun HestiaSegmentedTextField(
                     icon = Icons.Default.Close,
                     modifier = Modifier.size(32.dp),
                     contentDescription = stringResource(R.string.action_clear),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     iconSize = 18.dp
                 )
             }
@@ -1426,21 +1428,21 @@ fun HestiaSegmentedTypedField(
                     ) {
                         FormaCircleBadge(
                             size = 30.dp,
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                            contentColor = FormaDesign.colorScheme.onPrimaryContainer
                         ) {
                             if (indexBadge != null) {
-                                Text(
+                                FormaText(
                                     text = "$indexBadge",
-                                    style = MaterialTheme.typography.labelMedium,
+                                    style = FormaDesign.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = FormaDesign.colorScheme.primary
                                 )
                             } else {
-                                Icon(
+                                FormaIcon(
                                     imageVector = icon,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = FormaDesign.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -1454,7 +1456,7 @@ fun HestiaSegmentedTypedField(
                             icon = Icons.Default.Close,
                             modifier = Modifier.size(32.dp),
                             contentDescription = stringResource(R.string.action_clear),
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                            contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             iconSize = 18.dp
                         )
                     }
@@ -1472,7 +1474,7 @@ fun HestiaSegmentedTypedField(
                         .padding(end = 4.dp)
                         .size(40.dp),
                     contentDescription = stringResource(R.string.action_delete),
-                    contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                    contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
                     iconSize = 22.dp
                 )
             }
@@ -1482,32 +1484,32 @@ fun HestiaSegmentedTypedField(
             FormaSurface(
                 onClick = { showTypeMenu = true },
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
+                    FormaIcon(
                         imageVector = Icons.Default.Sell,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = FormaDesign.colorScheme.primary
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(
+                    FormaText(
                         text = typeLabel(typeValue),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = FormaDesign.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = FormaDesign.colorScheme.onSurface
                     )
                     Spacer(Modifier.width(4.dp))
-                    Icon(
+                    FormaIcon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -1518,7 +1520,7 @@ fun HestiaSegmentedTypedField(
             ) {
                 typeOptions.forEach { option ->
                     FormaDropdownMenuItem(
-                        text = { Text(typeLabel(option)) },
+                        text = { FormaText(typeLabel(option)) },
                         onClick = {
                             onTypeChange(option)
                             showTypeMenu = false
@@ -1570,21 +1572,21 @@ fun HestiaSegmentedDateField(
                 ) {
                     FormaCircleBadge(
                         size = 30.dp,
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        contentColor = FormaDesign.colorScheme.onPrimaryContainer
                     ) {
                         if (indexBadge != null) {
-                            Text(
+                            FormaText(
                                 text = "$indexBadge",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = FormaDesign.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = FormaDesign.colorScheme.primary
                             )
                         } else {
-                            Icon(
+                            FormaIcon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FormaDesign.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1594,23 +1596,23 @@ fun HestiaSegmentedDateField(
                 Spacer(Modifier.width(12.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    FormaText(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.labelSmall,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(2.dp))
                     if (value.isNotBlank()) {
-                        Text(
+                        FormaText(
                             text = value,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = FormaDesign.typography.bodyLarge,
+                            color = FormaDesign.colorScheme.onSurface
                         )
                     } else {
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_edit_select_date),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                            style = FormaDesign.typography.bodyLarge,
+                            color = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                         )
                     }
                 }
@@ -1621,7 +1623,7 @@ fun HestiaSegmentedDateField(
                         icon = Icons.Default.Close,
                         modifier = Modifier.size(32.dp),
                         contentDescription = stringResource(R.string.action_clear),
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         iconSize = 18.dp
                     )
                 }
@@ -1635,7 +1637,7 @@ fun HestiaSegmentedDateField(
                         .padding(end = 4.dp)
                         .size(40.dp),
                     contentDescription = stringResource(R.string.action_delete),
-                    contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                    contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
                     iconSize = 22.dp
                 )
             }
@@ -1645,32 +1647,32 @@ fun HestiaSegmentedDateField(
             FormaSurface(
                 onClick = { showTypeMenu = true },
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
+                    FormaIcon(
                         imageVector = Icons.Default.Sell,
                         contentDescription = null,
                         modifier = Modifier.size(14.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = FormaDesign.colorScheme.primary
                     )
                     Spacer(Modifier.width(6.dp))
-                    Text(
+                    FormaText(
                         text = typeLabel(typeValue),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = FormaDesign.typography.labelMedium,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = FormaDesign.colorScheme.onSurface
                     )
                     Spacer(Modifier.width(4.dp))
-                    Icon(
+                    FormaIcon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = null,
                         modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -1681,7 +1683,7 @@ fun HestiaSegmentedDateField(
             ) {
                 typeOptions.forEach { option ->
                     FormaDropdownMenuItem(
-                        text = { Text(typeLabel(option)) },
+                        text = { FormaText(typeLabel(option)) },
                         onClick = {
                             onTypeChange(option)
                             showTypeMenu = false
@@ -1730,21 +1732,21 @@ fun HestiaSegmentedRemovableField(
                 ) {
                     FormaCircleBadge(
                         size = 30.dp,
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                        contentColor = FormaDesign.colorScheme.onPrimaryContainer
                     ) {
                         if (indexBadge != null) {
-                            Text(
+                            FormaText(
                                 text = "$indexBadge",
-                                style = MaterialTheme.typography.labelMedium,
+                                style = FormaDesign.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = FormaDesign.colorScheme.primary
                             )
                         } else {
-                            Icon(
+                            FormaIcon(
                                 imageVector = icon,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = FormaDesign.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1758,7 +1760,7 @@ fun HestiaSegmentedRemovableField(
                         icon = Icons.Default.Close,
                         modifier = Modifier.size(32.dp),
                         contentDescription = stringResource(R.string.action_clear),
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         iconSize = 18.dp
                     )
                 }
@@ -1777,7 +1779,7 @@ fun HestiaSegmentedRemovableField(
                     .padding(end = 4.dp)
                     .size(40.dp),
                 contentDescription = stringResource(R.string.action_delete),
-                contentColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f),
+                contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
                 iconSize = 22.dp
             )
         }

@@ -27,12 +27,12 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import net.meekorah.forma.component.FormaDropdownMenu
 import net.meekorah.forma.component.FormaDropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
-import androidx.compose.material3.MaterialTheme
-import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaScaffold
-import androidx.compose.material3.Text
+import net.meekorah.forma.component.FormaText
+import net.meekorah.forma.component.FormaTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -165,7 +165,7 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
             FormaFloatingActionButton(
                 onClick = { showCreateDialog = true }
             ) {
-                Icon(
+                FormaIcon(
                     Icons.Outlined.Add,
                     contentDescription = stringResource(R.string.tags_create_title)
                 )
@@ -180,15 +180,15 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.tags_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.titleMedium,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.tags_empty_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.bodyMedium,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -393,10 +393,10 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                         onClick = { showCreateDialog = false }
                     )
                 ) {
-                    Text(
+                    FormaText(
                         text = selectedAccount?.first ?: "",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FormaDesign.typography.bodySmall,
+                        color = FormaDesign.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                     )
                     FormaTextField(
@@ -448,16 +448,16 @@ private fun TagRow(
                     onDismissRequest = { showMenu = false }
                 ) {
                     FormaDropdownMenuItem(
-                        text = { Text(stringResource(R.string.tags_action_rename)) },
+                        text = { FormaText(stringResource(R.string.tags_action_rename)) },
                         onClick = {
                             showMenu = false
                             onRename()
                         },
-                        leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) }
+                        leadingIcon = { FormaIcon(Icons.Outlined.Edit, contentDescription = null) }
                     )
                     FormaDropdownMenuItem(
                         text = {
-                            Text(
+                            FormaText(
                                 if (tag.hidden) stringResource(R.string.tags_action_show)
                                 else stringResource(R.string.tags_action_hide)
                             )
@@ -467,7 +467,7 @@ private fun TagRow(
                             onToggleHidden()
                         },
                         leadingIcon = {
-                            Icon(
+                            FormaIcon(
                                 if (tag.hidden) Icons.Outlined.Visibility
                                 else Icons.Outlined.VisibilityOff,
                                 contentDescription = null
@@ -476,12 +476,12 @@ private fun TagRow(
                     )
                     if (onDelete != null) {
                         FormaDropdownMenuItem(
-                            text = { Text(stringResource(R.string.tags_action_delete)) },
+                            text = { FormaText(stringResource(R.string.tags_action_delete)) },
                             onClick = {
                                 showMenu = false
                                 onDelete()
                             },
-                            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
+                            leadingIcon = { FormaIcon(Icons.Outlined.Delete, contentDescription = null) },
                             destructive = true
                         )
                     }

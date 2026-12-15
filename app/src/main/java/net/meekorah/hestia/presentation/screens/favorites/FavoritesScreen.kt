@@ -1,8 +1,11 @@
 package net.meekorah.hestia.presentation.screens.favorites
 
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaScaffold
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaSurface
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.shape.formaCornerDp
 
@@ -139,30 +142,30 @@ private fun EmptyPermissionState(onGrantClick: () -> Unit) {
     ) {
         FormaSurface(
             baseCornerDp = 32,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = FormaDesign.colorScheme.surfaceContainer,
             modifier = Modifier.size(120.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
+                FormaIcon(
                     modifier = Modifier.size(64.dp),
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = FormaDesign.colorScheme.primary
                 )
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
-        Text(
+        FormaText(
             text = stringResource(R.string.favorites_permission_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = FormaDesign.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
+        FormaText(
             text = stringResource(R.string.favorites_permission_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FormaDesign.typography.bodyMedium,
+            color = FormaDesign.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(24.dp))
@@ -311,7 +314,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                 FormaSurface(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = FormaDesign.colorScheme.surfaceContainerHigh
                 ) {
                     Row(
                         modifier = Modifier
@@ -319,29 +322,29 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
+                        FormaIcon(
                             Icons.Default.Search,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = FormaDesign.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Box(modifier = Modifier.weight(1f)) {
                             if (query.isEmpty()) {
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.search_favorites_hint),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                    style = FormaDesign.typography.bodyLarge,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             }
                             BasicTextField(
                                 value = query,
                                 onValueChange = { query = it },
                                 singleLine = true,
-                                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                                    color = MaterialTheme.colorScheme.onSurface
+                                textStyle = FormaDesign.typography.bodyLarge.copy(
+                                    color = FormaDesign.colorScheme.onSurface
                                 ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                cursorBrush = SolidColor(FormaDesign.colorScheme.primary),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -364,7 +367,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     },
                     icon = if (isGridView) Icons.AutoMirrored.Filled.ViewList else Icons.Default.GridView,
                     contentDescription = if (isGridView) stringResource(R.string.favorites_switch_to_list) else stringResource(R.string.favorites_switch_to_grid),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                     iconSize = 18.dp,
                     modifier = Modifier.size(36.dp)
                 )
@@ -374,7 +377,7 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                         onClick = { showAddSheet = true },
                         icon = Icons.Default.Add,
                         contentDescription = stringResource(R.string.favorites_add_action),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -388,8 +391,8 @@ private fun FavoritesGridContent(navigator: DestinationsNavigator) {
                     },
                     icon = if (isEditing) Icons.Default.Check else Icons.Outlined.Edit,
                     contentDescription = if (isEditing) stringResource(R.string.action_done) else stringResource(R.string.action_edit),
-                    containerColor = if (isEditing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = if (isEditing) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    containerColor = if (isEditing) FormaDesign.colorScheme.primary else FormaDesign.colorScheme.surfaceContainerHigh,
+                    contentColor = if (isEditing) FormaDesign.colorScheme.onPrimary else FormaDesign.colorScheme.onSecondaryContainer,
                     iconSize = 18.dp,
                     modifier = Modifier.size(36.dp)
                 )
@@ -521,7 +524,7 @@ private fun ExpressiveFavoriteCard(
         onClick = { if (!isEditing) onOpen() },
         shape = cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = FormaDesign.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp,
@@ -551,11 +554,11 @@ private fun ExpressiveFavoriteCard(
                             .padding(start = 4.dp)
                             .size(30.dp),
                         baseCornerDp = 12,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        color = FormaDesign.colorScheme.errorContainer,
+                        contentColor = FormaDesign.colorScheme.onErrorContainer
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(
+                            FormaIcon(
                                 Icons.Default.Remove,
                                 contentDescription = stringResource(R.string.content_desc_remove_favorite),
                                 modifier = Modifier.size(16.dp)
@@ -569,13 +572,13 @@ private fun ExpressiveFavoriteCard(
 
             FormaSurface(
                 shape = avatarShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = FormaDesign.colorScheme.primaryContainer,
                 modifier = Modifier.size(84.dp)
             ) {
                 FormaAvatar(
                     name = contact.name,
                     photoUri = contact.photoUri,
-                    textStyle = MaterialTheme.typography.headlineSmall,
+                    textStyle = FormaDesign.typography.headlineSmall,
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(avatarShape),
@@ -583,15 +586,15 @@ private fun ExpressiveFavoriteCard(
                 )
             }
 
-            Text(
+            FormaText(
                 text = ContactUtils.formatContactName(contact, displayOrder),
-                style = MaterialTheme.typography.titleSmall,
+                style = FormaDesign.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 minLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface
+                color = FormaDesign.colorScheme.onSurface
             )
         }
     }
@@ -635,11 +638,11 @@ private fun ExpressiveFavoriteListItem(
                     onClick = onUnfavorite,
                     modifier = Modifier.size(32.dp),
                     baseCornerDp = 12,
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                    color = FormaDesign.colorScheme.errorContainer,
+                    contentColor = FormaDesign.colorScheme.onErrorContainer
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
+                        FormaIcon(
                             Icons.Default.Remove,
                             contentDescription = stringResource(R.string.content_desc_remove_favorite),
                             modifier = Modifier.size(16.dp)
@@ -660,10 +663,10 @@ private fun ExpressiveFavoriteListItem(
             )
         } },
         trailingContent = if (isEditing) { {
-            Icon(
+            FormaIcon(
                 imageVector = Icons.Default.DragHandle,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = FormaDesign.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(24.dp)
             )
         } } else null,
@@ -688,30 +691,30 @@ private fun EmptyFavoritesState(onAddClick: () -> Unit) {
     ) {
         FormaSurface(
             baseCornerDp = 32,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = FormaDesign.colorScheme.surfaceContainer,
             modifier = Modifier.size(120.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
+                FormaIcon(
                     modifier = Modifier.size(64.dp),
                     imageVector = Icons.Default.Star,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = FormaDesign.colorScheme.primary
                 )
             }
         }
         Spacer(modifier = Modifier.height(24.dp))
-        Text(
+        FormaText(
             text = stringResource(R.string.favorites_empty_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = FormaDesign.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(
+        FormaText(
             text = stringResource(R.string.favorites_empty_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = FormaDesign.typography.bodyMedium,
+            color = FormaDesign.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(24.dp))
@@ -758,16 +761,16 @@ private fun AddFavoriteBottomSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                FormaText(
                     text = stringResource(R.string.favorites_add_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = FormaDesign.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = FormaDesign.colorScheme.onSurface
                 )
-                Text(
+                FormaText(
                     text = "${filteredContacts.size}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = FormaDesign.typography.labelMedium,
+                    color = FormaDesign.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -800,10 +803,10 @@ private fun AddFavoriteBottomSheet(
                         .height(200.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.favorites_no_contacts_found),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.bodyMedium,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             } else {

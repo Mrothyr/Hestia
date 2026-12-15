@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaSurface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +28,7 @@ fun MeCard(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 6.dp),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = FormaDesign.colorScheme.surfaceContainerHigh
     ) {
         Row(
             modifier = Modifier
@@ -41,29 +41,29 @@ fun MeCard(
                     name = profile.formattedDisplayName,
                     photoUri = profile.photoUri,
                     modifier = Modifier.size(56.dp),
-                    textStyle = MaterialTheme.typography.titleLarge
+                    textStyle = FormaDesign.typography.titleLarge
                 )
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    FormaText(
                         text = profile.formattedDisplayName,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = FormaDesign.colorScheme.onSurface
                     )
                     val subtitle = profile.phones.firstOrNull()?.number
                         ?: profile.emailEntries.firstOrNull()?.address
                     if (subtitle != null) {
-                        Text(
+                        FormaText(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = FormaDesign.typography.bodySmall,
+                            color = FormaDesign.colorScheme.onSurfaceVariant
                         )
                     }
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.me_card_label),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        style = FormaDesign.typography.labelSmall,
+                        color = FormaDesign.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -73,20 +73,20 @@ fun MeCard(
                     name = "",
                     icon = Icons.Outlined.Person,
                     modifier = Modifier.size(56.dp),
-                    textStyle = MaterialTheme.typography.titleLarge
+                    textStyle = FormaDesign.typography.titleLarge
                 )
                 Spacer(Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.me_card_setup_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = FormaDesign.colorScheme.onSurface
                     )
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.me_card_setup_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = FormaDesign.typography.bodySmall,
+                        color = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
             }

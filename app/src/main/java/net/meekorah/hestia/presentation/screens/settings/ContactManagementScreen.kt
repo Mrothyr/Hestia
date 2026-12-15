@@ -5,13 +5,15 @@ import net.meekorah.hestia.R
 
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import net.meekorah.hestia.presentation.components.HestiaAvatar
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopBarIconButton
-import net.meekorah.forma.component.FormaIconButton
 
 import android.accounts.Account
 import android.view.HapticFeedbackConstants
@@ -220,16 +222,16 @@ fun ContactManagementScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                         Column {
-                            Text(
+                            FormaText(
                                 text = "${allContacts.size}",
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = FormaDesign.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = FormaDesign.colorScheme.primary
                             )
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.contact_mgmt_total_contacts),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -245,21 +247,21 @@ fun ContactManagementScreen(
                             icon = Icons.Outlined.PhoneAndroid,
                             label = stringResource(R.string.storage_local),
                             count = localCount,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                            containerColor = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         )
                         StorageCountChip(
                             modifier = Modifier.weight(1f),
                             icon = Icons.Outlined.Cloud,
                             label = stringResource(R.string.storage_cloud),
                             count = cloudCount,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                            containerColor = FormaDesign.colorScheme.secondaryContainer.copy(alpha = 0.5f)
                         )
                         StorageCountChip(
                             modifier = Modifier.weight(1f),
                             icon = Icons.Outlined.SimCard,
                             label = stringResource(R.string.storage_sim),
                             count = simCount,
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                            containerColor = FormaDesign.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
                         )
                     }
                     }
@@ -284,26 +286,26 @@ fun ContactManagementScreen(
                         ) {
                             FormaCircleBadge(
                                 size = 44.dp,
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                color = FormaDesign.colorScheme.primaryContainer
                             ) {
-                                Icon(
+                                FormaIcon(
                                     Icons.Outlined.CheckCircle,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = FormaDesign.colorScheme.primary,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
                             Spacer(Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_management_no_duplicates),
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    style = FormaDesign.typography.bodyLarge,
                                     fontWeight = FontWeight.SemiBold
                                 )
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_mgmt_duplicates_empty_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodySmall,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -314,18 +316,18 @@ fun ContactManagementScreen(
                         Column(
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.contact_management_duplicates_found, totalDups, totalSets),
-                                style = MaterialTheme.typography.titleMedium,
+                                style = FormaDesign.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.error,
+                                color = FormaDesign.colorScheme.error,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(2.dp))
-                            Text(
+                            FormaText(
                                 text = stringResource(R.string.contact_mgmt_merge_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(12.dp))
@@ -375,10 +377,10 @@ fun ContactManagementScreen(
                             .fillMaxWidth()
                             .padding(16.dp)
                     ) {
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_management_move_supporting),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = FormaDesign.typography.bodySmall,
+                            color = FormaDesign.colorScheme.onSurfaceVariant
                         )
 
                     Spacer(Modifier.height(14.dp))
@@ -404,7 +406,7 @@ fun ContactManagementScreen(
                         ) {
                             FormaDivider(
                                 modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                color = FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.4f),
                                 visible = true
                             )
                             FormaSurface(
@@ -415,30 +417,30 @@ fun ContactManagementScreen(
                                     selectedDestStorage = temp
                                 },
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = FormaDesign.colorScheme.primaryContainer,
+                                contentColor = FormaDesign.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 8.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
+                                    FormaIcon(
                                         Icons.Default.SwapVert,
                                         contentDescription = stringResource(R.string.contact_management_swap_source_destination),
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(Modifier.width(4.dp))
-                                    Text(
+                                    FormaText(
                                         text = stringResource(R.string.action_swap),
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = FormaDesign.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
                             FormaDivider(
                                 modifier = Modifier.weight(1f),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                                color = FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.4f),
                                 visible = true
                             )
                         }
@@ -460,24 +462,24 @@ fun ContactManagementScreen(
                         FormaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                            color = FormaDesign.colorScheme.errorContainer.copy(alpha = 0.5f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
+                                FormaIcon(
                                     Icons.Outlined.Info,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
+                                    tint = FormaDesign.colorScheme.error,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_management_same_source_dest),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = FormaDesign.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                    color = FormaDesign.colorScheme.onErrorContainer
                                 )
                             }
                         }
@@ -485,28 +487,28 @@ fun ContactManagementScreen(
                         FormaSurface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                            color = FormaDesign.colorScheme.surfaceContainerHigh
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
+                                FormaIcon(
                                     Icons.Outlined.CheckCircle,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = FormaDesign.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(Modifier.width(10.dp))
-                                Text(
+                                FormaText(
                                     text = stringResource(
                                         R.string.contact_mgmt_ready_to_move,
                                         sourceContacts.size,
                                         selectedDestStorage.getLocalizedName(context)
                                     ),
-                                    style = MaterialTheme.typography.bodySmall,
+                                    style = FormaDesign.typography.bodySmall,
                                     fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = FormaDesign.colorScheme.onSurface
                                 )
                             }
                         }
@@ -532,9 +534,9 @@ fun ContactManagementScreen(
                             shape = CircleShape,
                             enabled = sourceContacts.isNotEmpty() && selectedSourceStorage != selectedDestStorage
                         ) {
-                            Icon(Icons.Outlined.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
+                            FormaIcon(Icons.Outlined.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.contact_management_select_to_move), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            FormaText(stringResource(R.string.contact_management_select_to_move), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
 
                         FormaActionButton(
@@ -754,18 +756,18 @@ fun StorageCountChip(
             modifier = Modifier.padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            FormaIcon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = FormaDesign.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(4.dp))
-            Text(
+            FormaText(
                 text = "$count",
-                style = MaterialTheme.typography.titleMedium,
+                style = FormaDesign.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = FormaDesign.colorScheme.onSurface
             )
-            Text(
+            FormaText(
                 text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = FormaDesign.typography.labelSmall,
+                color = FormaDesign.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -787,7 +789,7 @@ fun DuplicateGroupItem(
             .clip(RoundedCornerShape(16.dp))
             .clickable { isExpanded = !isExpanded },
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+        color = FormaDesign.colorScheme.surfaceContainerHigh
     ) {
         Column(
             modifier = Modifier
@@ -805,20 +807,20 @@ fun DuplicateGroupItem(
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    FormaText(
                         text = primary.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text(
+                    FormaText(
                         text = stringResource(
                             R.string.contact_mgmt_matching_contacts,
                             group.size,
                             primary.phoneNumbers.firstOrNull() ?: ""
                         ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = FormaDesign.typography.bodySmall,
+                        color = FormaDesign.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -842,9 +844,9 @@ fun DuplicateGroupItem(
                     .fillMaxWidth()
                     .height(36.dp)
             ) {
-                Icon(Icons.AutoMirrored.Outlined.CallMerge, contentDescription = null, modifier = Modifier.size(16.dp))
+                FormaIcon(Icons.AutoMirrored.Outlined.CallMerge, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.contact_management_merge_group_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                FormaText(stringResource(R.string.contact_management_merge_group_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
 
             AnimatedVisibility(visible = isExpanded) {
@@ -853,12 +855,12 @@ fun DuplicateGroupItem(
                         .fillMaxWidth()
                         .padding(top = 10.dp, start = 8.dp, end = 8.dp)
                 ) {
-                    FormaDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), visible = true)
-                    Text(
+                    FormaDivider(modifier = Modifier.padding(vertical = 8.dp), color = FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.5f), visible = true)
+                    FormaText(
                         text = stringResource(R.string.contact_mgmt_contacts_to_combine),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = FormaDesign.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = FormaDesign.colorScheme.primary
                     )
                     Spacer(Modifier.height(6.dp))
                     group.forEachIndexed { idx, c ->
@@ -867,22 +869,22 @@ fun DuplicateGroupItem(
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
                         ) {
-                            Text(
+                            FormaText(
                                 text = if (idx == 0) stringResource(R.string.contact_mgmt_primary) else stringResource(R.string.contact_mgmt_duplicate_number, idx),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = FormaDesign.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (idx == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (idx == 0) FormaDesign.colorScheme.primary else FormaDesign.colorScheme.onSurfaceVariant
                             )
-                            Text(
+                            FormaText(
                                 text = c.name,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = FormaDesign.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            Text(
+                            FormaText(
                                 text = c.phoneNumbers.joinToString(", ").ifEmpty { stringResource(R.string.contact_mgmt_no_numbers) },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = FormaDesign.typography.bodySmall,
+                                color = FormaDesign.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -917,7 +919,7 @@ fun StorageTargetCard(
         FormaSurface(
             onClick = { expanded = true },
             baseCornerDp = 20,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = FormaDesign.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -931,18 +933,18 @@ fun StorageTargetCard(
                     modifier = Modifier.size(44.dp),
                     shape = morph,
                     color = if (isSource) {
-                        MaterialTheme.colorScheme.primaryContainer
+                        FormaDesign.colorScheme.primaryContainer
                     } else {
-                        MaterialTheme.colorScheme.secondaryContainer
+                        FormaDesign.colorScheme.secondaryContainer
                     },
                     contentColor = if (isSource) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        FormaDesign.colorScheme.onPrimaryContainer
                     } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
+                        FormaDesign.colorScheme.onSecondaryContainer
                     }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+                        FormaIcon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
                     }
                 }
 
@@ -956,34 +958,34 @@ fun StorageTargetCard(
                         FormaSurface(
                             shape = CircleShape,
                             color = if (isSource) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                FormaDesign.colorScheme.primary.copy(alpha = 0.12f)
                             } else {
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.12f)
+                                FormaDesign.colorScheme.secondary.copy(alpha = 0.12f)
                             }
                         ) {
-                            Text(
+                            FormaText(
                                 text = roleLabel.uppercase(),
-                                style = MaterialTheme.typography.labelSmall,
+                                style = FormaDesign.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isSource) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                                color = if (isSource) FormaDesign.colorScheme.primary else FormaDesign.colorScheme.secondary,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_mgmt_contacts_count, badgeCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = FormaDesign.typography.labelSmall,
+                            color = FormaDesign.colorScheme.onSurfaceVariant
                         )
                     }
 
                     Spacer(Modifier.height(3.dp))
 
-                    Text(
+                    FormaText(
                         text = target.getLocalizedName(context),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = FormaDesign.colorScheme.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -993,12 +995,12 @@ fun StorageTargetCard(
 
                 FormaCircleBadge(
                     size = 32.dp,
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest
+                    color = FormaDesign.colorScheme.surfaceContainerHighest
                 ) {
-                    Icon(
+                    FormaIcon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = stringResource(R.string.contact_management_select_storage),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = FormaDesign.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -1012,7 +1014,7 @@ fun StorageTargetCard(
             options.forEach { option ->
                 FormaDropdownMenuItem(
                     text = {
-                        Text(option.getLocalizedName(context), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                        FormaText(option.getLocalizedName(context), style = FormaDesign.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     },
                     onClick = {
                         onSelect(option)
@@ -1024,7 +1026,7 @@ fun StorageTargetCard(
                             is StorageTarget.SimCard -> Icons.Outlined.SimCard
                             is StorageTarget.CloudAccount -> Icons.Outlined.Cloud
                         }
-                        Icon(optIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+                        FormaIcon(optIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                     }
                 )
             }
@@ -1057,7 +1059,7 @@ fun MoveContactsSelectionDialog(
                 .fillMaxWidth()
                 .fillMaxHeight(0.85f),
             shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
+            color = FormaDesign.colorScheme.surfaceContainerHigh
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -1066,15 +1068,15 @@ fun MoveContactsSelectionDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_mgmt_select_contacts_to_move),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = FormaDesign.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_mgmt_move_from_to, sourceStorageName, destStorageName),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = FormaDesign.typography.bodySmall,
+                            color = FormaDesign.colorScheme.onSurfaceVariant
                         )
                     }
                     FormaIconButton(
@@ -1103,10 +1105,10 @@ fun MoveContactsSelectionDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.contact_mgmt_selected_of_total, selectedIds.size, contacts.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        style = FormaDesign.typography.labelMedium,
+                        color = FormaDesign.colorScheme.primary
                     )
                     FormaActionButton(
                         text = stringResource(if (selectedIds.size == contacts.size) R.string.action_deselect_all else R.string.action_select_all),
@@ -1147,11 +1149,11 @@ fun MoveContactsSelectionDialog(
                             HestiaAvatar(name = contact.name, photoUri = contact.photoUri, modifier = Modifier.size(36.dp))
                             Spacer(Modifier.width(10.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(contact.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                                Text(
+                                FormaText(contact.name, style = FormaDesign.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                FormaText(
                                     contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) } ?: stringResource(R.string.contact_mgmt_no_number),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodySmall,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

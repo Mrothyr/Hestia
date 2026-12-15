@@ -87,7 +87,7 @@ fun HestiaAvatar(
     shape: Shape? = null,
     badgeIcon: ImageVector? = null,
     badgeColor: Color? = null,
-    textStyle: TextStyle = androidx.compose.material3.MaterialTheme.typography.titleLarge,
+    textStyle: TextStyle = net.meekorah.forma.FormaDesign.typography.titleLarge,
     style: HestiaAvatarStyle = hestiaAvatarStyle(),
     contentDescription: String? = null,
     onClick: (() -> Unit)? = null,

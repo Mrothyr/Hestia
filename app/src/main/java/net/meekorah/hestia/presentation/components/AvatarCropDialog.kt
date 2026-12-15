@@ -34,9 +34,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaContainedLoadingIndicatorView
@@ -148,9 +147,9 @@ fun AvatarCropDialog(
                         enabled = !isSaving
                     )
 
-                    Text(
+                    FormaText(
                         text = stringResource(R.string.crop_avatar_title),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = FormaDesign.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )

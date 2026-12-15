@@ -18,10 +18,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaBottomSheet
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaSurface
-import net.meekorah.forma.component.FormaIconButton
+import net.meekorah.forma.component.FormaText
 import net.meekorah.hestia.R
 import net.meekorah.hestia.util.formatPhoneNumber
 
@@ -56,11 +58,11 @@ fun AddToContactBottomSheet(
                     FormaSurface(
                         modifier = Modifier.size(46.dp),
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = FormaDesign.colorScheme.primaryContainer,
+                        contentColor = FormaDesign.colorScheme.onPrimaryContainer
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(
+                            FormaIcon(
                                 imageVector = Icons.Outlined.PersonAdd,
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp)
@@ -69,26 +71,26 @@ fun AddToContactBottomSheet(
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        FormaText(
                             text = stringResource(R.string.contact_add_to_contacts),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = FormaDesign.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = FormaDesign.colorScheme.onSurface
                         )
                         if (phoneNumber.isNotBlank()) {
                             Spacer(Modifier.height(2.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
+                                FormaIcon(
                                     imageVector = Icons.Outlined.Phone,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = FormaDesign.colorScheme.primary,
                                     modifier = Modifier.size(13.dp)
                                 )
                                 Spacer(Modifier.width(4.dp))
-                                Text(
+                                FormaText(
                                     text = formatPhoneNumber(phoneNumber),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = FormaDesign.typography.bodyMedium,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -102,7 +104,7 @@ fun AddToContactBottomSheet(
                     icon = Icons.Default.Close,
                     modifier = Modifier.size(36.dp),
                     contentDescription = stringResource(R.string.action_close),
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    contentColor = FormaDesign.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -113,8 +115,8 @@ fun AddToContactBottomSheet(
                 title = stringResource(R.string.contact_create_new),
                 description = stringResource(R.string.contact_create_new_desc),
                 icon = Icons.Outlined.PersonAdd,
-                iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                iconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                iconContainerColor = FormaDesign.colorScheme.primaryContainer,
+                iconContentColor = FormaDesign.colorScheme.onPrimaryContainer,
                 onClick = {
                     onCreateNewContact()
                     onDismissRequest()
@@ -128,8 +130,8 @@ fun AddToContactBottomSheet(
                 title = stringResource(R.string.contact_add_to_existing),
                 description = stringResource(R.string.contact_add_to_existing_desc),
                 icon = Icons.Outlined.PersonSearch,
-                iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                iconContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                iconContainerColor = FormaDesign.colorScheme.secondaryContainer,
+                iconContentColor = FormaDesign.colorScheme.onSecondaryContainer,
                 onClick = {
                     onAddToExistingContact()
                     onDismissRequest()
@@ -154,7 +156,7 @@ private fun AddToContactOptionCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = FormaDesign.colorScheme.surfaceContainer
     ) {
         Row(
             modifier = Modifier
@@ -169,7 +171,7 @@ private fun AddToContactOptionCard(
                 contentColor = iconContentColor
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(
+                    FormaIcon(
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(22.dp)
@@ -180,24 +182,24 @@ private fun AddToContactOptionCard(
             Spacer(modifier = Modifier.width(16.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                FormaText(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = FormaDesign.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = FormaDesign.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
+                FormaText(
                     text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = FormaDesign.typography.bodyMedium,
+                    color = FormaDesign.colorScheme.onSurfaceVariant
                 )
             }
 
-            Icon(
+            FormaIcon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                tint = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp)
             )
         }

@@ -36,6 +36,7 @@ import net.meekorah.hestia.presentation.components.hestiaGroupedItemShape
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
 import net.meekorah.hestia.presentation.components.NumberPickerDialog
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
+import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
 import net.meekorah.forma.component.FormaCheckbox
@@ -45,8 +46,10 @@ import net.meekorah.forma.component.FormaSectionHeader
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTextField
 import net.meekorah.forma.component.FormaCircleBadge
+import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaScaffold
 import net.meekorah.forma.component.FormaSurface
+import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaTopBarIconButton
 import net.meekorah.forma.component.FormaIconButton
@@ -123,7 +126,7 @@ fun ContactSelectionScreen(
             topBar = {
                 FormaTopAppBar(
                     titleContent = {
-                        Text(
+                        FormaText(
                             text = if (isMultiSelect && totalSelectedCount > 0) {
                                 stringResource(R.string.loc_selectedcontactids_size_selected, totalSelectedCount)
                             } else {
@@ -178,7 +181,7 @@ fun ContactSelectionScreen(
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 10.dp),
                         baseCornerDp = 24,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = FormaDesign.colorScheme.surfaceContainerHigh
                     ) {
                         Row(
                             modifier = Modifier
@@ -188,16 +191,16 @@ fun ContactSelectionScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.loc_selectedcontactids_size_selected, totalSelectedCount),
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = FormaDesign.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = FormaDesign.colorScheme.onSurface
                                 )
-                                Text(
+                                FormaText(
                                     text = stringResource(R.string.contact_selection_ready_to_proceed),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    style = FormaDesign.typography.bodySmall,
+                                    color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
                             }
                             Row(
@@ -249,7 +252,7 @@ fun ContactSelectionScreen(
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp),
                             baseCornerDp = 24,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow
+                            color = FormaDesign.colorScheme.surfaceContainerLow
                         ) {
                             Column(modifier = Modifier.padding(18.dp)) {
                                 Row(
@@ -259,11 +262,11 @@ fun ContactSelectionScreen(
                                     FormaSurface(
                                         modifier = Modifier.size(48.dp),
                                         baseCornerDp = 14,
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                        color = FormaDesign.colorScheme.primaryContainer,
+                                        contentColor = FormaDesign.colorScheme.onPrimaryContainer
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Icon(
+                                            FormaIcon(
                                                 imageVector = if (initialPhoneToAssign != null) Icons.Outlined.PersonSearch else Icons.Outlined.Contacts,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(24.dp)
@@ -272,41 +275,41 @@ fun ContactSelectionScreen(
                                     }
                                     Spacer(Modifier.width(16.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
+                                        FormaText(
                                             text = screenTitle,
-                                            style = MaterialTheme.typography.titleLarge,
+                                            style = FormaDesign.typography.titleLarge,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = FormaDesign.colorScheme.onSurface
                                         )
                                         Spacer(Modifier.height(4.dp))
                                         if (initialPhoneToAssign != null) {
                                             FormaSurface(
                                                 shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                                contentColor = MaterialTheme.colorScheme.primary
+                                                color = FormaDesign.colorScheme.primary.copy(alpha = 0.12f),
+                                                contentColor = FormaDesign.colorScheme.primary
                                             ) {
                                                 Row(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                                 ) {
-                                                    Icon(
+                                                    FormaIcon(
                                                         imageVector = Icons.Outlined.Phone,
                                                         contentDescription = null,
                                                         modifier = Modifier.size(13.dp)
                                                     )
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text(
+                                                    FormaText(
                                                         text = formatPhoneNumber(initialPhoneToAssign),
-                                                        style = MaterialTheme.typography.labelMedium,
+                                                        style = FormaDesign.typography.labelMedium,
                                                         fontWeight = FontWeight.SemiBold
                                                     )
                                                 }
                                             }
                                         } else {
-                                            Text(
+                                            FormaText(
                                                 text = stringResource(R.string.contacts_available_count, allContacts.size),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                style = FormaDesign.typography.bodySmall,
+                                                color = FormaDesign.colorScheme.onSurfaceVariant
                                             )
                                         }
                                     }
@@ -321,17 +324,17 @@ fun ContactSelectionScreen(
                                         modifier = Modifier.fillMaxWidth(),
                                         shape = RoundedCornerShape(formaCornerDp(16, roundness)),
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                            contentColor = MaterialTheme.colorScheme.primary
+                                            containerColor = FormaDesign.colorScheme.surfaceContainerHighest,
+                                            contentColor = FormaDesign.colorScheme.primary
                                         )
                                     ) {
-                                        Icon(
+                                        FormaIcon(
                                             Icons.Outlined.PersonAdd,
                                             contentDescription = null,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(Modifier.width(8.dp))
-                                        Text(
+                                        FormaText(
                                             text = stringResource(R.string.contact_create_new),
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -348,7 +351,7 @@ fun ContactSelectionScreen(
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp),
                             baseCornerDp = 20,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh
+                            color = FormaDesign.colorScheme.surfaceContainerHigh
                         ) {
                             FormaTextField(
                                 value = searchQuery,
@@ -356,10 +359,10 @@ fun ContactSelectionScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = stringResource(R.string.search_contacts_placeholder),
                                 leadingContent = {
-                                    Icon(
+                                    FormaIcon(
                                         Icons.Default.Search,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary
+                                        tint = FormaDesign.colorScheme.primary
                                     )
                                 },
                                 trailingIcon = {
@@ -368,7 +371,7 @@ fun ContactSelectionScreen(
                                             onClick = { searchQuery = "" },
                                             icon = Icons.Default.Close,
                                             contentDescription = stringResource(R.string.action_clear),
-                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                            contentColor = FormaDesign.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 },
@@ -391,14 +394,14 @@ fun ContactSelectionScreen(
                                 label = "${stringResource(R.string.filter_all)} (${allContacts.size})",
                                 selected = selectedFilterTab == 0,
                                 onClick = { selectedFilterTab = 0 },
-                                leadingIcon = { Icon(Icons.Outlined.People, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                leadingIcon = { FormaIcon(Icons.Outlined.People, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             )
                             val favCount = remember(allContacts) { allContacts.count { it.isFavorite } }
                             HestiaFilterChip(
                                 label = stringResource(R.string.loc_favorites_count, favCount),
                                 selected = selectedFilterTab == 1,
                                 onClick = { selectedFilterTab = 1 },
-                                leadingIcon = { Icon(Icons.Outlined.Star, contentDescription = null, modifier = Modifier.size(16.dp)) }
+                                leadingIcon = { FormaIcon(Icons.Outlined.Star, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             )
                         }
                     }
@@ -429,9 +432,9 @@ fun ContactSelectionScreen(
                                     },
                                 baseCornerDp = 20,
                                 color = if (isCustomSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer
+                                    FormaDesign.colorScheme.primaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
+                                    FormaDesign.colorScheme.surfaceContainerLow
                                 }
                             ) {
                                 Row(
@@ -453,30 +456,30 @@ fun ContactSelectionScreen(
                                     }
                                     FormaCircleBadge(
                                         size = 44.dp,
-                                        color = MaterialTheme.colorScheme.secondaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                        color = FormaDesign.colorScheme.secondaryContainer,
+                                        contentColor = FormaDesign.colorScheme.onSecondaryContainer
                                     ) {
-                                        Icon(Icons.Outlined.Dialpad, contentDescription = null, modifier = Modifier.size(22.dp))
+                                        FormaIcon(Icons.Outlined.Dialpad, contentDescription = null, modifier = Modifier.size(22.dp))
                                     }
                                     Spacer(Modifier.width(16.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
+                                        FormaText(
                                             text = stringResource(R.string.contact_selection_use_number, cleanQuery),
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = FormaDesign.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = FormaDesign.colorScheme.onSurface
                                         )
                                         Spacer(Modifier.height(2.dp))
-                                        Text(
+                                        FormaText(
                                             text = stringResource(R.string.contact_selection_tap_custom_number),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            style = FormaDesign.typography.bodySmall,
+                                            color = FormaDesign.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    Icon(
+                                    FormaIcon(
                                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        tint = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -492,7 +495,7 @@ fun ContactSelectionScreen(
                                     .fillMaxWidth()
                                     .padding(vertical = 24.dp),
                                 baseCornerDp = 24,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow
+                                color = FormaDesign.colorScheme.surfaceContainerLow
                             ) {
                                 Column(
                                     modifier = Modifier.padding(32.dp),
@@ -500,26 +503,26 @@ fun ContactSelectionScreen(
                                 ) {
                                     FormaCircleBadge(
                                         size = 64.dp,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHighest
+                                        color = FormaDesign.colorScheme.surfaceContainerHighest
                                     ) {
-                                        Icon(
+                                        FormaIcon(
                                             Icons.Outlined.PersonSearch,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
+                                            tint = FormaDesign.colorScheme.primary,
                                             modifier = Modifier.size(32.dp)
                                         )
                                     }
                                     Spacer(Modifier.height(16.dp))
-                                    Text(
+                                    FormaText(
                                         text = stringResource(R.string.search_no_results_title),
-                                        style = MaterialTheme.typography.titleMedium,
+                                        style = FormaDesign.typography.titleMedium,
                                         fontWeight = FontWeight.Bold
                                     )
                                     Spacer(Modifier.height(4.dp))
-                                    Text(
+                                    FormaText(
                                         text = stringResource(R.string.search_no_results_hint),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        style = FormaDesign.typography.bodySmall,
+                                        color = FormaDesign.colorScheme.onSurfaceVariant
                                     )
                                     if (initialPhoneToAssign != null) {
                                         Spacer(Modifier.height(16.dp))
@@ -559,7 +562,7 @@ fun ContactSelectionScreen(
                                 FormaSurface(
                                     modifier = Modifier.fillMaxWidth(),
                                     shape = shape,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else MaterialTheme.colorScheme.surfaceContainerLow
+                                    color = if (isSelected) FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.35f) else FormaDesign.colorScheme.surfaceContainerLow
                                 ) {
                                     val formattedName = ContactUtils.formatContactName(contact, displayOrder)
                                     FormaListItem(
@@ -578,7 +581,7 @@ fun ContactSelectionScreen(
                                         avatarName = formattedName,
                                         photoUri = contact.photoUri,
                                         badgeIcon = if (contact.isFavorite) Icons.Outlined.Star else null,
-                                        badgeColor = if (contact.isFavorite) MaterialTheme.colorScheme.primary else null,
+                                        badgeColor = if (contact.isFavorite) FormaDesign.colorScheme.primary else null,
                                         selected = isSelected,
                                         onClick = {
                                             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -635,31 +638,31 @@ fun ContactSelectionScreen(
                                             } else if (initialPhoneToAssign != null) {
                                                 FormaSurface(
                                                     shape = CircleShape,
-                                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                                    color = FormaDesign.colorScheme.primaryContainer,
+                                                    contentColor = FormaDesign.colorScheme.onPrimaryContainer
                                                 ) {
                                                     Row(
                                                         verticalAlignment = Alignment.CenterVertically,
                                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                                     ) {
-                                                        Icon(
+                                                        FormaIcon(
                                                             imageVector = Icons.Outlined.PersonAdd,
                                                             contentDescription = null,
                                                             modifier = Modifier.size(13.dp)
                                                         )
                                                         Spacer(Modifier.width(4.dp))
-                                                        Text(
+                                                        FormaText(
                                                             text = stringResource(R.string.action_add),
-                                                            style = MaterialTheme.typography.labelSmall,
+                                                            style = FormaDesign.typography.labelSmall,
                                                             fontWeight = FontWeight.Bold
                                                         )
                                                     }
                                                 }
                                             } else {
-                                                Icon(
+                                                FormaIcon(
                                                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                    tint = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                                     modifier = Modifier.size(20.dp)
                                                 )
                                             }
