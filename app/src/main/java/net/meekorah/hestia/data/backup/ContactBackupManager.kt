@@ -151,8 +151,8 @@ class ContactBackupManager(
                 }
             }
             if (!contact.notes.isNullOrBlank()) append("NOTE:${contact.notes.replace("\n", "\\n")}\n")
-            companionManager?.getCompanionWebsites(contact.id)?.forEach { ws ->
-                append("X-HESTIA-COMPANION-URL:${ws.url}\n")
+            companionManager?.getCompanionContact(contact.id)?.let {
+                append("X-HESTIA-COMPANION:true\n")
             }
             append("END:VCARD\n")
         }

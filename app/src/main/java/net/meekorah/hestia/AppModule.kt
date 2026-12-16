@@ -27,10 +27,10 @@ import org.koin.dsl.module
 val appModule = module {
     single { ShadowAccountManager(androidContext()) }
     single { ShadowContactsManager(androidContext(), get()) }
-    single { CompanionManager(androidContext(), get()) }
+    single { CompanionManager(androidContext(), get(), get<ShadowContactsManager>()) }
     single { TrashMigrationHelper(androidContext(), get()) }
 
-    single { ContactsRepository(androidContext(), get<ShadowContactsManager>()) }
+    single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>()) }
     single<IContactsRepository> { get<ContactsRepository>() }
     single {
         PreferenceManager(androidContext())

@@ -15,6 +15,7 @@ import net.meekorah.hestia.domain.model.ContactEvent
 import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
+import net.meekorah.hestia.data.shadow.CompanionManager
 import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.data.shadow.ShadowContactsManager
 import net.meekorah.hestia.domain.model.AccountEntry
@@ -39,7 +40,8 @@ private data class StructuredNameData(
 
 class ContactsRepository(
     private val context: Context,
-    private val shadowContactsManager: ShadowContactsManager
+    private val shadowContactsManager: ShadowContactsManager,
+    private val companionManager: CompanionManager? = null
 ) : IContactsRepository {
 
     companion object {
@@ -577,7 +579,13 @@ class ContactsRepository(
             )
         }
 
-        val sorted = finalList.sortedBy { it.name.lowercase() }
+        val merged = companionManager?.let { mgr ->
+            val existingIds = finalList.map { it.id }.toSet()
+            mgr.cleanupOrphanedCompanions(existingIds)
+            finalList.map { mgr.mergeWithCompanion(it) }
+        } ?: finalList
+
+        val sorted = merged.sortedBy { it.name.lowercase() }
         cachedContactsList = sorted
         return sorted
     }

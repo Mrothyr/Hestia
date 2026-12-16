@@ -6,27 +6,49 @@ import android.content.ContentValues
 import android.content.Context
 import android.provider.ContactsContract
 import android.util.Log
+import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.hestia.domain.model.WebsiteEntry
+import net.meekorah.hestia.domain.model.RelationEntry
+import net.meekorah.hestia.domain.model.PostalAddressEntry
+import net.meekorah.hestia.domain.model.ContactEvent
+import net.meekorah.hestia.domain.model.OrganizationEntry
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class CompanionManager(
     private val context: Context,
-    private val shadowAccountManager: ShadowAccountManager
+    private val shadowAccountManager: ShadowAccountManager,
+    private val shadowContactsManager: ShadowContactsManager
 ) {
     companion object {
         private const val TAG = "CompanionMgr"
         const val COMPANION_TAG = "hestia.companion"
+        private val companionJson = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+            isLenient = true
+            coerceInputValues = true
+        }
     }
 
     private val cr get() = context.contentResolver
 
-    fun ensureCompanion(contactId: String, websites: List<WebsiteEntry>): Long? {
+    fun ensureCompanionForContact(contact: Contact): Long? {
+        if (!ConnectorRegistry.needsCompanion(contact.accountType)) {
+            removeCompanion(contact.id)
+            return null
+        }
+        return ensureCompanion(contact.id, contact)
+    }
+
+    fun ensureCompanion(contactId: String, contact: Contact): Long? {
         shadowAccountManager.ensureAccountExists()
         val existing = findCompanionRawContactId(contactId)
         return if (existing != null) {
-            updateCompanionData(existing, websites)
+            updateCompanionData(existing, contact)
             existing
         } else {
-            createCompanion(contactId, websites)
+            createCompanion(contactId, contact)
         }
     }
 
@@ -41,9 +63,70 @@ class CompanionManager(
         }
     }
 
-    fun getCompanionWebsites(contactId: String): List<WebsiteEntry> {
-        val rawContactId = findCompanionRawContactId(contactId) ?: return emptyList()
-        return loadWebsites(rawContactId)
+    fun getCompanionContact(contactId: String): Contact? {
+        val rawContactId = findCompanionRawContactId(contactId) ?: return null
+        val metadata = loadMetadata(rawContactId)
+        val json = metadata["contact_json"] ?: return null
+        return try {
+            companionJson.decodeFromString<Contact>(json)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun mergeWithCompanion(original: Contact): Contact {
+        if (!ConnectorRegistry.needsCompanion(original.accountType)) return original
+        val companion = getCompanionContact(original.id) ?: return original
+
+        return original.copy(
+            prefix = original.prefix.orFallback(companion.prefix),
+            nickname = original.nickname.orFallback(companion.nickname),
+            notes = original.notes.orFallback(companion.notes),
+            customRingtone = original.customRingtone.orFallback(companion.customRingtone),
+            websites = mergeLists(original.websites, companion.websites) { it.url },
+            relations = mergeLists(original.relations, companion.relations) { it.name },
+            addressEntries = mergeLists(original.addressEntries, companion.addressEntries) { it.address },
+            events = mergeLists(original.events, companion.events) { it.date + it.type },
+            organizations = mergeLists(original.organizations, companion.organizations) { it.company }
+        )
+    }
+
+    private fun String?.orFallback(fallback: String?): String? =
+        if (this.isNullOrBlank()) fallback else this
+
+    private fun <T> mergeLists(original: List<T>, supplement: List<T>, key: (T) -> String): List<T> {
+        if (supplement.isEmpty()) return original
+        val existingKeys = original.map { key(it).lowercase() }.toSet()
+        val extras = supplement.filter { key(it).lowercase() !in existingKeys }
+        return original + extras
+    }
+
+    fun cleanupOrphanedCompanions(existingContactIds: Set<String>): Int {
+        var moved = 0
+        try {
+            val allCompanions = getAllCompanions()
+            for ((contactId, rawContactId) in allCompanions) {
+                if (contactId in existingContactIds) continue
+
+                val metadata = loadMetadata(rawContactId)
+                val json = metadata["contact_json"]
+                val contact = json?.let {
+                    try { companionJson.decodeFromString<Contact>(it) } catch (_: Exception) { null }
+                }
+
+                if (contact != null) {
+                    shadowContactsManager.addToShadow(contact, "hestia.trash")
+                    Log.i(TAG, "Orphaned companion for $contactId moved to trash")
+                }
+
+                val uri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawContactId)
+                cr.delete(uri, null, null)
+                moved++
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error cleaning up orphaned companions", e)
+        }
+        return moved
     }
 
     fun getAllCompanions(): Map<String, Long> {
@@ -51,17 +134,16 @@ class CompanionManager(
         try {
             cr.query(
                 ContactsContract.Data.CONTENT_URI,
-                arrayOf(ContactsContract.Data.RAW_CONTACT_ID, ContactsContract.Data.DATA1),
+                arrayOf(ContactsContract.Data.RAW_CONTACT_ID, ContactsContract.Data.DATA2),
                 "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.Data.DATA1} = ?",
                 arrayOf(ShadowConstants.METADATA_MIMETYPE, "companion_for"),
                 null
             )?.use { cursor ->
                 val rawIdCol = cursor.getColumnIndex(ContactsContract.Data.RAW_CONTACT_ID)
-                val valueCol = cursor.getColumnIndex(ContactsContract.Data.DATA1)
+                val valueCol = cursor.getColumnIndex(ContactsContract.Data.DATA2)
                 while (cursor.moveToNext()) {
                     val rawId = cursor.getLong(rawIdCol)
-                    // DATA2 holds the contact ID value
-                    val contactId = cursor.getString(cursor.getColumnIndex(ContactsContract.Data.DATA2)) ?: continue
+                    val contactId = cursor.getString(valueCol) ?: continue
                     result[contactId] = rawId
                 }
             }
@@ -75,7 +157,7 @@ class CompanionManager(
 
     data class CompanionSnapshot(
         val contactId: String,
-        val websites: List<WebsiteEntry>,
+        val contactJson: String,
         val metadata: Map<String, String>
     )
 
@@ -100,8 +182,8 @@ class CompanionManager(
                 val metadata = loadMetadata(rawId)
                 if (metadata["tag"] != COMPANION_TAG) continue
                 val contactId = metadata["companion_for"] ?: continue
-                val websites = loadWebsites(rawId)
-                snapshots.add(CompanionSnapshot(contactId, websites, metadata))
+                val contactJson = metadata["contact_json"] ?: continue
+                snapshots.add(CompanionSnapshot(contactId, contactJson, metadata))
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error exporting companions", e)
@@ -110,12 +192,17 @@ class CompanionManager(
     }
 
     fun restoreCompanion(snapshot: CompanionSnapshot): Long? {
-        return ensureCompanion(snapshot.contactId, snapshot.websites)
+        val contact = try {
+            companionJson.decodeFromString<Contact>(snapshot.contactJson)
+        } catch (_: Exception) {
+            return null
+        }
+        return ensureCompanion(snapshot.contactId, contact)
     }
 
     // ── Internal ─────────────────────────────────────────────────────────
 
-    private fun createCompanion(contactId: String, websites: List<WebsiteEntry>): Long? {
+    private fun createCompanion(contactId: String, contact: Contact): Long? {
         try {
             val ops = ArrayList<ContentProviderOperation>()
 
@@ -128,43 +215,21 @@ class CompanionManager(
             )
 
             // 2. Metadata: tag
-            ops.add(
-                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ShadowConstants.METADATA_MIMETYPE)
-                    .withValue(ContactsContract.Data.DATA1, "tag")
-                    .withValue(ContactsContract.Data.DATA2, COMPANION_TAG)
-                    .build()
-            )
+            ops.add(metadataOp(0, "tag", COMPANION_TAG))
 
-            // 3. Metadata: companion_for (link to original contact)
-            ops.add(
-                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ShadowConstants.METADATA_MIMETYPE)
-                    .withValue(ContactsContract.Data.DATA1, "companion_for")
-                    .withValue(ContactsContract.Data.DATA2, contactId)
-                    .build()
-            )
+            // 3. Metadata: companion_for
+            ops.add(metadataOp(0, "companion_for", contactId))
 
-            // 4. Websites
-            for (ws in websites) {
-                ops.add(
-                    ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                        .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                        .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
-                        .withValue(ContactsContract.CommonDataKinds.Website.URL, ws.url)
-                        .withValue(ContactsContract.CommonDataKinds.Website.TYPE, ws.type)
-                        .withValue(ContactsContract.CommonDataKinds.Website.LABEL, ws.label)
-                        .build()
-                )
-            }
+            // 4. Metadata: contact_json (full contact snapshot)
+            ops.add(metadataOp(0, "contact_json", companionJson.encodeToString(contact)))
+
+            // 5. Metadata: updated_at
+            ops.add(metadataOp(0, "updated_at", System.currentTimeMillis().toString()))
 
             val results = cr.applyBatch(ContactsContract.AUTHORITY, ops)
             val rawContactId = results.firstOrNull()?.uri?.let { ContentUris.parseId(it) }
                 ?: return null
 
-            // Aggregate with original contact
             aggregateWithContact(rawContactId, contactId)
 
             Log.i(TAG, "Companion created for contact $contactId: rawContactId=$rawContactId")
@@ -175,33 +240,41 @@ class CompanionManager(
         }
     }
 
-    private fun updateCompanionData(rawContactId: Long, websites: List<WebsiteEntry>) {
+    private fun updateCompanionData(rawContactId: Long, contact: Contact) {
         try {
-            // Delete existing websites
-            cr.delete(
-                ContactsContract.Data.CONTENT_URI,
-                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
-                arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
-            )
-
-            // Re-insert
-            val ops = ArrayList<ContentProviderOperation>()
-            for (ws in websites) {
-                ops.add(
-                    ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
-                        .withValue(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
-                        .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE)
-                        .withValue(ContactsContract.CommonDataKinds.Website.URL, ws.url)
-                        .withValue(ContactsContract.CommonDataKinds.Website.TYPE, ws.type)
-                        .withValue(ContactsContract.CommonDataKinds.Website.LABEL, ws.label)
-                        .build()
-                )
-            }
-            if (ops.isNotEmpty()) {
-                cr.applyBatch(ContactsContract.AUTHORITY, ops)
-            }
+            setMetadata(rawContactId, "contact_json", companionJson.encodeToString(contact))
+            setMetadata(rawContactId, "updated_at", System.currentTimeMillis().toString())
         } catch (e: Exception) {
             Log.e(TAG, "Error updating companion $rawContactId", e)
+        }
+    }
+
+    private fun metadataOp(rawContactInsertIndex: Int, key: String, value: String): ContentProviderOperation {
+        return ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
+            .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, rawContactInsertIndex)
+            .withValue(ContactsContract.Data.MIMETYPE, ShadowConstants.METADATA_MIMETYPE)
+            .withValue(ContactsContract.Data.DATA1, key)
+            .withValue(ContactsContract.Data.DATA2, value)
+            .build()
+    }
+
+    private fun setMetadata(rawContactId: Long, key: String, value: String) {
+        val updated = cr.update(
+            ContactsContract.Data.CONTENT_URI,
+            ContentValues().apply { put(ContactsContract.Data.DATA2, value) },
+            "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.Data.DATA1} = ?",
+            arrayOf(rawContactId.toString(), ShadowConstants.METADATA_MIMETYPE, key)
+        )
+        if (updated == 0) {
+            cr.insert(
+                ContactsContract.Data.CONTENT_URI,
+                ContentValues().apply {
+                    put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                    put(ContactsContract.Data.MIMETYPE, ShadowConstants.METADATA_MIMETYPE)
+                    put(ContactsContract.Data.DATA1, key)
+                    put(ContactsContract.Data.DATA2, value)
+                }
+            )
         }
     }
 
@@ -240,7 +313,6 @@ class CompanionManager(
 
     fun findCompanionRawContactId(contactId: String): Long? {
         try {
-            // Find shadow raw contacts for this contact that have companion_for metadata
             cr.query(
                 ContactsContract.RawContacts.CONTENT_URI,
                 arrayOf(ContactsContract.RawContacts._ID),
@@ -261,33 +333,6 @@ class CompanionManager(
             Log.e(TAG, "Error finding companion for contact $contactId", e)
         }
         return null
-    }
-
-    private fun loadWebsites(rawContactId: Long): List<WebsiteEntry> {
-        val result = mutableListOf<WebsiteEntry>()
-        try {
-            cr.query(
-                ContactsContract.Data.CONTENT_URI,
-                arrayOf(
-                    ContactsContract.CommonDataKinds.Website.URL,
-                    ContactsContract.CommonDataKinds.Website.TYPE,
-                    ContactsContract.CommonDataKinds.Website.LABEL
-                ),
-                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
-                arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE),
-                null
-            )?.use { cursor ->
-                while (cursor.moveToNext()) {
-                    val url = cursor.getString(0) ?: continue
-                    val type = cursor.getInt(1)
-                    val label = cursor.getString(2)
-                    result.add(WebsiteEntry(url, type, label))
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error loading websites for $rawContactId", e)
-        }
-        return result
     }
 
     private fun loadMetadata(rawContactId: Long): Map<String, String> {

@@ -498,7 +498,7 @@ fun ContactEditScreen(
                                 val success = if (profileMode) {
                                     contactsVM.saveOwnProfile(contactToSave)
                                 } else {
-                                    contactsVM.saveContact(contactToSave, communityWebsites)
+                                    contactsVM.saveContact(contactToSave)
                                 }
                                 if (success) {
                                     navigator.navigateUp()
