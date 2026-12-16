@@ -2028,6 +2028,10 @@ class ContactsRepository(
         val targetContact = getContactById(targetContactId) ?: return
         val targetResolvedId = if (targetContactId.toLongOrNull() != null) targetContactId else (resolveLookupKey(targetContactId) ?: targetContactId)
 
+        val ownProfileIds = getOwnProfileContactIds()
+        val involvedIds = setOf(targetContactId) + sourceContactIds
+        val hadOwnProfileTag = involvedIds.any { it in ownProfileIds }
+
         val sources = sourceContactIds
             .filter { it != targetContactId }
             .mapNotNull { srcId ->
@@ -2143,6 +2147,65 @@ class ContactsRepository(
                     android.util.Log.e("ContactsRepo", "Error deleting source raw contact $rawId during merge", e)
                 }
             }
+        }
+
+        if (hadOwnProfileTag && targetResolvedId !in getOwnProfileContactIds()) {
+            restoreOwnProfileTag(targetResolvedId)
+        }
+    }
+
+    private fun restoreOwnProfileTag(contactId: String) {
+        try {
+            val cr = context.contentResolver
+            val groups = mutableListOf<Pair<Long, Pair<String, String>>>()
+            cr.query(
+                ContactsContract.Groups.CONTENT_URI,
+                arrayOf(ContactsContract.Groups._ID, ContactsContract.Groups.ACCOUNT_NAME, ContactsContract.Groups.ACCOUNT_TYPE),
+                "${ContactsContract.Groups.TITLE} = ? AND ${ContactsContract.Groups.DELETED} = 0",
+                arrayOf("own_profile"),
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Groups._ID)
+                val nameIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_NAME)
+                val typeIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_TYPE)
+                while (cursor.moveToNext()) {
+                    groups.add(cursor.getLong(idIdx) to (cursor.getString(nameIdx) to cursor.getString(typeIdx)))
+                }
+            }
+            for ((groupId, account) in groups) {
+                val rawId = findRawContactForAccount(contactId, account.first, account.second)
+                if (rawId != null) {
+                    val values = ContentValues().apply {
+                        put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
+                        put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE)
+                        put(ContactsContract.CommonDataKinds.GroupMembership.GROUP_ROW_ID, groupId)
+                    }
+                    cr.insert(ContactsContract.Data.CONTENT_URI, values)
+                }
+            }
+            if (groups.isEmpty()) {
+                val existingGroupIds = getContactGroupIds(contactId)
+                if (existingGroupIds.isEmpty()) {
+                    val notes = getContactById(contactId)?.notes
+                    if (notes == null || !notes.contains("[own_profile]")) {
+                        val rawIds = getAllRawContactIds(contactId)
+                        val rawId = rawIds.firstOrNull() ?: return
+                        val existing = getContactById(contactId) ?: return
+                        val newNotes = listOfNotNull(existing.notes, "[own_profile]").joinToString(" ")
+                        val values = ContentValues().apply {
+                            put(ContactsContract.Data.DATA1, newNotes)
+                        }
+                        cr.update(
+                            ContactsContract.Data.CONTENT_URI,
+                            values,
+                            "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
+                            arrayOf(rawId, ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE)
+                        )
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ContactsRepo", "Error restoring own_profile tag for $contactId", e)
         }
     }
 
