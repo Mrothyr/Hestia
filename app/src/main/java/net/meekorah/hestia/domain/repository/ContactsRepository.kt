@@ -449,6 +449,35 @@ class ContactsRepository(
             }
         } catch (e: Exception) {}
 
+        // Batch query: Websites
+        val websiteMap = mutableMapOf<String, MutableList<WebsiteEntry>>()
+        try {
+            contentResolver.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.Website.URL,
+                    ContactsContract.CommonDataKinds.Website.TYPE,
+                    ContactsContract.CommonDataKinds.Website.LABEL
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(ContactsContract.CommonDataKinds.Website.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.Data.CONTACT_ID)
+                val urlIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Website.URL)
+                val typeIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Website.TYPE)
+                val labelIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Website.LABEL)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(idIdx) ?: continue
+                    val url = cursor.getString(urlIdx)?.trim()?.ifBlank { null } ?: continue
+                    val type = if (typeIdx != -1) cursor.getInt(typeIdx) else ContactsContract.CommonDataKinds.Website.TYPE_HOMEPAGE
+                    val label = if (labelIdx != -1) cursor.getString(labelIdx)?.trim()?.ifBlank { null } else null
+                    websiteMap.getOrPut(id) { mutableListOf() }.add(WebsiteEntry(url, type, label))
+                }
+            }
+        } catch (e: Exception) {}
+
         // Batch query: Groups
         val syncedLabelNames = preferenceManager.getSyncedLabelNames()
         val groupIdToName = mutableMapOf<Long, String>()
@@ -543,6 +572,7 @@ class ContactsRepository(
                 organizations = orgMap[contact.id] ?: contact.organizations,
                 addressEntries = addressMap[contact.id] ?: contact.addressEntries,
                 addresses = (addressMap[contact.id] ?: emptyList()).map { it.address },
+                websites = websiteMap[contact.id] ?: contact.websites,
                 groups = groupsMap[contact.id] ?: emptyList()
             )
         }
