@@ -8,5 +8,6 @@ data class ShadowContact(
     val tags: List<String> = emptyList(),
     val metadata: Map<String, String> = emptyMap(),
     val contact: Contact,
-    val createdAt: Long? = null
+    val createdAt: Long? = null,
+    val claimants: Set<String> = emptySet()
 )

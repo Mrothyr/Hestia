@@ -2320,7 +2320,7 @@ class ContactsRepository(
                 "trashed_at" to System.currentTimeMillis().toString(),
                 "source_app" to "hestia"
             )
-            shadowContactsManager.addToShadow(contact.copy(photoUri = safePhoto), TRASH_TAG, metadata) != null
+            shadowContactsManager.addToShadow(contact.copy(photoUri = safePhoto), TRASH_TAG, metadata, claimant = "net.meekorah.hestia") != null
         } catch (e: Exception) {
             Log.e("ContactsRepository", "Error trashing contact: ${e.message}", e)
             false

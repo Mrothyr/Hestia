@@ -111,7 +111,7 @@ class TrashMigrationHelper(
                         "source_app" to "hestia"
                     )
 
-                    val rawContactId = shadowContactsManager.addToShadow(contact, TRASH_TAG, metadata)
+                    val rawContactId = shadowContactsManager.addToShadow(contact, TRASH_TAG, metadata, claimant = "net.meekorah.hestia")
                     if (rawContactId != null) {
                         migrated++
                     } else {

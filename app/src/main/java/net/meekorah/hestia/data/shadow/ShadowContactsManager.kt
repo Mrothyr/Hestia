@@ -12,6 +12,22 @@ import net.meekorah.hestia.domain.model.EmailEntry
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+/**
+ * Manages raw contacts under the shadow account (`net.meekorah.shadow`).
+ *
+ * The shadow store is a local-only ContactsContract account that holds
+ * contacts which are not synced. It serves two purposes:
+ *
+ * 1. **Trash** — soft-deleted contacts kept for recovery (`hestia.trash` tag).
+ * 2. **Companion** — supplemental data shadows for contacts on sync adapters
+ *    that discard certain fields (see [CompanionManager]).
+ *
+ * ### Multi-app claim system
+ * Multiple apps can share the shadow store. Each app registers a **claim**
+ * on each shadow contact it uses via [claimContact]. [cleanupUnclaimed]
+ * removes only contacts with zero claims. Apps never manipulate tags or
+ * metadata directly — they claim/release, and internal helpers do the rest.
+ */
 class ShadowContactsManager(
     private val context: Context,
     private val shadowAccountManager: ShadowAccountManager
@@ -19,6 +35,7 @@ class ShadowContactsManager(
     companion object {
         private const val TAG = "ShadowContactsMgr"
         private const val BATCH_CHUNK_SIZE = 200
+        private const val CLAIM_KEY = "claimed_by"
         private val shadowJson = Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
@@ -31,10 +48,16 @@ class ShadowContactsManager(
 
     // ── Add to Shadow ────────────────────────────────────────────────────
 
+    /**
+     * Store [contact] in the shadow account under [tag], with optional [metadata].
+     * If [claimant] is non-null, a claim is automatically registered so the
+     * contact survives [cleanupUnclaimed].
+     */
     fun addToShadow(
         contact: Contact,
         tag: String,
-        metadata: Map<String, String> = emptyMap()
+        metadata: Map<String, String> = emptyMap(),
+        claimant: String? = null
     ): Long? {
         shadowAccountManager.ensureAccountExists()
         try {
@@ -152,9 +175,9 @@ class ShadowContactsManager(
             val rawContactId = rawContactUri?.let { ContentUris.parseId(it) }
 
             if (rawContactId != null && rawContactId > 0) {
-                // Set aggregation exception to keep separate
                 setKeepSeparate(rawContactId)
-                Log.i(TAG, "Shadow contact created: rawContactId=$rawContactId, tag=$tag")
+                if (claimant != null) claimContact(claimant, rawContactId)
+                Log.i(TAG, "Shadow contact created: rawContactId=$rawContactId, tag=$tag, claimant=$claimant")
                 return rawContactId
             }
 
@@ -225,9 +248,109 @@ class ShadowContactsManager(
         }
     }
 
-    // ── Tags ─────────────────────────────────────────────────────────────
+    // ── Claims ───────────────────────────────────────────────────────────
+    //
+    // Multiple apps can share the shadow store. Each app that uses a shadow
+    // contact registers a "claim" via its package name. Cleanup only removes
+    // contacts with zero claims. Apps never manipulate tags or metadata
+    // directly — they claim/release, and the shadow manager handles the rest.
 
-    fun addTag(rawContactId: Long, tag: String): Boolean {
+    /**
+     * Register [claimant] (typically an app package name) as a user of this
+     * shadow raw contact. A shadow contact with at least one claim is
+     * protected from cleanup.
+     */
+    fun claimContact(claimant: String, rawContactId: Long): Boolean {
+        val existing = getClaimants(rawContactId)
+        if (claimant in existing) return true
+        return try {
+            cr.insert(
+                ContactsContract.Data.CONTENT_URI,
+                ContentValues().apply {
+                    put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                    put(ContactsContract.Data.MIMETYPE, ShadowConstants.METADATA_MIMETYPE)
+                    put(ContactsContract.Data.DATA1, CLAIM_KEY)
+                    put(ContactsContract.Data.DATA2, claimant)
+                }
+            )
+            Log.i(TAG, "Claim added: $claimant → rawContact $rawContactId")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Error adding claim $claimant to $rawContactId", e)
+            false
+        }
+    }
+
+    /**
+     * Remove [claimant]'s claim on this shadow raw contact.
+     * Returns the number of remaining claims.
+     */
+    fun releaseContact(claimant: String, rawContactId: Long): Int {
+        try {
+            cr.delete(
+                ContactsContract.Data.CONTENT_URI,
+                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND " +
+                    "${ContactsContract.Data.MIMETYPE} = ? AND " +
+                    "${ContactsContract.Data.DATA1} = ? AND " +
+                    "${ContactsContract.Data.DATA2} = ?",
+                arrayOf(rawContactId.toString(), ShadowConstants.METADATA_MIMETYPE, CLAIM_KEY, claimant)
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Error releasing claim $claimant from $rawContactId", e)
+        }
+        return getClaimants(rawContactId).size
+    }
+
+    /**
+     * Returns all package names that currently claim this shadow raw contact.
+     */
+    fun getClaimants(rawContactId: Long): Set<String> {
+        val result = mutableSetOf<String>()
+        try {
+            cr.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(ContactsContract.Data.DATA2),
+                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND " +
+                    "${ContactsContract.Data.MIMETYPE} = ? AND " +
+                    "${ContactsContract.Data.DATA1} = ?",
+                arrayOf(rawContactId.toString(), ShadowConstants.METADATA_MIMETYPE, CLAIM_KEY),
+                null
+            )?.use { cursor ->
+                val col = cursor.getColumnIndex(ContactsContract.Data.DATA2)
+                while (cursor.moveToNext()) {
+                    cursor.getString(col)?.let { result.add(it) }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error reading claimants for $rawContactId", e)
+        }
+        return result
+    }
+
+    /**
+     * Remove shadow raw contacts that have zero claims.
+     * Returns the number of removed contacts.
+     */
+    fun cleanupUnclaimed(): Int {
+        var removed = 0
+        try {
+            val allShadow = queryShadowContacts()
+            for (sc in allShadow) {
+                if (getClaimants(sc.rawContactId).isEmpty()) {
+                    removeFromShadow(sc.rawContactId)
+                    removed++
+                    Log.i(TAG, "Unclaimed shadow contact removed: ${sc.rawContactId}")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error during unclaimed cleanup", e)
+        }
+        return removed
+    }
+
+    // ── Tags (internal) ─────────────────────────────────────────────────
+
+    internal fun addTag(rawContactId: Long, tag: String): Boolean {
         try {
             val groupId = findOrCreateGroup(tag) ?: return false
             val values = ContentValues().apply {
@@ -243,7 +366,7 @@ class ShadowContactsManager(
         }
     }
 
-    fun removeTag(rawContactId: Long, tag: String): Boolean {
+    internal fun removeTag(rawContactId: Long, tag: String): Boolean {
         try {
             val groupId = findGroupId(tag) ?: return false
             val deleted = cr.delete(
@@ -260,11 +383,10 @@ class ShadowContactsManager(
         }
     }
 
-    // ── Metadata ─────────────────────────────────────────────────────────
+    // ── Metadata (internal) ──────────────────────────────────────────────
 
-    fun setMetadata(rawContactId: Long, key: String, value: String) {
+    internal fun setMetadata(rawContactId: Long, key: String, value: String) {
         try {
-            // Try update first
             val updated = cr.update(
                 ContactsContract.Data.CONTENT_URI,
                 ContentValues().apply {
@@ -276,7 +398,6 @@ class ShadowContactsManager(
                 arrayOf(rawContactId.toString(), ShadowConstants.METADATA_MIMETYPE, key)
             )
             if (updated == 0) {
-                // Insert new
                 cr.insert(
                     ContactsContract.Data.CONTENT_URI,
                     ContentValues().apply {
@@ -292,7 +413,7 @@ class ShadowContactsManager(
         }
     }
 
-    fun getMetadata(rawContactId: Long): Map<String, String> {
+    internal fun getMetadata(rawContactId: Long): Map<String, String> {
         val result = mutableMapOf<String, String>()
         try {
             cr.query(
@@ -316,9 +437,9 @@ class ShadowContactsManager(
         return result
     }
 
-    // ── Groups ───────────────────────────────────────────────────────────
+    // ── Groups (internal) ────────────────────────────────────────────────
 
-    fun findOrCreateGroup(tag: String): Long? {
+    internal fun findOrCreateGroup(tag: String): Long? {
         val existing = findGroupId(tag)
         if (existing != null) return existing
 
@@ -428,6 +549,7 @@ class ShadowContactsManager(
             val emailEntries = mutableListOf<EmailEntry>()
             val tags = mutableListOf<String>()
             val metadata = mutableMapOf<String, String>()
+            val claimants = mutableSetOf<String>()
 
             cr.query(
                 ContactsContract.Data.CONTENT_URI,
@@ -480,7 +602,11 @@ class ShadowContactsManager(
                         ShadowConstants.METADATA_MIMETYPE -> {
                             val key = cursor.getString(1) ?: continue
                             val value = cursor.getString(2) ?: ""
-                            metadata[key] = value
+                            if (key == CLAIM_KEY) {
+                                claimants.add(value)
+                            } else {
+                                metadata[key] = value
+                            }
                         }
                     }
                 }
@@ -515,7 +641,8 @@ class ShadowContactsManager(
                 tags = tags,
                 metadata = metadata,
                 contact = contact,
-                createdAt = metadata["created_at"]?.toLongOrNull()
+                createdAt = metadata["created_at"]?.toLongOrNull(),
+                claimants = claimants
             )
         } catch (e: Exception) {
             Log.e(TAG, "Error loading shadow contact $rawContactId", e)

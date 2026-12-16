@@ -18,6 +18,7 @@ class CompanionManager(
     companion object {
         private const val TAG = "CompanionMgr"
         const val COMPANION_TAG = "hestia.companion"
+        private const val CLAIMANT = "net.meekorah.hestia"
         private val companionJson = Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
@@ -50,8 +51,14 @@ class CompanionManager(
     fun removeCompanion(contactId: String): Boolean {
         val rawContactId = findCompanionRawContactId(contactId) ?: return false
         return try {
-            val uri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawContactId)
-            cr.delete(uri, null, null) > 0
+            val remaining = shadowContactsManager.releaseContact(CLAIMANT, rawContactId)
+            if (remaining == 0) {
+                val uri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawContactId)
+                cr.delete(uri, null, null) > 0
+            } else {
+                Log.i(TAG, "Companion released by $CLAIMANT but $remaining other claims remain")
+                true
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Error removing companion for contact $contactId", e)
             false
@@ -110,7 +117,7 @@ class CompanionManager(
                 }
 
                 if (contact != null) {
-                    shadowContactsManager.addToShadow(contact, "hestia.trash")
+                    shadowContactsManager.addToShadow(contact, "hestia.trash", claimant = CLAIMANT)
                     Log.i(TAG, "Orphaned companion for $contactId moved to trash")
                 }
 
@@ -226,6 +233,7 @@ class CompanionManager(
                 ?: return null
 
             aggregateWithContact(rawContactId, contactId)
+            shadowContactsManager.claimContact(CLAIMANT, rawContactId)
 
             Log.i(TAG, "Companion created for contact $contactId: rawContactId=$rawContactId")
             return rawContactId
