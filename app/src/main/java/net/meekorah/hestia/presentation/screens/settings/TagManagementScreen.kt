@@ -189,7 +189,8 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                                 color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {
                                 FormaText(
-                                    text = "${tagItems.size}",
+                                    text = if (tagItems.size == 1) stringResource(R.string.tags_one_pill)
+                                        else stringResource(R.string.tags_count_pill, tagItems.size),
                                     style = FormaDesign.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = FormaDesign.colorScheme.onPrimaryContainer,

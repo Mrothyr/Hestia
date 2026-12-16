@@ -35,9 +35,9 @@ object WebCommunityDetector {
         context: Context,
         manualCommunities: List<WebCommunity>
     ): List<WebCommunity> {
-        val detected = getDetectedCommunities(context)
+        val builtIn = loadBuiltInCommunities(context)
         val manualPrefixes = manualCommunities.map { it.urlPrefix.lowercase() }.toSet()
-        val unique = detected.filter { it.urlPrefix.lowercase() !in manualPrefixes }
+        val unique = builtIn.filter { it.urlPrefix.lowercase() !in manualPrefixes }
         return manualCommunities + unique
     }
 

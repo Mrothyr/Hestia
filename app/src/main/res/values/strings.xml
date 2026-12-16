@@ -1012,6 +1012,8 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="tags_settings_mode_and">AND</string>
     <string name="tags_settings_mode_or">OR</string>
     <string name="tags_settings_mode_exclusive">Exclusive</string>
+    <string name="tags_count_pill">%1$d tags</string>
+    <string name="tags_one_pill">1 tag</string>
 
     <!-- Contacts count -->
     <string name="contacts_count_pill">%1$d contacts</string>
