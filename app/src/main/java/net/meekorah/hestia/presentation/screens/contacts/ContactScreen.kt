@@ -86,6 +86,8 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import net.meekorah.hestia.domain.label.LabelSource
+import net.meekorah.hestia.domain.label.SourceFilterMode
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.domain.label.ProviderContext
 import net.meekorah.hestia.util.WebCommunityDetector
@@ -99,7 +101,8 @@ import net.meekorah.forma.component.FormaActionButtonStyle
 private data class ContactTag(
     val id: String,
     val displayName: String,
-    val count: Int
+    val count: Int,
+    val source: LabelSource = LabelSource.GROUP
 )
 
 @OptIn(ExperimentalPermissionsApi::class, ExperimentalMaterial3Api::class)
@@ -140,6 +143,7 @@ fun ContactScreenContent(
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
+    val sourceFilterModes = remember(settingsState) { prefs.getSourceFilterModes() }
     var selectedTagIds by remember { mutableStateOf(emptySet<String>()) }
     val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
     LaunchedEffect(tagFilteringEnabled) {
@@ -218,11 +222,29 @@ fun ContactScreenContent(
         }
     }
 
-    val tagFilteredContacts = remember(persistentFiltered, selectedTagIds, contactLabelsMap) {
+    val tagSourceMap = remember(contactLabelsMap) {
+        val map = mutableMapOf<String, LabelSource>()
+        contactLabelsMap.values.forEach { labels ->
+            labels.forEach { label -> map.putIfAbsent(label.id, label.source) }
+        }
+        map as Map<String, LabelSource>
+    }
+
+    val tagFilteredContacts = remember(persistentFiltered, selectedTagIds, contactLabelsMap, sourceFilterModes, tagSourceMap) {
         if (selectedTagIds.isEmpty()) persistentFiltered
-        else persistentFiltered.filter { contact ->
-            val labels = contactLabelsMap[contact.id] ?: emptyList()
-            selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
+        else {
+            val tagsBySource = selectedTagIds.groupBy { tagSourceMap[it] ?: LabelSource.GROUP }
+            persistentFiltered.filter { contact ->
+                val labelIds = (contactLabelsMap[contact.id] ?: emptyList()).map { it.id }.toSet()
+                tagsBySource.all { (source, tagIds) ->
+                    val mode = sourceFilterModes[source] ?: SourceFilterMode.OR
+                    when (mode) {
+                        SourceFilterMode.AND -> tagIds.all { it in labelIds }
+                        SourceFilterMode.OR, SourceFilterMode.EXCLUSIVE -> tagIds.any { it in labelIds }
+                        SourceFilterMode.OFF -> true
+                    }
+                }
+            }
         }
     }
 
@@ -230,30 +252,44 @@ fun ContactScreenContent(
         onDisplayedCountChange?.invoke(tagFilteredContacts.size)
     }
 
-    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds, tagOverrides) {
-        val tagCounts = mutableMapOf<String, Pair<String, Int>>()
+    val selectedSourcesWithExclusive = remember(selectedTagIds, tagSourceMap, sourceFilterModes) {
+        selectedTagIds
+            .mapNotNull { tagSourceMap[it] }
+            .filter { sourceFilterModes[it] == SourceFilterMode.EXCLUSIVE }
+            .toSet()
+    }
+
+    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds, tagOverrides, sourceFilterModes, selectedSourcesWithExclusive) {
+        data class TagInfo(val displayName: String, val source: LabelSource, var count: Int)
+        val tagCounts = mutableMapOf<String, TagInfo>()
         tagFilteredContacts.forEach { contact ->
             labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
                 val existing = tagCounts[label.id]
-                tagCounts[label.id] = Pair(label.displayName, (existing?.second ?: 0) + 1)
+                if (existing != null) existing.count++
+                else tagCounts[label.id] = TagInfo(label.displayName, label.source, 1)
             }
         }
         tagCounts.entries
-            .map { (id, pair) -> ContactTag(id, pair.first, pair.second) }
-            .filter { it.id !in selectedTagIds && it.count >= 2 }
+            .map { (id, info) -> ContactTag(id, info.displayName, info.count, info.source) }
+            .filter { tag ->
+                tag.id !in selectedTagIds &&
+                tag.count >= 2 &&
+                sourceFilterModes[tag.source] != SourceFilterMode.OFF &&
+                tag.source !in selectedSourcesWithExclusive
+            }
             .sortedByDescending { it.count }
     }
 
-    val selectedTags = remember(contacts, selectedTagIds, providerCtx, tagOverrides) {
+    val selectedTags = remember(contacts, selectedTagIds, providerCtx, tagOverrides, tagSourceMap) {
         if (selectedTagIds.isEmpty()) emptyList()
         else {
-            val tagInfo = mutableMapOf<String, String>()
+            val tagInfo = mutableMapOf<String, Pair<String, LabelSource>>()
             contacts.forEach { contact ->
                 labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
-                    if (label.id in selectedTagIds) tagInfo.putIfAbsent(label.id, label.displayName)
+                    if (label.id in selectedTagIds) tagInfo.putIfAbsent(label.id, label.displayName to label.source)
                 }
             }
-            selectedTagIds.mapNotNull { id -> tagInfo[id]?.let { name -> ContactTag(id, name, 0) } }
+            selectedTagIds.mapNotNull { id -> tagInfo[id]?.let { (name, source) -> ContactTag(id, name, 0, source) } }
         }
     }
 
@@ -513,6 +549,8 @@ fun ContactScreenContent(
                 query = query,
                 selectedTagIds = selectedTagIds,
                 contactLabelsMap = contactLabelsMap,
+                sourceFilterModes = sourceFilterModes,
+                tagSourceMap = tagSourceMap,
                 bypassFilters = bypassFilters
             )
             } // end Column
@@ -676,6 +714,8 @@ fun ContactContent(
     query: String = "",
     selectedTagIds: Set<String> = emptySet(),
     contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap(),
+    sourceFilterModes: Map<LabelSource, SourceFilterMode> = emptyMap(),
+    tagSourceMap: Map<String, LabelSource> = emptyMap(),
     bypassFilters: Boolean = false
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
@@ -709,11 +749,21 @@ fun ContactContent(
         }
     }
 
-    val tagFiltered = remember(persistentFilteredCC, selectedTagIds, contactLabelsMap) {
+    val tagFiltered = remember(persistentFilteredCC, selectedTagIds, contactLabelsMap, sourceFilterModes, tagSourceMap) {
         if (selectedTagIds.isEmpty()) persistentFilteredCC
-        else persistentFilteredCC.filter { contact ->
-            val labels = contactLabelsMap[contact.id] ?: emptyList()
-            selectedTagIds.all { tagId -> labels.any { it.id == tagId } }
+        else {
+            val tagsBySource = selectedTagIds.groupBy { tagSourceMap[it] ?: LabelSource.GROUP }
+            persistentFilteredCC.filter { contact ->
+                val labelIds = (contactLabelsMap[contact.id] ?: emptyList()).map { it.id }.toSet()
+                tagsBySource.all { (source, tagIds) ->
+                    val mode = sourceFilterModes[source] ?: SourceFilterMode.OR
+                    when (mode) {
+                        SourceFilterMode.AND -> tagIds.all { it in labelIds }
+                        SourceFilterMode.OR, SourceFilterMode.EXCLUSIVE -> tagIds.any { it in labelIds }
+                        SourceFilterMode.OFF -> true
+                    }
+                }
+            }
         }
     }
 

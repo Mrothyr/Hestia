@@ -1004,6 +1004,14 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="tags_action_hide">Hide</string>
     <string name="tags_action_show">Show</string>
     <string name="tags_action_delete">Delete</string>
+    <string name="tags_settings_title">Tag Settings</string>
+    <string name="tags_settings_filtering">Show tag chips</string>
+    <string name="tags_settings_filtering_supporting">Display filter chips on the contact list</string>
+    <string name="tags_settings_source_modes">Source filter modes</string>
+    <string name="tags_settings_mode_off">Off</string>
+    <string name="tags_settings_mode_and">AND</string>
+    <string name="tags_settings_mode_or">OR</string>
+    <string name="tags_settings_mode_exclusive">Exclusive</string>
 
     <!-- Contacts count -->
     <string name="contacts_count_pill">%1$d contacts</string>

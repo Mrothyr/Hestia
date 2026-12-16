@@ -6,6 +6,10 @@ enum class LabelSource {
     COMMUNITY, MESSENGER, CITY, COUNTRY, ORGANIZATION, ACCOUNT, GROUP
 }
 
+enum class SourceFilterMode {
+    OFF, AND, OR, EXCLUSIVE
+}
+
 @Immutable
 data class SyntheticLabel(
     val id: String,

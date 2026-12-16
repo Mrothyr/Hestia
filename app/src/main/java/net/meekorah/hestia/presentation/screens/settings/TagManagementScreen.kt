@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.ManageAccounts
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -54,10 +55,18 @@ import kotlinx.coroutines.launch
 import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.label.LabelSource
 import net.meekorah.hestia.domain.label.ProviderContext
+import net.meekorah.hestia.domain.label.SourceFilterMode
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.domain.repository.ContactsRepository
 import net.meekorah.forma.component.FormaMenuTopAppBar
+import net.meekorah.forma.component.FormaTopAppBar
+import net.meekorah.forma.component.FormaSurface
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.WebCommunityDetector
@@ -68,7 +77,9 @@ import net.meekorah.forma.component.FormaDialogAction
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaFloatingActionButton
 import net.meekorah.forma.component.FormaListItem
+import net.meekorah.forma.component.FormaSegmentedOptionRow
 import net.meekorah.forma.component.FormaSelectionDialog
+import net.meekorah.forma.component.FormaSwitchListItem
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
@@ -150,16 +161,52 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
         tagItems.groupBy { it.source }
     }
 
+    val sourceFilterModes = remember(settingsState) { prefs.getSourceFilterModes() }
+    val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
+
     // Dialog states
     var renameTarget by remember { mutableStateOf<TagItem?>(null) }
     var deleteTarget by remember { mutableStateOf<TagItem?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showSettingsDialog by remember { mutableStateOf(false) }
 
     FormaScaffold(
         topBar = {
-            FormaMenuTopAppBar(
-                text = stringResource(R.string.tags_title),
-                onBackClick = { navigator.navigateUp() }
+            FormaTopAppBar(
+                titleContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        FormaText(
+                            text = stringResource(R.string.tags_title),
+                            fontWeight = FontWeight.Bold,
+                            style = FormaDesign.typography.titleLarge,
+                            maxLines = 1,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                        if (tagItems.isNotEmpty()) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            FormaSurface(
+                                shape = RoundedCornerShape(50),
+                                color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                            ) {
+                                FormaText(
+                                    text = "${tagItems.size}",
+                                    style = FormaDesign.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = FormaDesign.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                },
+                onBack = { navigator.navigateUp() },
+                actions = {
+                    FormaIconButton(
+                        onClick = { showSettingsDialog = true },
+                        icon = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.tags_settings_title)
+                    )
+                }
             )
         },
         floatingActionButton = {
@@ -237,6 +284,15 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                 }
             }
         }
+    }
+
+    // ── Settings Dialog ────────────────────────────────────────────────
+    if (showSettingsDialog) {
+        TagSettingsDialog(
+            prefs = prefs,
+            tagsBySource = tagsBySource,
+            onDismiss = { showSettingsDialog = false }
+        )
     }
 
     // ── Rename Dialog ───────────────────────────────────────────────────
@@ -491,6 +547,93 @@ private fun TagRow(
         },
         onClick = { showMenu = true }
     )
+}
+
+@Composable
+fun TagSettingsDialog(
+    prefs: PreferenceManager,
+    tagsBySource: Map<LabelSource, List<Any>>,
+    onDismiss: () -> Unit
+) {
+    val settingsState by prefs.settingsChanged.collectAsState()
+    var localFilterEnabled by remember { mutableStateOf(prefs.isTagFilteringEnabled()) }
+    var localModes by remember { mutableStateOf(prefs.getSourceFilterModes()) }
+
+    FormaDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.tags_settings_title),
+        icon = Icons.Outlined.Settings,
+        confirmAction = FormaDialogAction(
+            label = stringResource(R.string.action_save),
+            onClick = {
+                prefs.setTagFilteringEnabled(localFilterEnabled)
+                prefs.setSourceFilterModes(localModes)
+                onDismiss()
+            }
+        ),
+        dismissAction = FormaDialogAction(
+            label = stringResource(R.string.action_cancel),
+            onClick = onDismiss
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FormaSwitchListItem(
+                headline = stringResource(R.string.tags_settings_filtering),
+                supporting = stringResource(R.string.tags_settings_filtering_supporting),
+                checked = localFilterEnabled,
+                onCheckedChange = { localFilterEnabled = it }
+            )
+
+            if (localFilterEnabled) {
+                FormaText(
+                    text = stringResource(R.string.tags_settings_source_modes),
+                    style = FormaDesign.typography.titleSmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                val modeOptions = listOf(
+                    stringResource(R.string.tags_settings_mode_off) to SourceFilterMode.OFF.ordinal,
+                    stringResource(R.string.tags_settings_mode_and) to SourceFilterMode.AND.ordinal,
+                    stringResource(R.string.tags_settings_mode_or) to SourceFilterMode.OR.ordinal,
+                    stringResource(R.string.tags_settings_mode_exclusive) to SourceFilterMode.EXCLUSIVE.ordinal
+                )
+                for (source in LabelSource.entries) {
+                    if (tagsBySource[source].isNullOrEmpty()) continue
+                    val currentMode = localModes[source] ?: SourceFilterMode.OR
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        FormaText(
+                            text = sourceDisplayName(source),
+                            style = FormaDesign.typography.labelMedium,
+                            color = FormaDesign.colorScheme.onSurfaceVariant
+                        )
+                        FormaSegmentedOptionRow(
+                            options = modeOptions,
+                            selectedValue = currentMode.ordinal,
+                            onValueChange = { ordinal ->
+                                val mode = SourceFilterMode.entries[ordinal]
+                                localModes = localModes.toMutableMap().also { it[source] = mode }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun sourceDisplayName(source: LabelSource): String = when (source) {
+    LabelSource.GROUP -> stringResource(R.string.tags_section_groups)
+    LabelSource.MESSENGER -> stringResource(R.string.tags_section_messenger)
+    LabelSource.COMMUNITY -> stringResource(R.string.tags_section_community)
+    LabelSource.CITY -> stringResource(R.string.tags_section_city)
+    LabelSource.COUNTRY -> stringResource(R.string.tags_section_country)
+    LabelSource.ORGANIZATION -> stringResource(R.string.tags_section_organization)
+    LabelSource.ACCOUNT -> stringResource(R.string.tags_section_account)
 }
 
 private fun iconForSource(source: LabelSource): ImageVector = when (source) {

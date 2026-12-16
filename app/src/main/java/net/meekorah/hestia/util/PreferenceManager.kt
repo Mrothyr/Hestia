@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import net.meekorah.hestia.domain.model.SettingsBackupEnvelope
 import net.meekorah.hestia.domain.model.SettingsData
 import net.meekorah.hestia.domain.model.WebCommunity
+import net.meekorah.hestia.domain.label.LabelSource
+import net.meekorah.hestia.domain.label.SourceFilterMode
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -350,6 +352,46 @@ class PreferenceManager(context: Context) {
         setTagOverrides(current)
     }
 
+    // ── Tag source filter modes ─────────────────────────────────────────
+
+    private val defaultSourceFilterModes = mapOf(
+        LabelSource.CITY to SourceFilterMode.OR,
+        LabelSource.COUNTRY to SourceFilterMode.OR,
+        LabelSource.ACCOUNT to SourceFilterMode.OR,
+        LabelSource.COMMUNITY to SourceFilterMode.OR,
+        LabelSource.ORGANIZATION to SourceFilterMode.OR,
+        LabelSource.MESSENGER to SourceFilterMode.OR,
+        LabelSource.GROUP to SourceFilterMode.AND
+    )
+
+    fun getSourceFilterModes(): Map<LabelSource, SourceFilterMode> {
+        val raw = getString(KEY_TAG_SOURCE_FILTER_MODES, null)
+        if (raw.isNullOrBlank()) return defaultSourceFilterModes
+        return try {
+            val stored = Json.decodeFromString<Map<String, String>>(raw)
+            defaultSourceFilterModes.toMutableMap().also { result ->
+                stored.forEach { (key, value) ->
+                    try {
+                        result[LabelSource.valueOf(key)] = SourceFilterMode.valueOf(value)
+                    } catch (_: Exception) {}
+                }
+            }
+        } catch (_: Exception) {
+            defaultSourceFilterModes
+        }
+    }
+
+    fun setSourceFilterModes(modes: Map<LabelSource, SourceFilterMode>) {
+        val serializable = modes.map { (k, v) -> k.name to v.name }.toMap()
+        setString(KEY_TAG_SOURCE_FILTER_MODES, Json.encodeToString(serializable))
+    }
+
+    fun setSourceFilterMode(source: LabelSource, mode: SourceFilterMode) {
+        val current = getSourceFilterModes().toMutableMap()
+        current[source] = mode
+        setSourceFilterModes(current)
+    }
+
     // ── Web Communities ──────────────────────────────────────────────────
 
     fun isShowCommunityScreenName(): Boolean = getBoolean(KEY_SHOW_COMMUNITY_SCREENNAME, false)
@@ -659,6 +701,7 @@ class PreferenceManager(context: Context) {
         const val KEY_LABEL_SYNC_WITHOUT_PREFIX = "label_sync_without_prefix"
         const val KEY_SYNCED_LABEL_NAMES = "synced_label_names"
         const val KEY_TAG_OVERRIDES = "tag_overrides"
+        const val KEY_TAG_SOURCE_FILTER_MODES = "tag_source_filter_modes"
         const val KEY_TAG_FILTERING_ENABLED = "tag_filtering_enabled"
         const val KEY_PERSISTENT_TAG_INCLUDE_IDS = "persistent_tag_include_ids"
         const val KEY_PERSISTENT_TAG_EXCLUDE_IDS = "persistent_tag_exclude_ids"

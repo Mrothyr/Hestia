@@ -61,6 +61,11 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
+import net.meekorah.hestia.domain.label.SyntheticLabelEngine
+import net.meekorah.hestia.domain.label.LabelSource
+import net.meekorah.hestia.domain.label.ProviderContext
+import net.meekorah.hestia.util.WebCommunityDetector
+import androidx.compose.material.icons.outlined.Sell
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Destination<RootGraph>
@@ -71,6 +76,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val prefs = koinInject<PreferenceManager>()
     val contactsVM: ContactsViewModel = koinActivityViewModel()
+    val labelEngine = koinInject<SyntheticLabelEngine>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val listState = rememberLazyListState()
     val appInfo = remember { getAppVersion(context) }
@@ -111,9 +117,23 @@ fun SettingsScreen(
         prefs.getDefaultStartTab()
     }
 
+    val contacts by contactsVM.filteredContacts.collectAsState()
+    val webCommunities = remember(settingsState) { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
+    val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
+    val tagsBySource = remember(contacts, providerCtx) {
+        val counts = mutableMapOf<LabelSource, MutableList<String>>()
+        contacts.forEach { contact ->
+            labelEngine.computeLabelsForContact(contact, providerCtx).forEach { label ->
+                counts.getOrPut(label.source) { mutableListOf() }.add(label.id)
+            }
+        }
+        counts.mapValues { (_, ids) -> ids.distinct() }
+    }
+
     var showSortOrderDialog by remember { mutableStateOf(false) }
     var showDisplayOrderDialog by remember { mutableStateOf(false) }
     var showLabelGroupCleanupDialog by remember { mutableStateOf(false) }
+    var showTagSettingsDialog by remember { mutableStateOf(false) }
     var showSocialAppsDisplayDialog by remember { mutableStateOf(false) }
     var showStartTabDialog by remember { mutableStateOf(false) }
 
@@ -229,6 +249,14 @@ fun SettingsScreen(
                             supporting = modeLabels.getOrElse(socialAppsDisplayMode) { modeLabels[0] },
                             leadingIcon = Icons.Outlined.Apps,
                             onClick = { showSocialAppsDisplayDialog = true }
+                        )
+                    }
+                    item {
+                        FormaListItem(
+                            headline = stringResource(R.string.tags_settings_title),
+                            supporting = stringResource(R.string.tags_settings_filtering_supporting),
+                            leadingIcon = Icons.Outlined.Sell,
+                            onClick = { showTagSettingsDialog = true }
                         )
                     }
                     item {
@@ -443,6 +471,15 @@ fun SettingsScreen(
             },
             icon = Icons.Outlined.Home,
             isSelected = { it == tabOptions[startTab] }
+        )
+    }
+
+    // ── Tag Settings Dialog ────────────────────────────────────────────
+    if (showTagSettingsDialog) {
+        TagSettingsDialog(
+            prefs = prefs,
+            tagsBySource = tagsBySource,
+            onDismiss = { showTagSettingsDialog = false }
         )
     }
 
