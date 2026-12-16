@@ -6,6 +6,8 @@ import net.meekorah.forma.shape.formaCornerDp
 
 import androidx.compose.material.icons.outlined.MergeType
 import net.meekorah.forma.component.FormaCircleBadge
+import net.meekorah.hestia.data.shadow.ConnectorRegistry
+import androidx.compose.material.icons.outlined.Shield
 import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaFloatingActionButton
 import net.meekorah.forma.component.FormaScaffold
@@ -1241,6 +1243,20 @@ fun ContactGridCard(
                             contentDescription = null,
                             tint = FormaDesign.colorScheme.onPrimary,
                             modifier = Modifier.size(16.dp)
+                        )
+                    }
+                } else if (ConnectorRegistry.needsCompanion(contact.accountType)) {
+                    FormaCircleBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd),
+                        size = 18.dp,
+                        color = FormaDesign.colorScheme.tertiaryContainer
+                    ) {
+                        FormaIcon(
+                            Icons.Outlined.Shield,
+                            contentDescription = null,
+                            tint = FormaDesign.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(12.dp)
                         )
                     }
                 }

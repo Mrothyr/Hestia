@@ -92,6 +92,8 @@ import com.ramcosta.composedestinations.generated.destinations.ContactSelectionS
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import net.meekorah.hestia.domain.repository.ContactsRepository
+import net.meekorah.hestia.data.shadow.ConnectorRegistry
+import androidx.compose.material.icons.outlined.Shield
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
@@ -664,6 +666,32 @@ fun ContactDetailsScreen(
                                     style = FormaDesign.typography.bodyMedium,
                                     color = FormaDesign.colorScheme.onSurfaceVariant
                                 )
+                            }
+                            if (fullContact != null && ConnectorRegistry.needsCompanion(fullContact!!.accountType)) {
+                                Spacer(modifier = Modifier.height(6.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                    modifier = Modifier
+                                        .background(
+                                            color = FormaDesign.colorScheme.tertiaryContainer,
+                                            shape = RoundedCornerShape(12.dp)
+                                        )
+                                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                                ) {
+                                    FormaIcon(
+                                        Icons.Outlined.Shield,
+                                        contentDescription = null,
+                                        tint = FormaDesign.colorScheme.onTertiaryContainer,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    FormaText(
+                                        text = stringResource(R.string.companion_shadow_backed),
+                                        style = FormaDesign.typography.labelSmall,
+                                        color = FormaDesign.colorScheme.onTertiaryContainer
+                                    )
+                                }
                             }
                         }
                     }

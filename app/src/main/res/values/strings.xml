@@ -1054,4 +1054,6 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="contact_tags_create_new">Create new tag</string>
     <string name="contact_tags_new_placeholder">Tag name</string>
 
+    <string name="companion_shadow_backed">Shadow-backed</string>
+
 </resources>
