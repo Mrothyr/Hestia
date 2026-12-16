@@ -107,10 +107,17 @@ private data class EditableEmail(
 
 private data class EditableAddress(
     val id: Long = System.nanoTime() + (0..9999).random(),
-    val address: String,
+    val street: String = "",
+    val city: String = "",
+    val postcode: String = "",
+    val country: String = "",
     val type: Int = ContactsContract.CommonDataKinds.StructuredPostal.TYPE_HOME,
     val label: String? = null
-)
+) {
+    val address: String get() = listOf(street, postcode, city, country)
+        .filter { it.isNotBlank() }.joinToString(", ")
+    val isEmpty: Boolean get() = street.isBlank() && city.isBlank() && postcode.isBlank() && country.isBlank()
+}
 
 private data class EditableEvent(
     val id: Long = System.nanoTime() + (0..9999).random(),
@@ -181,7 +188,7 @@ fun ContactEditScreen(
         )
     }
     val emails = remember { mutableStateListOf(EditableEmail(address = "")) }
-    val addresses = remember { mutableStateListOf(EditableAddress(address = "")) }
+    val addresses = remember { mutableStateListOf(EditableAddress()) }
     val events = remember { mutableStateListOf(EditableEvent(date = "")) }
     val organizations = remember { mutableStateListOf(EditableOrganization(company = "")) }
     val websites = remember { mutableStateListOf(EditableWebsite(url = "")) }
@@ -263,12 +270,19 @@ fun ContactEditScreen(
                 addresses.clear()
                 if (existing.addressEntries.isNotEmpty()) {
                     addresses.addAll(existing.addressEntries.map {
-                        EditableAddress(address = it.address, type = it.type, label = it.label)
+                        EditableAddress(
+                            street = it.street ?: "",
+                            city = it.city ?: "",
+                            postcode = it.postcode ?: "",
+                            country = it.country ?: "",
+                            type = it.type,
+                            label = it.label
+                        )
                     })
                 } else if (existing.addresses.isNotEmpty()) {
-                    addresses.addAll(existing.addresses.map { EditableAddress(address = it) })
+                    addresses.addAll(existing.addresses.map { EditableAddress(street = it) })
                 } else {
-                    addresses.add(EditableAddress(address = ""))
+                    addresses.add(EditableAddress())
                 }
 
                 events.clear()
@@ -381,12 +395,18 @@ fun ContactEditScreen(
                                 val savedEmails = emails.filter { it.address.isNotBlank() }.map {
                                     EmailEntry(address = it.address.trim(), type = it.type, label = it.label)
                                 }
-                                val savedAddresses = addresses.map { it.address.trim() }.filter { it.isNotBlank() }
-                                val savedAddressEntries = addresses.filter { it.address.isNotBlank() }.map {
+                                val savedAddressEntries = addresses.filter { !it.isEmpty }.map {
                                     net.meekorah.hestia.domain.model.PostalAddressEntry(
-                                        address = it.address.trim(), type = it.type, label = it.label
+                                        address = it.address,
+                                        type = it.type,
+                                        label = it.label,
+                                        street = it.street.trim().ifBlank { null },
+                                        city = it.city.trim().ifBlank { null },
+                                        postcode = it.postcode.trim().ifBlank { null },
+                                        country = it.country.trim().ifBlank { null }
                                     )
                                 }
+                                val savedAddresses = savedAddressEntries.map { it.address }
                                 val savedEvents = events.filter { it.date.isNotBlank() }.map {
                                     net.meekorah.hestia.domain.model.ContactEvent(type = it.type, label = it.label, date = it.date.trim())
                                 }
@@ -916,22 +936,23 @@ fun ContactEditScreen(
                     addresses.forEachIndexed { index, addr ->
                         key(addr.id) {
                             FormaGroupedItem(index = index, total = total) {
-                                HestiaSegmentedTypedField(
-                                    value = addr.address,
-                                    onValueChange = { addresses[index] = addresses[index].copy(address = it) },
-                                    label = "${stringResource(R.string.label_address)} ${index + 1}",
-                                    icon = Icons.Outlined.LocationOn,
-                                    indexBadge = index + 1,
+                                HestiaStructuredAddressField(
+                                    address = addr,
+                                    index = index,
+                                    onStreetChange = { addresses[index] = addresses[index].copy(street = it) },
+                                    onPostcodeChange = { addresses[index] = addresses[index].copy(postcode = it) },
+                                    onCityChange = { addresses[index] = addresses[index].copy(city = it) },
+                                    onCountryChange = { addresses[index] = addresses[index].copy(country = it) },
                                     typeValue = addr.type,
                                     typeOptions = ContactTypeLabels.postalAddressTypeOptions,
                                     typeLabel = { ContactTypeLabels.postalAddressTypeLabel(context, it, addr.label) },
                                     onTypeChange = { addresses[index] = addresses[index].copy(type = it) },
-                                    onDelete = if (addresses.size > 1 || addr.address.isNotBlank()) {
+                                    onDelete = if (addresses.size > 1 || !addr.isEmpty) {
                                         {
                                             if (addresses.size > 1) {
                                                 addresses.removeAt(index)
                                             } else {
-                                                addresses[0] = EditableAddress(address = "")
+                                                addresses[0] = EditableAddress()
                                             }
                                         }
                                     } else null
@@ -944,7 +965,7 @@ fun ContactEditScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { addresses.add(EditableAddress(address = "")) }
+                                    .clickable { addresses.add(EditableAddress()) }
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1398,174 +1419,27 @@ fun HestiaSegmentedTypedField(
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val coroutineScope = rememberCoroutineScope()
 
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 8.dp)
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            FormaTextField(
-                value = value,
-                onValueChange = onValueChange,
-                label = label,
-                modifier = Modifier
-                    .weight(1f)
-                    .bringIntoViewRequester(bringIntoViewRequester)
-                    .onFocusEvent { focusState ->
-                        if (focusState.isFocused) {
-                            coroutineScope.launch {
-                                bringIntoViewRequester.bringIntoView()
-                            }
-                        }
-                    },
-                leadingContent = {
-                    Box(
-                        modifier = Modifier.size(36.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        FormaCircleBadge(
-                            size = 30.dp,
-                            color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                            contentColor = FormaDesign.colorScheme.onPrimaryContainer
-                        ) {
-                            if (indexBadge != null) {
-                                FormaText(
-                                    text = "$indexBadge",
-                                    style = FormaDesign.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold,
-                                    color = FormaDesign.colorScheme.primary
-                                )
-                            } else {
-                                FormaIcon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    tint = FormaDesign.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+        FormaTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = label,
+            modifier = Modifier
+                .weight(1f)
+                .bringIntoViewRequester(bringIntoViewRequester)
+                .onFocusEvent { focusState ->
+                    if (focusState.isFocused) {
+                        coroutineScope.launch {
+                            bringIntoViewRequester.bringIntoView()
                         }
                     }
                 },
-                trailingIcon = if (value.isNotEmpty()) {
-                    {
-                        FormaIconButton(
-                            onClick = { onValueChange("") },
-                            icon = Icons.Default.Close,
-                            modifier = Modifier.size(32.dp),
-                            contentDescription = stringResource(R.string.action_clear),
-                            contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            iconSize = 18.dp
-                        )
-                    }
-                } else null,
-                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-                singleLine = true,
-                embedded = true
-            )
-
-            if (onDelete != null) {
-                FormaIconButton(
-                    onClick = onDelete,
-                    icon = Icons.Default.RemoveCircleOutline,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(40.dp),
-                    contentDescription = stringResource(R.string.action_delete),
-                    contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
-                    iconSize = 22.dp
-                )
-            }
-        }
-
-        Box(modifier = Modifier.padding(start = 52.dp, top = 2.dp)) {
-            FormaSurface(
-                onClick = { showTypeMenu = true },
-                shape = RoundedCornerShape(12.dp),
-                color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-                border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FormaIcon(
-                        imageVector = Icons.Default.Sell,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = FormaDesign.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    FormaText(
-                        text = typeLabel(typeValue),
-                        style = FormaDesign.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = FormaDesign.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    FormaIcon(
-                        Icons.Default.ArrowDropDown,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = FormaDesign.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            FormaDropdownMenu(
-                expanded = showTypeMenu,
-                onDismissRequest = { showTypeMenu = false }
-            ) {
-                typeOptions.forEach { option ->
-                    FormaDropdownMenuItem(
-                        text = { FormaText(typeLabel(option)) },
-                        onClick = {
-                            onTypeChange(option)
-                            showTypeMenu = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HestiaSegmentedDateField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    icon: ImageVector,
-    typeValue: Int,
-    typeOptions: List<Int>,
-    typeLabel: (Int) -> String,
-    onTypeChange: (Int) -> Unit,
-    indexBadge: Int? = null,
-    onDelete: (() -> Unit)? = null
-) {
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTypeMenu by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 8.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { showDatePicker = true }
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            leadingContent = {
                 Box(
                     modifier = Modifier.size(36.dp),
                     contentAlignment = Alignment.Center
@@ -1592,32 +1466,9 @@ fun HestiaSegmentedDateField(
                         }
                     }
                 }
-
-                Spacer(Modifier.width(12.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    FormaText(
-                        text = label,
-                        style = FormaDesign.typography.labelSmall,
-                        color = FormaDesign.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(2.dp))
-                    if (value.isNotBlank()) {
-                        FormaText(
-                            text = value,
-                            style = FormaDesign.typography.bodyLarge,
-                            color = FormaDesign.colorScheme.onSurface
-                        )
-                    } else {
-                        FormaText(
-                            text = stringResource(R.string.contact_edit_select_date),
-                            style = FormaDesign.typography.bodyLarge,
-                            color = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
-                }
-
-                if (value.isNotEmpty()) {
+            },
+            trailingIcon = if (value.isNotEmpty()) {
+                {
                     FormaIconButton(
                         onClick = { onValueChange("") },
                         icon = Icons.Default.Close,
@@ -1627,23 +1478,13 @@ fun HestiaSegmentedDateField(
                         iconSize = 18.dp
                     )
                 }
-            }
+            } else null,
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+            singleLine = true,
+            embedded = true
+        )
 
-            if (onDelete != null) {
-                FormaIconButton(
-                    onClick = onDelete,
-                    icon = Icons.Default.RemoveCircleOutline,
-                    modifier = Modifier
-                        .padding(end = 4.dp)
-                        .size(40.dp),
-                    contentDescription = stringResource(R.string.action_delete),
-                    contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
-                    iconSize = 22.dp
-                )
-            }
-        }
-
-        Box(modifier = Modifier.padding(start = 52.dp, top = 2.dp)) {
+        Box {
             FormaSurface(
                 onClick = { showTypeMenu = true },
                 shape = RoundedCornerShape(12.dp),
@@ -1651,27 +1492,19 @@ fun HestiaSegmentedDateField(
                 border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    FormaIcon(
-                        imageVector = Icons.Default.Sell,
-                        contentDescription = null,
-                        modifier = Modifier.size(14.dp),
-                        tint = FormaDesign.colorScheme.primary
-                    )
-                    Spacer(Modifier.width(6.dp))
                     FormaText(
                         text = typeLabel(typeValue),
-                        style = FormaDesign.typography.labelMedium,
+                        style = FormaDesign.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = FormaDesign.colorScheme.onSurface
                     )
-                    Spacer(Modifier.width(4.dp))
                     FormaIcon(
                         Icons.Default.ArrowDropDown,
                         contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(14.dp),
                         tint = FormaDesign.colorScheme.onSurfaceVariant
                     )
                 }
@@ -1691,6 +1524,317 @@ fun HestiaSegmentedDateField(
                     )
                 }
             }
+        }
+
+        if (onDelete != null) {
+            FormaIconButton(
+                onClick = onDelete,
+                icon = Icons.Default.RemoveCircleOutline,
+                modifier = Modifier
+                    .padding(start = 2.dp)
+                    .size(36.dp),
+                contentDescription = stringResource(R.string.action_delete),
+                contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
+                iconSize = 20.dp
+            )
+        }
+    }
+}
+
+@Composable
+private fun HestiaStructuredAddressField(
+    address: EditableAddress,
+    index: Int,
+    onStreetChange: (String) -> Unit,
+    onPostcodeChange: (String) -> Unit,
+    onCityChange: (String) -> Unit,
+    onCountryChange: (String) -> Unit,
+    typeValue: Int,
+    typeOptions: List<Int>,
+    typeLabel: (Int) -> String,
+    onTypeChange: (Int) -> Unit,
+    onDelete: (() -> Unit)? = null
+) {
+    var showTypeMenu by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .size(36.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                FormaCircleBadge(
+                    size = 30.dp,
+                    color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                    contentColor = FormaDesign.colorScheme.onPrimaryContainer
+                ) {
+                    FormaText(
+                        text = "${index + 1}",
+                        style = FormaDesign.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = FormaDesign.colorScheme.primary
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            FormaText(
+                text = "${stringResource(R.string.label_address)} ${index + 1}",
+                style = FormaDesign.typography.titleSmall,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            Box {
+                FormaSurface(
+                    onClick = { showTypeMenu = true },
+                    shape = RoundedCornerShape(12.dp),
+                    color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FormaText(
+                            text = typeLabel(typeValue),
+                            style = FormaDesign.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = FormaDesign.colorScheme.onSurface
+                        )
+                        FormaIcon(
+                            Icons.Default.ArrowDropDown,
+                            contentDescription = null,
+                            modifier = Modifier.size(14.dp),
+                            tint = FormaDesign.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                FormaDropdownMenu(
+                    expanded = showTypeMenu,
+                    onDismissRequest = { showTypeMenu = false }
+                ) {
+                    typeOptions.forEach { option ->
+                        FormaDropdownMenuItem(
+                            text = { FormaText(typeLabel(option)) },
+                            onClick = {
+                                onTypeChange(option)
+                                showTypeMenu = false
+                            }
+                        )
+                    }
+                }
+            }
+            if (onDelete != null) {
+                FormaIconButton(
+                    onClick = onDelete,
+                    icon = Icons.Default.RemoveCircleOutline,
+                    modifier = Modifier
+                        .padding(start = 2.dp)
+                        .size(36.dp),
+                    contentDescription = stringResource(R.string.action_delete),
+                    contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
+                    iconSize = 20.dp
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier.padding(start = 52.dp, end = 8.dp, top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            FormaTextField(
+                value = address.street,
+                onValueChange = onStreetChange,
+                label = stringResource(R.string.contact_edit_address_street),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                embedded = true
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FormaTextField(
+                    value = address.postcode,
+                    onValueChange = onPostcodeChange,
+                    label = stringResource(R.string.contact_edit_address_postcode),
+                    modifier = Modifier.weight(0.35f),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    embedded = true
+                )
+                FormaTextField(
+                    value = address.city,
+                    onValueChange = onCityChange,
+                    label = stringResource(R.string.contact_edit_address_city),
+                    modifier = Modifier.weight(0.65f),
+                    singleLine = true,
+                    embedded = true
+                )
+            }
+            FormaTextField(
+                value = address.country,
+                onValueChange = onCountryChange,
+                label = stringResource(R.string.contact_edit_address_country),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                embedded = true
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HestiaSegmentedDateField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    icon: ImageVector,
+    typeValue: Int,
+    typeOptions: List<Int>,
+    typeLabel: (Int) -> String,
+    onTypeChange: (Int) -> Unit,
+    indexBadge: Int? = null,
+    onDelete: (() -> Unit)? = null
+) {
+    var showDatePicker by remember { mutableStateOf(false) }
+    var showTypeMenu by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { showDatePicker = true }
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier.size(36.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                FormaCircleBadge(
+                    size = 30.dp,
+                    color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                    contentColor = FormaDesign.colorScheme.onPrimaryContainer
+                ) {
+                    if (indexBadge != null) {
+                        FormaText(
+                            text = "$indexBadge",
+                            style = FormaDesign.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = FormaDesign.colorScheme.primary
+                        )
+                    } else {
+                        FormaIcon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = FormaDesign.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                FormaText(
+                    text = label,
+                    style = FormaDesign.typography.labelSmall,
+                    color = FormaDesign.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(2.dp))
+                if (value.isNotBlank()) {
+                    FormaText(
+                        text = value,
+                        style = FormaDesign.typography.bodyLarge,
+                        color = FormaDesign.colorScheme.onSurface
+                    )
+                } else {
+                    FormaText(
+                        text = stringResource(R.string.contact_edit_select_date),
+                        style = FormaDesign.typography.bodyLarge,
+                        color = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    )
+                }
+            }
+
+            if (value.isNotEmpty()) {
+                FormaIconButton(
+                    onClick = { onValueChange("") },
+                    icon = Icons.Default.Close,
+                    modifier = Modifier.size(32.dp),
+                    contentDescription = stringResource(R.string.action_clear),
+                    contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    iconSize = 18.dp
+                )
+            }
+        }
+
+        Box {
+            FormaSurface(
+                onClick = { showTypeMenu = true },
+                shape = RoundedCornerShape(12.dp),
+                color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FormaText(
+                        text = typeLabel(typeValue),
+                        style = FormaDesign.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = FormaDesign.colorScheme.onSurface
+                    )
+                    FormaIcon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = FormaDesign.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            FormaDropdownMenu(
+                expanded = showTypeMenu,
+                onDismissRequest = { showTypeMenu = false }
+            ) {
+                typeOptions.forEach { option ->
+                    FormaDropdownMenuItem(
+                        text = { FormaText(typeLabel(option)) },
+                        onClick = {
+                            onTypeChange(option)
+                            showTypeMenu = false
+                        }
+                    )
+                }
+            }
+        }
+
+        if (onDelete != null) {
+            FormaIconButton(
+                onClick = onDelete,
+                icon = Icons.Default.RemoveCircleOutline,
+                modifier = Modifier
+                    .padding(start = 2.dp)
+                    .size(36.dp),
+                contentDescription = stringResource(R.string.action_delete),
+                contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
+                iconSize = 20.dp
+            )
         }
     }
 
