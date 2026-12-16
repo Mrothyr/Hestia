@@ -50,6 +50,7 @@ import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.WebCommunityDetector
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import java.util.concurrent.Executors
@@ -141,7 +142,7 @@ private fun ContactFilterHubContent(navigator: DestinationsNavigator) {
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
     val includeIds = remember(settingsState) { prefs.getPersistentTagIncludeIds() }
     val excludeIds = remember(settingsState) { prefs.getPersistentTagExcludeIds() }
-    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val webCommunities = remember(settingsState) { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
 

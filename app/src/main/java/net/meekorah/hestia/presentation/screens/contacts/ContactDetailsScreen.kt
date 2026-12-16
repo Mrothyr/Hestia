@@ -300,7 +300,7 @@ fun ContactDetailsScreen(
     val linkedSocialIds = remember(fullContact) {
         fullContact?.let { SocialUtils.getLinkedSocialIds(it) } ?: emptySet()
     }
-    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val webCommunities = remember(settingsState) { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
     val showCommunityScreenName = remember(settingsState) { prefs.isShowCommunityScreenName() }
     val matchedCommunities = remember(fullContact, webCommunities) {
         val fc = fullContact ?: return@remember emptyList()

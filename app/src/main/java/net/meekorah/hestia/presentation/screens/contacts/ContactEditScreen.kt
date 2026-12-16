@@ -92,6 +92,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.WebCommunityDetector
 import net.meekorah.hestia.util.WebCommunityUtils
 
 private data class EditablePhone(
@@ -170,7 +171,7 @@ fun ContactEditScreen(
     val prefs = koinInject<PreferenceManager>()
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val context = LocalContext.current
-    val webCommunities = remember { prefs.getWebCommunities() }
+    val webCommunities = remember { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
 
     // Device profile: no account choice, no merge/delete, saved via the profile path
     val profileMode = isOwnProfile ||

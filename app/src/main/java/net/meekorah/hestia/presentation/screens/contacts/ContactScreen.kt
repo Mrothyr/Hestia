@@ -88,6 +88,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.domain.label.ProviderContext
+import net.meekorah.hestia.util.WebCommunityDetector
 import net.meekorah.hestia.domain.label.SyntheticLabel
 import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaFilterChip
@@ -134,7 +135,8 @@ fun ContactScreenContent(
     var viewMode by rememberSaveable { mutableIntStateOf(if (prefs.getContactsViewMode() >= 2) 1 else 0) }
     val labelEngine = koinInject<SyntheticLabelEngine>()
     val settingsState by prefs.settingsChanged.collectAsState()
-    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val context = LocalContext.current
+    val webCommunities = remember(settingsState) { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }

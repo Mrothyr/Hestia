@@ -1,0 +1,16 @@
+[
+  { "name": "Instagram",  "urlPrefix": "https://www.instagram.com/" },
+  { "name": "Facebook",   "urlPrefix": "https://www.facebook.com/" },
+  { "name": "X (Twitter)", "urlPrefix": "https://x.com/" },
+  { "name": "GitHub",     "urlPrefix": "https://github.com/" },
+  { "name": "LinkedIn",   "urlPrefix": "https://www.linkedin.com/in/" },
+  { "name": "TikTok",     "urlPrefix": "https://www.tiktok.com/@" },
+  { "name": "YouTube",    "urlPrefix": "https://www.youtube.com/@" },
+  { "name": "Reddit",     "urlPrefix": "https://www.reddit.com/u/" },
+  { "name": "Bluesky",    "urlPrefix": "https://bsky.app/profile/" },
+  { "name": "Threads",    "urlPrefix": "https://www.threads.net/@" },
+  { "name": "Telegram",   "urlPrefix": "https://t.me/" },
+  { "name": "Twitch",     "urlPrefix": "https://www.twitch.tv/" },
+  { "name": "Pinterest",  "urlPrefix": "https://www.pinterest.com/" },
+  { "name": "Snapchat",   "urlPrefix": "https://www.snapchat.com/add/" }
+]

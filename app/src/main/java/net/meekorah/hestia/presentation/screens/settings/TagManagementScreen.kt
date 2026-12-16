@@ -60,6 +60,7 @@ import net.meekorah.hestia.domain.repository.ContactsRepository
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.WebCommunityDetector
 import net.meekorah.hestia.util.TagOverride
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
@@ -97,7 +98,7 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
 
     val settingsState by prefs.settingsChanged.collectAsState()
     val contacts by contactsVM.filteredContacts.collectAsState()
-    val webCommunities = remember(settingsState) { prefs.getWebCommunities() }
+    val webCommunities = remember(settingsState) { WebCommunityDetector.getAllCommunities(context, prefs.getWebCommunities()) }
     val providerCtx = remember(webCommunities) { ProviderContext(webCommunities) }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
 
