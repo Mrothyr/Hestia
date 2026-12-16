@@ -139,6 +139,7 @@ fun ContactScreenContent(
     val tagFilteringEnabled = remember(settingsState) { prefs.isTagFilteringEnabled() }
     val tagOverrides = remember(settingsState) { prefs.getTagOverrides() }
     var selectedTagIds by remember { mutableStateOf(emptySet<String>()) }
+    val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
     LaunchedEffect(tagFilteringEnabled) {
         if (!tagFilteringEnabled) selectedTagIds = emptySet()
     }
@@ -370,6 +371,31 @@ fun ContactScreenContent(
                                     stringResource(R.string.contacts_view_grid)
                                 else
                                     stringResource(R.string.contacts_view_list),
+                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
+                                iconSize = 18.dp,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            FormaTonalIconButton(
+                                onClick = { navigator.navigate(ContactManagementScreenDestination) },
+                                icon = Icons.Outlined.MergeType,
+                                contentDescription = stringResource(R.string.settings_contact_management_headline),
+                                containerColor = if (duplicateGroups.isNotEmpty())
+                                    FormaDesign.colorScheme.errorContainer
+                                else
+                                    FormaDesign.colorScheme.surfaceContainerHigh,
+                                contentColor = if (duplicateGroups.isNotEmpty())
+                                    FormaDesign.colorScheme.onErrorContainer
+                                else
+                                    FormaDesign.colorScheme.onSurfaceVariant,
+                                iconSize = 18.dp,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            FormaTonalIconButton(
+                                onClick = { navigator.navigate(TagManagementScreenDestination) },
+                                icon = Icons.Outlined.Sell,
+                                contentDescription = stringResource(R.string.settings_tag_management),
                                 containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(36.dp)
