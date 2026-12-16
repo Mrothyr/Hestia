@@ -52,5 +52,5 @@ val appModule = module {
     single { OwnProfileManager(androidContext(), get(), get()) }
     single { LabelGroupSyncManager(androidContext(), get(), get(), get()) }
     viewModel { ContactsViewModel(get(), get(), androidContext(), get(), get(), get(), get()) }
-    viewModel { BackupViewModel(get(), get(), get()) }
+    viewModel { BackupViewModel(get(), get(), get(), get<CompanionManager>()) }
 }

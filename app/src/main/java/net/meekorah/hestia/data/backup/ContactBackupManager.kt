@@ -5,7 +5,16 @@ import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
+import android.provider.ContactsContract.CommonDataKinds
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.domain.model.PhoneNumberEntry
+import net.meekorah.hestia.domain.model.EmailEntry
+import net.meekorah.hestia.domain.model.PostalAddressEntry
+import net.meekorah.hestia.domain.model.WebsiteEntry
+import net.meekorah.hestia.domain.model.RelationEntry
+import net.meekorah.hestia.domain.model.OrganizationEntry
+import net.meekorah.hestia.domain.model.ContactEvent
+import android.util.Base64
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.security.SecureRandom
@@ -132,30 +141,117 @@ class ContactBackupManager(
     private fun buildVCard(contacts: List<Contact>): String = buildString {
         contacts.forEach { contact ->
             append("BEGIN:VCARD\nVERSION:3.0\n")
-            append("FN:${contact.name}\n")
-            contact.phoneNumbers.forEach { append("TEL;TYPE=CELL:$it\n") }
-            contact.emails.forEach { append("EMAIL;TYPE=INTERNET:$it\n") }
-            contact.addresses.forEach { append("ADR:;;${it.replace("\n", "\\n")}\n") }
-            if (!contact.nickname.isNullOrBlank()) append("NICKNAME:${contact.nickname}\n")
-            contact.organizations.filter { it.company.isNotBlank() }.forEach {
-                append("ORG:${it.company}\n")
-                if (!it.title.isNullOrBlank()) append("TITLE:${it.title}\n")
+            append("FN:${escVCard(contact.name)}\n")
+            append("N:${escVCard(contact.familyName ?: "")};${escVCard(contact.givenName ?: "")};${escVCard(contact.middleName ?: "")};${escVCard(contact.prefix ?: "")};${escVCard(contact.suffix ?: "")}\n")
+            if (!contact.nickname.isNullOrBlank()) append("NICKNAME:${escVCard(contact.nickname)}\n")
+
+            val phones = if (contact.phones.isNotEmpty()) contact.phones
+                else contact.phoneNumbers.map { PhoneNumberEntry(it) }
+            phones.forEach { append("TEL;TYPE=${phoneTypeLabel(it.type)}:${it.number}\n") }
+
+            val emails = if (contact.emailEntries.isNotEmpty()) contact.emailEntries
+                else contact.emails.map { EmailEntry(it) }
+            emails.forEach { append("EMAIL;TYPE=${emailTypeLabel(it.type)}:${it.address}\n") }
+
+            val addresses = if (contact.addressEntries.isNotEmpty()) contact.addressEntries
+                else contact.addresses.map { PostalAddressEntry(it) }
+            addresses.forEach { a ->
+                val street = escVCard(a.street ?: "")
+                val city = escVCard(a.city ?: "")
+                val region = escVCard(a.region ?: "")
+                val postcode = escVCard(a.postcode ?: "")
+                val country = escVCard(a.country ?: "")
+                append("ADR;TYPE=${addrTypeLabel(a.type)}:;;$street;$city;$region;$postcode;$country\n")
             }
+
+            contact.organizations.filter { it.company.isNotBlank() }.forEach {
+                append("ORG:${escVCard(it.company)}")
+                if (!it.department.isNullOrBlank()) append(";${escVCard(it.department)}")
+                append("\n")
+                if (!it.title.isNullOrBlank()) append("TITLE:${escVCard(it.title)}\n")
+            }
+
             contact.websites.filter { it.url.isNotBlank() }.forEach { append("URL:${it.url}\n") }
+
+            contact.relations.filter { it.name.isNotBlank() }.forEach {
+                append("X-HESTIA-RELATION;TYPE=${relationTypeLabel(it.type)}:${escVCard(it.name)}\n")
+            }
+
             contact.events.forEach {
                 if (it.date.isNotBlank()) {
                     when (it.type) {
-                        android.provider.ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY -> append("BDAY:${it.date}\n")
-                        android.provider.ContactsContract.CommonDataKinds.Event.TYPE_ANNIVERSARY -> append("ANNIVERSARY:${it.date}\n")
+                        CommonDataKinds.Event.TYPE_BIRTHDAY -> append("BDAY:${it.date}\n")
+                        CommonDataKinds.Event.TYPE_ANNIVERSARY -> append("ANNIVERSARY:${it.date}\n")
+                        else -> append("X-HESTIA-EVENT;TYPE=${it.type}:${it.date}\n")
                     }
                 }
             }
-            if (!contact.notes.isNullOrBlank()) append("NOTE:${contact.notes.replace("\n", "\\n")}\n")
-            companionManager?.getCompanionContact(contact.id)?.let {
+
+            contact.groups.filter { it.isNotBlank() }.forEach {
+                append("CATEGORIES:${escVCard(it)}\n")
+            }
+
+            if (!contact.notes.isNullOrBlank()) append("NOTE:${escVCard(contact.notes).replace("\n", "\\n")}\n")
+            if (contact.isFavorite) append("X-HESTIA-FAVORITE:true\n")
+
+            companionManager?.getCompanionContact(contact.id)?.let { companionContact ->
                 append("X-HESTIA-COMPANION:true\n")
+                try {
+                    val json = kotlinx.serialization.json.Json.encodeToString(Contact.serializer(), companionContact)
+                    val b64 = Base64.encodeToString(json.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
+                    append("X-HESTIA-COMPANION-DATA;ENCODING=b:$b64\n")
+                } catch (_: Exception) { }
             }
             append("END:VCARD\n")
         }
+    }
+
+    private fun escVCard(s: String): String =
+        s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+
+    private fun phoneTypeLabel(type: Int): String = when (type) {
+        CommonDataKinds.Phone.TYPE_HOME -> "HOME"
+        CommonDataKinds.Phone.TYPE_WORK -> "WORK"
+        CommonDataKinds.Phone.TYPE_MOBILE -> "CELL"
+        CommonDataKinds.Phone.TYPE_FAX_WORK -> "FAX,WORK"
+        CommonDataKinds.Phone.TYPE_FAX_HOME -> "FAX,HOME"
+        CommonDataKinds.Phone.TYPE_PAGER -> "PAGER"
+        CommonDataKinds.Phone.TYPE_MAIN -> "PREF"
+        CommonDataKinds.Phone.TYPE_OTHER -> "OTHER"
+        else -> "CELL"
+    }
+
+    private fun emailTypeLabel(type: Int): String = when (type) {
+        CommonDataKinds.Email.TYPE_HOME -> "HOME"
+        CommonDataKinds.Email.TYPE_WORK -> "WORK"
+        CommonDataKinds.Email.TYPE_OTHER -> "OTHER"
+        CommonDataKinds.Email.TYPE_MOBILE -> "CELL"
+        else -> "INTERNET"
+    }
+
+    private fun addrTypeLabel(type: Int): String = when (type) {
+        CommonDataKinds.StructuredPostal.TYPE_HOME -> "HOME"
+        CommonDataKinds.StructuredPostal.TYPE_WORK -> "WORK"
+        CommonDataKinds.StructuredPostal.TYPE_OTHER -> "OTHER"
+        else -> "HOME"
+    }
+
+    private fun relationTypeLabel(type: Int): String = when (type) {
+        CommonDataKinds.Relation.TYPE_ASSISTANT -> "ASSISTANT"
+        CommonDataKinds.Relation.TYPE_BROTHER -> "BROTHER"
+        CommonDataKinds.Relation.TYPE_CHILD -> "CHILD"
+        CommonDataKinds.Relation.TYPE_DOMESTIC_PARTNER -> "DOMESTIC-PARTNER"
+        CommonDataKinds.Relation.TYPE_FATHER -> "FATHER"
+        CommonDataKinds.Relation.TYPE_FRIEND -> "FRIEND"
+        CommonDataKinds.Relation.TYPE_MANAGER -> "MANAGER"
+        CommonDataKinds.Relation.TYPE_MOTHER -> "MOTHER"
+        CommonDataKinds.Relation.TYPE_PARENT -> "PARENT"
+        CommonDataKinds.Relation.TYPE_PARTNER -> "PARTNER"
+        CommonDataKinds.Relation.TYPE_REFERRED_BY -> "REFERRED-BY"
+        CommonDataKinds.Relation.TYPE_RELATIVE -> "RELATIVE"
+        CommonDataKinds.Relation.TYPE_SISTER -> "SISTER"
+        CommonDataKinds.Relation.TYPE_SPOUSE -> "SPOUSE"
+        else -> "OTHER"
     }
 
     private fun pruneAutomaticBackups(directory: DocumentFile) {

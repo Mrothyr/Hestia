@@ -16,6 +16,7 @@ import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
 import net.meekorah.hestia.data.shadow.CompanionManager
+import net.meekorah.hestia.data.shadow.ShadowConstants
 import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.data.shadow.ShadowContactsManager
 import net.meekorah.hestia.domain.model.AccountEntry
@@ -97,7 +98,7 @@ class ContactsRepository(
                 ContactsContract.RawContacts.CONTENT_URI,
                 arrayOf(ContactsContract.RawContacts.CONTACT_ID, ContactsContract.RawContacts.ACCOUNT_NAME, ContactsContract.RawContacts.ACCOUNT_TYPE),
                 "${ContactsContract.RawContacts.DELETED} = 0 AND ${ContactsContract.RawContacts.ACCOUNT_TYPE} != ?",
-                arrayOf("net.meekorah.shadow"),
+                arrayOf(ShadowConstants.ACCOUNT_TYPE),
                 null
             )?.use { cursor ->
                 val idCol = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)
@@ -127,7 +128,7 @@ class ContactsRepository(
                 ContactsContract.RawContacts.CONTENT_URI,
                 arrayOf(ContactsContract.RawContacts.CONTACT_ID),
                 "${ContactsContract.RawContacts.ACCOUNT_TYPE} = ? AND ${ContactsContract.RawContacts.DELETED} = 0",
-                arrayOf("net.meekorah.shadow"),
+                arrayOf(ShadowConstants.ACCOUNT_TYPE),
                 null
             )?.use { cursor ->
                 val col = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)

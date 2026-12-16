@@ -7,11 +7,6 @@ import android.content.Context
 import android.provider.ContactsContract
 import android.util.Log
 import net.meekorah.hestia.domain.model.Contact
-import net.meekorah.hestia.domain.model.WebsiteEntry
-import net.meekorah.hestia.domain.model.RelationEntry
-import net.meekorah.hestia.domain.model.PostalAddressEntry
-import net.meekorah.hestia.domain.model.ContactEvent
-import net.meekorah.hestia.domain.model.OrganizationEntry
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
