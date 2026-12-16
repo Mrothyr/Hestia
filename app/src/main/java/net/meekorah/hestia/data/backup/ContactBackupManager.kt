@@ -20,7 +20,8 @@ import javax.crypto.spec.SecretKeySpec
 
 class ContactBackupManager(
     private val contactsRepo: IContactsRepository,
-    private val preferenceManager: PreferenceManager
+    private val preferenceManager: PreferenceManager,
+    private val companionManager: net.meekorah.hestia.data.shadow.CompanionManager? = null
 ) {
     fun exportContacts(context: Context, uri: Uri, forceEncrypted: Boolean? = null) {
         val shouldEncrypt = forceEncrypted ?: isEncryptionEnabled()
@@ -150,6 +151,9 @@ class ContactBackupManager(
                 }
             }
             if (!contact.notes.isNullOrBlank()) append("NOTE:${contact.notes.replace("\n", "\\n")}\n")
+            companionManager?.getCompanionWebsites(contact.id)?.forEach { ws ->
+                append("X-HESTIA-COMPANION-URL:${ws.url}\n")
+            }
             append("END:VCARD\n")
         }
     }

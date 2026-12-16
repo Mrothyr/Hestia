@@ -10,7 +10,9 @@ import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.data.backup.ContactBackupManager
+import net.meekorah.hestia.data.shadow.CompanionManager
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
+import net.meekorah.hestia.domain.model.WebsiteEntry
 import net.meekorah.hestia.domain.profile.OwnProfileManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +40,8 @@ class ContactsViewModel(
     private val context: android.content.Context,
     private val contactBackupManager: ContactBackupManager,
     private val ownProfileManager: OwnProfileManager,
-    private val labelGroupSyncManager: LabelGroupSyncManager
+    private val labelGroupSyncManager: LabelGroupSyncManager,
+    private val companionManager: CompanionManager
 ) : ViewModel() {
 
     private val recentlyDeletedIds = Collections.synchronizedSet(mutableSetOf<String>())
@@ -436,7 +439,7 @@ class ContactsViewModel(
         }
     }
 
-    suspend fun saveContact(contact: Contact): Boolean {
+    suspend fun saveContact(contact: Contact, companionWebsites: List<WebsiteEntry> = emptyList()): Boolean {
         return withContext(Dispatchers.IO) {
             val isNew = contact.id.isEmpty() || contact.id == "0" || contact.id == "null"
             val (success, savedId) = contactsRepo.saveContactWithResult(contact)
@@ -445,6 +448,14 @@ class ContactsViewModel(
                 preferenceManager.setString(PreferenceManager.KEY_LAST_USED_ACCOUNT_TYPE, contact.accountType)
 
                 val finalId = savedId ?: contact.id
+                if (companionWebsites.isNotEmpty()) {
+                    try {
+                        companionManager.ensureCompanion(finalId, companionWebsites)
+                    } catch (e: Exception) {
+                        android.util.Log.w("ContactsVM", "Companion save failed", e)
+                    }
+                }
+
                 val updatedContact = contact.copy(id = finalId)
 
                 withContext(Dispatchers.Main) {
