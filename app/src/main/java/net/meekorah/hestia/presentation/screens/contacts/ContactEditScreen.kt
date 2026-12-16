@@ -89,7 +89,10 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
+import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.WebCommunityUtils
 
 private data class EditablePhone(
     val id: Long = System.nanoTime() + (0..9999).random(),
@@ -140,6 +143,12 @@ private data class EditableWebsite(
     val label: String? = null
 )
 
+private data class EditableCommunity(
+    val id: Long = System.nanoTime() + (0..9999).random(),
+    val communityIndex: Int = 0,
+    val screenName: String = ""
+)
+
 private data class EditableRelation(
     val id: Long = System.nanoTime() + (0..9999).random(),
     val name: String,
@@ -158,8 +167,10 @@ fun ContactEditScreen(
     navigator: DestinationsNavigator
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
+    val prefs = koinInject<PreferenceManager>()
     val availableAccounts by contactsVM.availableAccounts.collectAsState()
     val context = LocalContext.current
+    val webCommunities = remember { prefs.getWebCommunities() }
 
     // Device profile: no account choice, no merge/delete, saved via the profile path
     val profileMode = isOwnProfile ||
@@ -192,6 +203,7 @@ fun ContactEditScreen(
     val events = remember { mutableStateListOf(EditableEvent(date = "")) }
     val organizations = remember { mutableStateListOf(EditableOrganization(company = "")) }
     val websites = remember { mutableStateListOf(EditableWebsite(url = "")) }
+    val communities = remember { mutableStateListOf<EditableCommunity>() }
     val relations = remember { mutableStateListOf(EditableRelation(name = "")) }
 
     val displayName = listOfNotNull(
@@ -304,13 +316,23 @@ fun ContactEditScreen(
                 }
 
                 websites.clear()
+                communities.clear()
                 if (existing.websites.isNotEmpty()) {
-                    websites.addAll(existing.websites.map {
-                        EditableWebsite(url = it.url, type = it.type, label = it.label)
-                    })
-                } else {
-                    websites.add(EditableWebsite(url = ""))
+                    existing.websites.forEach { ws ->
+                        val matchIdx = webCommunities.indexOfFirst {
+                            ws.url.startsWith(it.urlPrefix, ignoreCase = true)
+                        }
+                        if (matchIdx >= 0) {
+                            communities.add(EditableCommunity(
+                                communityIndex = matchIdx,
+                                screenName = WebCommunityUtils.extractScreenName(ws.url, webCommunities[matchIdx].urlPrefix)
+                            ))
+                        } else {
+                            websites.add(EditableWebsite(url = ws.url, type = ws.type, label = ws.label))
+                        }
+                    }
                 }
+                if (websites.isEmpty()) websites.add(EditableWebsite(url = ""))
 
                 relations.clear()
                 if (existing.relations.isNotEmpty()) {
@@ -417,9 +439,17 @@ fun ContactEditScreen(
                                         department = it.department.trim().ifBlank { null }
                                     )
                                 }
+                                val communityWebsites = communities.filter { it.screenName.isNotBlank() }.mapNotNull { c ->
+                                    webCommunities.getOrNull(c.communityIndex)?.let { wc ->
+                                        net.meekorah.hestia.domain.model.WebsiteEntry(
+                                            url = wc.urlPrefix + c.screenName.trim(),
+                                            type = ContactsContract.CommonDataKinds.Website.TYPE_PROFILE
+                                        )
+                                    }
+                                }
                                 val savedWebsites = websites.filter { it.url.isNotBlank() }.map {
                                     net.meekorah.hestia.domain.model.WebsiteEntry(url = it.url.trim(), type = it.type, label = it.label)
-                                }
+                                } + communityWebsites
                                 val savedRelations = relations.filter { it.name.isNotBlank() }.map {
                                     net.meekorah.hestia.domain.model.RelationEntry(name = it.name.trim(), type = it.type, label = it.label)
                                 }
@@ -1151,6 +1181,68 @@ fun ContactEditScreen(
                 }
             }
 
+            // Web Communities Group
+            if (webCommunities.isNotEmpty()) {
+                item {
+                    val total = communities.size + 1
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        FormaSectionHeader(
+                            title = stringResource(R.string.contact_edit_communities_header),
+                            icon = Icons.Outlined.Language,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
+                        )
+                        communities.forEachIndexed { index, community ->
+                            key(community.id) {
+                                FormaGroupedItem(index = index, total = total) {
+                                    HestiaCommunityField(
+                                        community = community,
+                                        communities = webCommunities,
+                                        onCommunityChange = { communities[index] = communities[index].copy(communityIndex = it) },
+                                        onScreenNameChange = { communities[index] = communities[index].copy(screenName = it) },
+                                        onDelete = {
+                                            communities.removeAt(index)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        key("add_community") {
+                            FormaGroupedItem(index = communities.size, total = total) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { communities.add(EditableCommunity()) }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier.size(24.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        FormaIcon(
+                                            imageVector = Icons.Default.Add,
+                                            contentDescription = null,
+                                            tint = FormaDesign.colorScheme.primary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    FormaText(
+                                        text = stringResource(R.string.contact_edit_add_community),
+                                        color = FormaDesign.colorScheme.primary,
+                                        style = FormaDesign.typography.labelLarge,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Websites Group (Segmented) -- RFC 6350 S6.7.3 (URL)
             item {
                 val total = websites.size + 1
@@ -1303,7 +1395,7 @@ fun ContactEditScreen(
                         HestiaSegmentedTextField(
                             value = notes,
                             onValueChange = { notes = it },
-                            label = stringResource(R.string.label_notes),
+                            label = "",
                             icon = Icons.AutoMirrored.Outlined.Notes,
                             singleLine = false,
                             minLines = 3
@@ -1686,6 +1778,112 @@ private fun HestiaStructuredAddressField(
                 embedded = true
             )
         }
+    }
+}
+
+@Composable
+private fun HestiaCommunityField(
+    community: EditableCommunity,
+    communities: List<net.meekorah.hestia.domain.model.WebCommunity>,
+    onCommunityChange: (Int) -> Unit,
+    onScreenNameChange: (String) -> Unit,
+    onDelete: () -> Unit
+) {
+    var showCommunityMenu by remember { mutableStateOf(false) }
+    val selectedCommunity = communities.getOrNull(community.communityIndex)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        FormaTextField(
+            value = community.screenName,
+            onValueChange = onScreenNameChange,
+            label = stringResource(R.string.contact_edit_community_screenname),
+            modifier = Modifier.weight(1f),
+            leadingContent = {
+                Box(
+                    modifier = Modifier.size(36.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    FormaIcon(
+                        imageVector = Icons.Outlined.Language,
+                        contentDescription = null,
+                        tint = FormaDesign.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            },
+            trailingIcon = if (community.screenName.isNotEmpty()) {
+                {
+                    FormaIconButton(
+                        onClick = { onScreenNameChange("") },
+                        icon = Icons.Default.Close,
+                        modifier = Modifier.size(32.dp),
+                        contentDescription = stringResource(R.string.action_clear),
+                        contentColor = FormaDesign.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        iconSize = 18.dp
+                    )
+                }
+            } else null,
+            singleLine = true,
+            embedded = true
+        )
+
+        Box {
+            FormaSurface(
+                onClick = { showCommunityMenu = true },
+                shape = RoundedCornerShape(12.dp),
+                color = FormaDesign.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, FormaDesign.colorScheme.outlineVariant.copy(alpha = 0.35f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FormaText(
+                        text = selectedCommunity?.name ?: "?",
+                        style = FormaDesign.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = FormaDesign.colorScheme.onSurface,
+                        maxLines = 1
+                    )
+                    FormaIcon(
+                        Icons.Default.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = FormaDesign.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            FormaDropdownMenu(
+                expanded = showCommunityMenu,
+                onDismissRequest = { showCommunityMenu = false }
+            ) {
+                communities.forEachIndexed { idx, wc ->
+                    FormaDropdownMenuItem(
+                        text = { FormaText(wc.name) },
+                        onClick = {
+                            onCommunityChange(idx)
+                            showCommunityMenu = false
+                        }
+                    )
+                }
+            }
+        }
+
+        FormaIconButton(
+            onClick = onDelete,
+            icon = Icons.Default.RemoveCircleOutline,
+            modifier = Modifier
+                .padding(start = 2.dp)
+                .size(36.dp),
+            contentDescription = stringResource(R.string.action_delete),
+            contentColor = FormaDesign.colorScheme.error.copy(alpha = 0.85f),
+            iconSize = 20.dp
+        )
     }
 }
 

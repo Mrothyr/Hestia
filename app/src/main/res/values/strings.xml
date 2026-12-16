@@ -251,6 +251,9 @@
     <string name="contact_edit_company">Company</string>
     <string name="contact_edit_job_title">Job title</string>
     <string name="contact_edit_department">Department</string>
+    <string name="contact_edit_communities_header">Communities</string>
+    <string name="contact_edit_add_community">Add Community Profile</string>
+    <string name="contact_edit_community_screenname">Nick / ID</string>
     <string name="contact_edit_websites_header">Websites</string>
     <string name="contact_edit_add_website">Add Website</string>
     <string name="contact_edit_website">Website</string>
