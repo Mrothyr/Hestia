@@ -343,9 +343,7 @@
     <string name="settings_manage_contacts_supporting">Merge duplicates and clean up your list</string>
     <string name="settings_about_headline">About Hestia</string>
     <string name="settings_about_supporting">Version, licenses, and privacy policy</string>
-    <string name="settings_blocked_numbers_headline">Blocked Numbers</string>
-    <string name="settings_blocked_numbers_supporting">Manage blocked calls and spam</string>
-    <string name="settings_open_system">Open App System Settings</string>
+<string name="settings_open_system">Open App System Settings</string>
     <string name="settings_open_system_supporting">View and manage permissions directly in Android device settings</string>
     <string name="settings_work_in_progress">Work in Progress</string>
     <string name="settings_search_placeholder">Search settings\u2026</string>
