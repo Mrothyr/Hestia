@@ -42,7 +42,7 @@ object WebCommunityUtils {
         } catch (_: Exception) {
             urlPrefix
         }
-        return "https://www.google.com/s2/favicons?domain=$domain&sz=64"
+        return "https://icons.duckduckgo.com/ip3/$domain.ico"
     }
 
     /**
