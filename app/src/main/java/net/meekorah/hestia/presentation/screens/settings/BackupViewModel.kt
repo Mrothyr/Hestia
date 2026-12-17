@@ -122,7 +122,7 @@ class BackupViewModel(
                             if (currentFn.isNotEmpty() || currentPhones.isNotEmpty() || currentEmails.isNotEmpty()) {
                                 val resolvedName = currentFn.ifBlank {
                                     listOfNotNull(currentGiven, currentFamily).joinToString(" ").ifBlank {
-                                        currentPhones.firstOrNull()?.number ?: currentEmails.firstOrNull()?.address ?: "Unknown"
+                                        currentPhones.firstOrNull()?.number ?: currentEmails.firstOrNull()?.address ?: context.getString(R.string.label_unknown)
                                     }
                                 }
                                 val importContact = Contact(
@@ -311,7 +311,7 @@ class BackupViewModel(
             try {
                 val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
                     BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8)).readText()
-                } ?: throw IllegalArgumentException("Could not read backup file")
+                } ?: throw IllegalArgumentException(context.getString(R.string.backup_error_read_file))
 
                 val backup = settingsJson.decodeFromString<SettingsBackupEnvelope>(jsonString)
                 val count = preferenceManager.restoreSettings(backup)

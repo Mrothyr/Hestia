@@ -100,7 +100,9 @@
 
     <!-- Labels -->
     <string name="label_unknown">Unknown</string>
+    <string name="label_unnamed">Unnamed</string>
     <string name="label_unknown_number">Unknown Number</string>
+    <string name="label_sim_slot">Slot %1$d</string>
     <string name="label_mobile">Mobile</string>
     <string name="label_email">Email</string>
     <string name="label_address">Address</string>
@@ -299,8 +301,10 @@
     <string name="favorites_collapse">Collapse Favorites</string>
     <string name="favorites_expand">Expand Favorites</string>
     <string name="favorites_choose_number">Choose a number</string>
-    <string name="favorites_count_pill">%1$d favorites</string>
-    <string name="favorites_one_pill">1 favorite</string>
+    <plurals name="favorites_count_pill">
+        <item quantity="one">%1$d favorite</item>
+        <item quantity="other">%1$d favorites</item>
+    </plurals>
     <string name="favorites_add_action">Add</string>
     <string name="favorites_action_message">Message</string>
     <string name="favorites_hero_badge">Top Favorite</string>
@@ -332,6 +336,17 @@
     <string name="backup_settings_import_success">App settings restored successfully</string>
     <string name="backup_export_failed">Export failed: %1$s</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
+    <string name="backup_error_no_destination">Could not open backup destination</string>
+    <string name="backup_error_no_folder">Choose a local backup folder first</string>
+    <string name="backup_error_folder_unavailable">The selected backup folder is unavailable</string>
+    <string name="backup_error_folder_not_writable">The selected backup folder is not writable</string>
+    <string name="backup_error_create_file">Could not create the automatic backup file</string>
+    <string name="backup_error_write_file">Could not write the automatic backup file</string>
+    <string name="backup_error_read_file">Could not read backup file</string>
+    <string name="backup_error_no_password">Set a backup password before exporting encrypted backup</string>
+    <string name="backup_error_enter_password">Please enter your backup password to decrypt this backup</string>
+    <string name="backup_error_unsupported_version">Unsupported encrypted contact backup version</string>
+    <string name="backup_error_wrong_password">Incorrect backup password or corrupted backup</string>
 
     <!-- Settings > root -->
     <string name="settings_title">Settings</string>
@@ -633,9 +648,14 @@
     <string name="contacts_trash_header_hint">Items in Trash are permanently deleted after 30 days</string>
     <string name="contacts_trash_restore_action">Restore</string>
     <string name="contacts_trash_delete_action">Delete permanently</string>
+    <string name="contacts_trash_delete_confirm_msg">Permanently delete \"%1$s\"? This action cannot be undone.</string>
     <string name="contacts_trash_empty_all">Empty Trash</string>
     <string name="contacts_trash_empty_all_confirm_title">Empty Trash?</string>
     <string name="contacts_trash_empty_all_confirm_msg">All %1$d contacts in Trash will be permanently deleted. This action cannot be undone.</string>
+    <plurals name="contacts_trash_days_remaining">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
     <string name="contacts_trash_restored_toast">Restored %1$s</string>
     <string name="settings_contacts_trash_title">Trash for Deleted Contacts</string>
     <string name="settings_contacts_trash_supporting">Keep deleted contacts in Trash for 30 days before permanently removing them</string>
@@ -1010,12 +1030,16 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="tags_settings_mode_and">AND</string>
     <string name="tags_settings_mode_or">OR</string>
     <string name="tags_settings_mode_exclusive">Exclusive</string>
-    <string name="tags_count_pill">%1$d tags</string>
-    <string name="tags_one_pill">1 tag</string>
+    <plurals name="tags_count_pill">
+        <item quantity="one">%1$d tag</item>
+        <item quantity="other">%1$d tags</item>
+    </plurals>
 
     <!-- Contacts count -->
-    <string name="contacts_count_pill">%1$d contacts</string>
-    <string name="contacts_one_pill">1 contact</string>
+    <plurals name="contacts_count_pill">
+        <item quantity="one">%1$d contact</item>
+        <item quantity="other">%1$d contacts</item>
+    </plurals>
 
     <!-- Contacts view mode -->
     <string name="contacts_view_list">List view</string>

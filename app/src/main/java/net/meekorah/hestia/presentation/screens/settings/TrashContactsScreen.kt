@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -190,7 +191,7 @@ fun TrashContactsScreen(
 
                             Column(modifier = Modifier.weight(1f)) {
                                 FormaText(
-                                    text = contact.formattedDisplayName.ifBlank { "Unnamed" },
+                                    text = contact.formattedDisplayName.ifBlank { stringResource(R.string.label_unnamed) },
                                     style = FormaDesign.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
@@ -207,7 +208,7 @@ fun TrashContactsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 FormaText(
-                                    text = "$daysRemaining days left",
+                                    text = pluralStringResource(R.plurals.contacts_trash_days_remaining, daysRemaining.toInt(), daysRemaining.toInt()),
                                     style = FormaDesign.typography.labelSmall,
                                     color = FormaDesign.colorScheme.secondary,
                                     fontWeight = FontWeight.Medium
@@ -269,7 +270,7 @@ fun TrashContactsScreen(
                 contactToDeletePermanently = null
             },
             title = stringResource(R.string.contacts_trash_delete_action),
-            message = "Permanently delete \"${item.contact.formattedDisplayName}\"? This action cannot be undone.",
+            message = stringResource(R.string.contacts_trash_delete_confirm_msg, item.contact.formattedDisplayName),
             confirmLabel = stringResource(R.string.action_delete),
             icon = Icons.Default.DeleteForever,
             isDestructive = true

@@ -1,0 +1,1052 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Permissions (contacts-relevant only) -->
+    <string name="permission_contacts_title">Kontakte</string>
+    <string name="permission_contacts_description">Erforderlich, um Kontaktnamen anzuzeigen und Kontakte zu durchsuchen.</string>
+    <string name="permission_popup_title">Berechtigungen erforderlich</string>
+    <string name="permission_popup_body">Um sicherzustellen, dass alle Funktionen auf Ihrem Gerät korrekt funktionieren, erteilen Sie bitte die erforderlichen Berechtigungen. Einige Hersteller wie Xiaomi oder Oppo erfordern möglicherweise zusätzliche manuelle Konfiguration in den Systemeinstellungen.</string>
+    <string name="permission_popup_grant">Berechtigungen erteilen</string>
+    <string name="permission_popup_settings">Einstellungen öffnen</string>
+
+    <!-- Toast / error messages -->
+    <string name="toast_failed_load_image">Bild konnte nicht geladen werden</string>
+    <string name="toast_failed_crop_avatar">Avatar konnte nicht zugeschnitten werden</string>
+    <string name="toast_blocked_number">%1$s blockiert</string>
+    <string name="toast_unblocked_number">%1$s freigegeben</string>
+    <string name="contact_save_failed">Kontakt konnte nicht gespeichert werden</string>
+    <string name="number_copied_toast">Nummer in Zwischenablage kopiert</string>
+
+    <!-- Shared actions / generic labels -->
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_allow">Erlauben</string>
+    <string name="action_manage">Verwalten</string>
+    <string name="action_settings">Einstellungen</string>
+    <string name="action_back">Zurück</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_change">Ändern</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_clear">Leeren</string>
+    <string name="action_clear_selection">Auswahl aufheben</string>
+    <string name="action_message">Nachricht</string>
+    <string name="action_add_contact">Kontakt hinzufügen</string>
+    <string name="action_add_existing_contact">Zu bestehendem Kontakt hinzufügen</string>
+    <string name="action_grant_permission">Berechtigung erteilen</string>
+    <string name="action_grant_permission_lower">Berechtigung erteilen</string>
+    <string name="action_remove">Entfernen</string>
+    <string name="action_copy_number">Nummer kopieren</string>
+    <string name="action_select_all">Alle auswählen</string>
+    <string name="action_deselect_all">Alle abwählen</string>
+    <string name="action_select_none">Alle abwählen</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_add_to_favorites">Zu Favoriten hinzufügen</string>
+    <string name="action_dismiss">Verwerfen</string>
+    <string name="action_block">Blockieren</string>
+    <string name="action_unblock">Freigeben</string>
+    <string name="action_block_number">Nummer blockieren</string>
+    <string name="action_unblock_number">Nummer freigeben</string>
+    <string name="action_block_or_report">Blockieren oder melden</string>
+    <string name="action_next">Weiter</string>
+    <string name="action_select">Auswählen</string>
+    <string name="action_set">Festlegen</string>
+    <string name="action_grant">Erteilen</string>
+    <string name="action_enable">Aktivieren</string>
+    <string name="action_move_all">Alle verschieben</string>
+    <string name="action_clear_short">Leeren</string>
+    <string name="action_options">Optionen</string>
+    <string name="action_clear_all">Alles leeren</string>
+    <string name="action_continue_anyway">Trotzdem fortfahren</string>
+    <string name="action_add_note">Notiz hinzufügen</string>
+    <string name="action_save_note">Notiz speichern</string>
+    <string name="action_crop">Zuschneiden</string>
+    <string name="action_rotate">Drehen</string>
+    <string name="action_reset">Zurücksetzen</string>
+
+    <!-- Content descriptions -->
+    <string name="content_desc_selected_item">Ausgewählt</string>
+    <string name="content_desc_remove_favorite">Favorit entfernen</string>
+    <string name="content_desc_select_option">Option auswählen</string>
+    <string name="content_desc_scroll_to_top">Nach oben scrollen</string>
+    <string name="content_desc_options">Optionen</string>
+    <string name="content_desc_close">Schließen</string>
+    <string name="content_desc_send">Senden</string>
+    <string name="content_desc_search">Suchen</string>
+    <string name="content_desc_move">Verschieben</string>
+    <string name="content_desc_import">Importieren</string>
+    <string name="content_desc_export">Exportieren</string>
+    <string name="content_desc_favorite">Favorit</string>
+    <string name="content_desc_more_actions">Weitere Aktionen</string>
+    <string name="content_desc_clear_search">Suche leeren</string>
+    <string name="content_desc_delete_selected">Ausgewählte löschen</string>
+    <string name="content_desc_custom_color_picker">Benutzerdefinierte Farbauswahl</string>
+    <string name="content_desc_pick_custom_color">Farbe auswählen</string>
+    <string name="content_desc_brightness">Helligkeit</string>
+    <string name="content_desc_copy_note">Notiz kopieren</string>
+    <string name="content_desc_delete_note">Notiz löschen</string>
+    <string name="toast_note_copied">Notiz in Zwischenablage kopiert</string>
+
+    <!-- Selection -->
+    <plurals name="selection_count_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <string name="select_number_title">Nummer auswählen</string>
+    <string name="select_email_title">E-Mail auswählen</string>
+
+    <!-- Labels -->
+    <string name="label_unknown">Unbekannt</string>
+    <string name="label_unnamed">Unbenannt</string>
+    <string name="label_unknown_number">Unbekannte Nummer</string>
+    <string name="label_sim_slot">Slot %1$d</string>
+    <string name="label_mobile">Mobil</string>
+    <string name="label_email">E-Mail</string>
+    <string name="label_address">Adresse</string>
+    <string name="label_notes">Notizen</string>
+    <string name="label_sms">SMS</string>
+    <string name="label_social_apps">Soziale Apps</string>
+    <string name="label_web_communities">Web-Communitys</string>
+    <string name="settings_web_communities">Web-Communitys</string>
+    <string name="settings_web_communities_supporting">Forum-Schaltflächen in Kontaktdetails anzeigen</string>
+    <string name="web_community_add">Community hinzufügen</string>
+    <string name="web_community_name_hint">Name (z. B. XDA Forums)</string>
+    <string name="web_community_url_hint">URL-Präfix (z. B. https://xdaforums.com/)</string>
+    <string name="web_community_empty">Keine Communitys konfiguriert</string>
+    <string name="web_community_delete_confirm">%s entfernen?</string>
+    <string name="settings_show_community_screenname">Bildschirmnamen anzeigen</string>
+    <string name="settings_show_community_screenname_supporting">Benutzernamen statt Community-Namen unter Forum-Schaltflächen anzeigen</string>
+    <string name="label_local_memory">Gerät</string>
+    <string name="option_standard">Standard</string>
+    <string name="ringtone_default">Standard</string>
+    <string name="ringtone_custom">Benutzerdefiniert</string>
+
+    <!-- Dates -->
+    <string name="date_today">Heute</string>
+    <string name="date_yesterday">Gestern</string>
+    <string name="date_older">Älter</string>
+
+    <!-- Empty states -->
+    <string name="empty_state_try_clearing_filters">Versuche die Filter zurückzusetzen oder füge einen neuen Kontakt hinzu.</string>
+    <string name="contacts_empty_title">Keine Kontakte gefunden</string>
+
+    <!-- Navigation -->
+    <string name="nav_contacts">Kontakte</string>
+    <string name="nav_favorites">Favoriten</string>
+
+    <!-- Filters -->
+    <string name="filter_all">Alle</string>
+    <string name="filter_reset_filters">Filter zurücksetzen</string>
+
+    <!-- Account types -->
+    <string name="account_mi_account">Mi-Konto</string>
+    <string name="account_sim_card">SIM-Karte</string>
+
+    <!-- Search -->
+    <string name="search_contacts_placeholder">Kontakte durchsuchen</string>
+    <string name="search_contacts_title">Kontakte durchsuchen</string>
+    <string name="search_no_results_title">Keine Ergebnisse</string>
+    <string name="search_no_results_hint">Versuche einen anderen Namen oder eine andere Nummer</string>
+    <string name="search_contacts">Kontakte durchsuchen…</string>
+    <string name="search_contacts_hint">Kontakte durchsuchen…</string>
+    <string name="search_favorites_hint">Favoriten durchsuchen…</string>
+    <string name="settings_start_tab">Start-Tab</string>
+    <string name="settings_start_tab_supporting">Welcher Tab beim Starten der App geöffnet wird</string>
+
+    <!-- Contacts list -->
+    <string name="contact_move_to_storage">In Speicher verschieben</string>
+    <string name="contact_move_local_memory_supporting">Nur auf dem Gerät</string>
+    <string name="contacts_permission_rationale">Um deine Kontaktliste anzuzeigen, benötigt Hestia Zugriff auf deine Kontakte.</string>
+    <string name="contacts_available_count">%1$d Kontakte verfügbar</string>
+
+    <!-- Contact details -->
+    <string name="contact_details_call">Anrufen</string>
+    <string name="contact_details_video">Video</string>
+    <string name="contact_default_sim">Standard-SIM</string>
+    <string name="sim_picker_unknown_sim">Unbekannte SIM</string>
+    <string name="sim_ask_every_time">Jedes Mal fragen</string>
+    <string name="contact_details_qr_title">Kontakt-QR</string>
+    <string name="contact_details_qr_content_desc">QR-Code</string>
+    <string name="contact_details_info_title">Kontaktinfo</string>
+    <string name="contact_bullet_favorite">" • Favorit"</string>
+    <string name="contact_bullet_default">" • Standard"</string>
+    <string name="contact_bullet_recent">" • Zuletzt"</string>
+    <string name="contact_clear_favorite">Favorit entfernen</string>
+    <string name="contact_set_as_favorite">Als Favorit setzen</string>
+    <string name="contact_copy_to_clipboard">In Zwischenablage kopieren</string>
+    <string name="contact_clear_default">Standard entfernen</string>
+    <string name="contact_set_as_default">Als Standard setzen</string>
+    <string name="contact_add_to_contacts">Zu Kontakten hinzufügen</string>
+    <string name="contact_create_new">Neuen Kontakt erstellen</string>
+    <string name="contact_create_new_desc">Als neuen Kontakt speichern</string>
+    <string name="contact_add_to_existing">Zu bestehendem Kontakt hinzufügen</string>
+    <string name="contact_add_to_existing_desc">Diese Nummer zu einem bestehenden Kontakt hinzufügen</string>
+    <string name="contact_events_title">Ereignisse &amp; Mehr</string>
+    <string name="contact_event_birthday">Geburtstag</string>
+    <string name="contact_event_generic">Ereignis</string>
+    <string name="contact_show_all_social_apps">Alle sozialen Apps anzeigen (%1$d)</string>
+    <string name="contact_show_less">Weniger anzeigen</string>
+    <string name="contact_settings_title">Kontakteinstellungen</string>
+    <string name="contact_custom_ringtone">Eigener Klingelton</string>
+    <string name="contact_select_ringtone">Klingelton auswählen</string>
+    <string name="contact_share">Kontakt teilen</string>
+    <string name="contact_share_description">Kontaktdaten an andere senden</string>
+    <string name="contact_share_text">Name: %1$s\nTelefon: %2$s</string>
+    <string name="contact_qr_code">QR-Code</string>
+    <string name="contact_qr_code_description">Kontakt-QR-Code anzeigen</string>
+    <string name="contact_visible_to_other_apps">Für andere Apps sichtbar machen</string>
+    <string name="contact_hidden_from_other_apps">Vor anderen Apps verbergen</string>
+    <string name="contact_remove_from_device">Diesen Kontakt vom Gerät entfernen</string>
+    <string name="contact_delete_dialog_title">Kontakt löschen?</string>
+    <string name="contact_delete_dialog_message">Möchtest du diesen Kontakt wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="contact_personalization_title">Personalisierung</string>
+    <string name="contact_privacy_title">Datenschutz &amp; Sicherheit</string>
+    <string name="contact_no_notes_title">Noch keine Notizen</string>
+    <string name="contact_no_notes_description">Füge eine Notiz oder Erinnerung für diesen Kontakt hinzu</string>
+    <string name="contact_block">Kontakt blockieren</string>
+    <string name="contact_block_supporting">Keine Anrufe mehr von diesem Kontakt erhalten</string>
+    <string name="contact_unblock">Kontakt freigeben</string>
+    <string name="contact_unblock_supporting">Anrufe von diesem Kontakt wieder erlauben</string>
+    <string name="contact_selection_ready_to_proceed">Bereit zum Fortfahren</string>
+    <string name="contact_selection_use_number">Nummer verwenden: %1$s</string>
+    <string name="contact_selection_tap_custom_number">Tippen, um diese Nummer auszuwählen</string>
+    <string name="contact_selection_more_numbers">%1$s (+%2$d weitere)</string>
+
+    <!-- Contact edit -->
+    <string name="contact_create_title">Kontakt erstellen</string>
+    <string name="contact_edit_title">Kontakt bearbeiten</string>
+    <string name="contact_edit_account_header">Konto</string>
+    <string name="contact_edit_save_to_account">In Konto speichern</string>
+    <string name="contact_edit_select_account_title">Konto auswählen</string>
+    <string name="contact_edit_identity_header">Identität</string>
+    <string name="contact_edit_full_name">Vollständiger Name</string>
+    <string name="contact_edit_first_name">Vorname</string>
+    <string name="contact_edit_middle_name">Zweiter Vorname</string>
+    <string name="contact_edit_last_name">Nachname</string>
+    <string name="contact_edit_nickname">Spitzname</string>
+    <string name="contact_edit_phone_numbers_header">Telefonnummern</string>
+    <string name="contact_edit_phone_field_label">Telefon</string>
+    <string name="contact_edit_add_phone">Telefon hinzufügen</string>
+    <string name="contact_edit_emails_header">E-Mail-Adressen</string>
+    <string name="contact_edit_add_email">E-Mail hinzufügen</string>
+    <string name="contact_edit_address_header">Adresse</string>
+    <string name="contact_edit_add_address">Adresse hinzufügen</string>
+    <string name="contact_edit_address_street">Straße</string>
+    <string name="contact_edit_address_postcode">Postleitzahl</string>
+    <string name="contact_edit_address_city">Stadt</string>
+    <string name="contact_edit_address_country">Land</string>
+    <string name="contact_edit_events_header">Wichtige Daten</string>
+    <string name="contact_edit_add_event">Datum hinzufügen</string>
+    <string name="contact_edit_select_date">Datum auswählen</string>
+    <string name="contact_edit_organization_header">Organisation</string>
+    <string name="contact_edit_add_organization">Organisation hinzufügen</string>
+    <string name="contact_edit_company">Firma</string>
+    <string name="contact_edit_job_title">Berufsbezeichnung</string>
+    <string name="contact_edit_department">Abteilung</string>
+    <string name="contact_edit_communities_header">Communitys</string>
+    <string name="contact_edit_add_community">Community-Profil hinzufügen</string>
+    <string name="contact_edit_community_screenname">Nick / ID</string>
+    <string name="contact_edit_websites_header">Webseiten</string>
+    <string name="contact_edit_add_website">Webseite hinzufügen</string>
+    <string name="contact_edit_website">Webseite</string>
+    <string name="contact_edit_relations_header">Beziehungen</string>
+    <string name="contact_edit_add_relation">Beziehung hinzufügen</string>
+    <string name="contact_edit_relation">Beziehung</string>
+    <string name="contact_edit_notes_header">Notizen</string>
+
+    <!-- Website types -->
+    <string name="website_type_homepage">Startseite</string>
+    <string name="website_type_blog">Blog</string>
+    <string name="website_type_profile">Profil</string>
+    <string name="website_type_work">Arbeit</string>
+    <string name="website_type_home">Privat</string>
+    <string name="website_type_ftp">FTP</string>
+
+    <!-- Relation types -->
+    <string name="relation_type_assistant">Assistent</string>
+    <string name="relation_type_brother">Bruder</string>
+    <string name="relation_type_child">Kind</string>
+    <string name="relation_type_domestic_partner">Lebenspartner</string>
+    <string name="relation_type_father">Vater</string>
+    <string name="relation_type_friend">Freund</string>
+    <string name="relation_type_manager">Vorgesetzter</string>
+    <string name="relation_type_mother">Mutter</string>
+    <string name="relation_type_parent">Elternteil</string>
+    <string name="relation_type_partner">Partner</string>
+    <string name="relation_type_referred_by">Empfohlen von</string>
+    <string name="relation_type_relative">Verwandter</string>
+    <string name="relation_type_sister">Schwester</string>
+    <string name="relation_type_spouse">Ehepartner</string>
+
+    <!-- Favorites -->
+    <string name="favorites_permission_title">Kontaktberechtigung erforderlich</string>
+    <string name="favorites_permission_description">Erlaube den Zugriff auf deine Kontakte, um deine Favoriten hier anzuzeigen.</string>
+    <string name="favorites_empty_title">Noch keine Favoriten</string>
+    <string name="favorites_empty_description">Markiere einen Kontakt als Favorit, um ihn in diesem Raster zu sehen.</string>
+    <string name="favorites_drag_to_reorder">Ziehen zum Sortieren</string>
+    <string name="favorites_switch_to_list">Zur Listenansicht wechseln</string>
+    <string name="favorites_switch_to_grid">Zur Rasteransicht wechseln</string>
+    <string name="favorites_add_title">Favorit hinzufügen</string>
+    <string name="favorites_add_button">Favorit hinzufügen</string>
+    <string name="favorites_collapse">Favoriten einklappen</string>
+    <string name="favorites_expand">Favoriten ausklappen</string>
+    <string name="favorites_choose_number">Nummer auswählen</string>
+    <plurals name="favorites_count_pill">
+        <item quantity="one">%1$d Favorit</item>
+        <item quantity="other">%1$d Favoriten</item>
+    </plurals>
+    <string name="favorites_add_action">Hinzufügen</string>
+    <string name="favorites_action_message">Nachricht</string>
+    <string name="favorites_hero_badge">Top-Favorit</string>
+    <string name="favorites_add_empty_button">Favoriten hinzufügen</string>
+    <string name="favorites_no_number">Keine Telefonnummer</string>
+    <string name="favorites_no_contacts_found">Keine Kontakte gefunden</string>
+    <string name="recents_favorites">Favoriten</string>
+
+    <!-- Blocking -->
+    <string name="blocked_list_title">Blockierte Nummern</string>
+    <string name="blocked_list_empty">Du hast noch keine Nummern blockiert.</string>
+    <string name="blocked_list_item_supporting">Anrufe von dieser Nummer werden blockiert</string>
+    <string name="blocked_add_number">Nummer blockieren</string>
+    <string name="blocked_add_number_hint">Telefonnummer</string>
+    <string name="blocked_select_contact">Kontakt auswählen</string>
+    <string name="blocked_search_contact_hint">Name oder Nummer suchen…</string>
+    <string name="blocked_title_block_numbers">Nummern oder Kontakte blockieren</string>
+    <string name="blocked_action_block_contact">Kontakt blockieren</string>
+    <string name="blocked_action_add_number">Nummer hinzufügen</string>
+    <string name="blocked_action_import_csv">CSV importieren</string>
+    <string name="blocked_action_export_csv">CSV exportieren</string>
+    <string name="blocked_search_placeholder">Blockierte Nummern durchsuchen…</string>
+
+    <!-- Backup & restore -->
+    <string name="backup_contacts_export_success">Kontakte erfolgreich exportiert</string>
+    <string name="backup_encrypted_contacts_export_success">Verschlüsselte Kontakte erfolgreich exportiert</string>
+    <string name="backup_contacts_import_success">Kontakte erfolgreich importiert</string>
+    <string name="backup_settings_export_success">App-Einstellungen erfolgreich exportiert</string>
+    <string name="backup_settings_import_success">App-Einstellungen erfolgreich wiederhergestellt</string>
+    <string name="backup_export_failed">Export fehlgeschlagen: %1$s</string>
+    <string name="backup_import_failed">Import fehlgeschlagen: %1$s</string>
+    <string name="backup_error_no_destination">Backup-Ziel konnte nicht geöffnet werden</string>
+    <string name="backup_error_no_folder">Wähle zuerst einen lokalen Backup-Ordner</string>
+    <string name="backup_error_folder_unavailable">Der gewählte Backup-Ordner ist nicht verfügbar</string>
+    <string name="backup_error_folder_not_writable">Der gewählte Backup-Ordner ist nicht beschreibbar</string>
+    <string name="backup_error_create_file">Automatische Backup-Datei konnte nicht erstellt werden</string>
+    <string name="backup_error_write_file">Automatische Backup-Datei konnte nicht geschrieben werden</string>
+    <string name="backup_error_read_file">Backup-Datei konnte nicht gelesen werden</string>
+    <string name="backup_error_no_password">Lege ein Backup-Passwort fest, bevor du verschlüsselte Backups exportierst</string>
+    <string name="backup_error_enter_password">Gib dein Backup-Passwort ein, um dieses Backup zu entschlüsseln</string>
+    <string name="backup_error_unsupported_version">Nicht unterstützte Version des verschlüsselten Kontakt-Backups</string>
+    <string name="backup_error_wrong_password">Falsches Backup-Passwort oder beschädigtes Backup</string>
+
+    <!-- Settings > root -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_interface_headline">Oberfläche</string>
+    <string name="settings_interface_supporting">Design, Farben und Barrierefreiheit</string>
+    <string name="settings_backup_restore_headline">Sichern &amp; Wiederherstellen</string>
+    <string name="settings_backup_restore_supporting">Kontakte importieren und exportieren</string>
+    <string name="settings_manage_contacts_headline">Kontakte verwalten</string>
+    <string name="settings_manage_contacts_supporting">Duplikate zusammenführen und Liste bereinigen</string>
+    <string name="settings_about_headline">Über Hestia</string>
+    <string name="settings_about_supporting">Version, Lizenzen und Datenschutzrichtlinie</string>
+    <string name="settings_open_system">System-App-Einstellungen öffnen</string>
+    <string name="settings_open_system_supporting">Berechtigungen direkt in den Android-Geräteeinstellungen anzeigen und verwalten</string>
+    <string name="settings_work_in_progress">In Arbeit</string>
+    <string name="settings_search_placeholder">Einstellungen durchsuchen…</string>
+    <string name="settings_search_no_results">Keine Einstellungen für \"%1$s\" gefunden</string>
+
+    <!-- Settings > Interface -->
+    <string name="settings_interface_title">Benutzeroberfläche</string>
+    <string name="settings_group_color">Farbe</string>
+    <string name="settings_group_avatars">Avatare</string>
+    <string name="settings_group_shape_motion">Form &amp; Bewegung</string>
+    <string name="settings_group_navigation">Navigation</string>
+    <string name="settings_group_effects">Visuelle Effekte</string>
+    <string name="settings_group_style_appearance">Stil &amp; Erscheinung</string>
+    <string name="settings_group_display_options">Anzeigeoptionen</string>
+    <string name="settings_group_behavior_defaults">Verhalten &amp; Standards</string>
+    <string name="settings_interface_restart_required">Neustart erforderlich, um Design-Änderungen vollständig anzuwenden.</string>
+    <string name="settings_interface_restart_action">Neustarten</string>
+    <string name="settings_interface_material_you">Material You Design</string>
+    <string name="settings_interface_material_you_supporting">Hintergrundbasiertes Farbdesign der App.</string>
+    <string name="settings_interface_primary_color">Primärfarbe</string>
+    <string name="settings_interface_amoled">AMOLED-Dunkelmodus</string>
+    <string name="settings_interface_amoled_supporting">Verwendet tiefes Schwarz für UI-Elemente.</string>
+    <string name="settings_interface_show_first_letter">Anfangsbuchstabe im Avatar anzeigen</string>
+    <string name="settings_interface_show_first_letter_supporting">Zeigt Buchstaben, wenn kein Bild vorhanden</string>
+    <string name="settings_interface_colorful_avatars_supporting">Zufällige Farben basierend auf Kontaktnamen</string>
+    <string name="settings_interface_gradient_avatars_supporting">Mehrfarbige Verlaufshintergründe verwenden</string>
+    <string name="settings_interface_show_picture">Bild im Avatar anzeigen</string>
+    <string name="settings_interface_show_picture_supporting">Zeigt das Kontaktbild, falls verfügbar</string>
+    <string name="settings_interface_avatar_shape">Avatar-Form</string>
+    <string name="settings_interface_avatar_shape_supporting">Form der Kontakt-Avatare auswählen</string>
+    <string name="settings_interface_avatar_shape_squircle">Squircle</string>
+    <string name="settings_interface_avatar_shape_circle">Kreis</string>
+    <string name="settings_interface_avatar_shape_square">Quadrat</string>
+    <string name="settings_interface_avatar_shape_cookie">Keks</string>
+    <string name="settings_interface_avatar_shape_clover">Kleeblatt</string>
+    <string name="settings_interface_avatar_shape_arch">Bogen</string>
+    <string name="settings_interface_avatar_shape_pill">Pille</string>
+    <string name="settings_interface_avatar_shape_gem">Edelstein</string>
+    <string name="settings_interface_avatar_shape_sunny">Sonne</string>
+    <string name="settings_interface_avatar_shape_heart">Herz</string>
+    <string name="settings_interface_avatar_shape_burst">Weicher Stern</string>
+    <string name="settings_interface_show_dividers">Trennlinien anzeigen</string>
+    <string name="settings_interface_show_dividers_supporting">Linien zwischen Listeneinträgen anzeigen</string>
+    <string name="settings_interface_expressive_cards">Expressive Karten verwenden</string>
+    <string name="settings_interface_expressive_cards_supporting">Listeneinträge in gestaltete Karten einbetten</string>
+    <string name="settings_interface_transition_animation">Übergangsanimation</string>
+    <string name="settings_interface_transition_animation_supporting">Stil der Animationen zwischen Bildschirmen</string>
+    <string name="settings_interface_transition_slide">Schieben</string>
+    <string name="settings_interface_transition_fade">Einblenden</string>
+    <string name="settings_interface_transition_zoom">Zoom</string>
+    <string name="settings_interface_transition_stack">Tiefenstapel</string>
+    <string name="settings_interface_transition_none">Keine</string>
+    <string name="settings_interface_search_matching_mode">Suchmodus</string>
+    <string name="settings_interface_search_matching_mode_supporting">Verhalten des Kontaktfilter-Algorithmus</string>
+    <string name="settings_interface_search_mode_starts_with">Beginnt mit</string>
+    <string name="settings_interface_search_mode_exact_match">Exakte Übereinstimmung</string>
+    <string name="settings_interface_card_roundness">Kartenrundung</string>
+    <string name="settings_interface_card_roundness_supporting">Eckenradius der UI-Karten anpassen</string>
+    <string name="settings_interface_roundness_extra_round">Sehr rund</string>
+    <string name="settings_interface_roundness_rounded">Abgerundet</string>
+    <string name="settings_interface_roundness_semi_square">Halbrund</string>
+    <string name="settings_interface_roundness_square">Eckig</string>
+    <string name="settings_interface_use_cards">Expressive Karten verwenden</string>
+    <string name="settings_interface_use_cards_supporting">Einträge in Kontaktlisten in expressive Karten gruppieren</string>
+    <string name="settings_interface_smart_contrast">Smart Contrast Vorschau</string>
+    <string name="settings_interface_smart_contrast_description">Text passt sich automatisch an: Dunkle Hintergründe verwenden klares Weiß, gelbe Hintergründe dunklen Text für hohe Lesbarkeit</string>
+    <string name="settings_interface_gradient_avatars_preview">Verlaufs-Avatare Vorschau</string>
+    <string name="settings_interface_smart_contrast_title">Smart Contrast</string>
+    <string name="settings_interface_gradient_avatars_title">Verlaufs-Avatare</string>
+    <string name="settings_interface_avatar_show_picture">Bild im Avatar anzeigen</string>
+    <string name="settings_interface_avatar_show_first_letter">Anfangsbuchstabe anzeigen</string>
+    <string name="settings_interface_colorful_avatars">Farbige Avatare verwenden</string>
+    <string name="settings_interface_gradient_avatars">Verlaufs-Avatare verwenden</string>
+    <string name="settings_avatar_style">Avatar-Stil</string>
+    <string name="settings_avatar_style_supporting">Zwischen farbig, Verlauf oder einfach wählen</string>
+    <string name="avatar_style_colorful">Farbig</string>
+    <string name="avatar_style_gradient">Verlauf</string>
+    <string name="avatar_style_none">Keine</string>
+    <string name="settings_avatars_title">Avatare &amp; Kontaktkarten</string>
+    <string name="settings_avatars_cards">Avatare &amp; Kontaktkarten</string>
+    <string name="settings_avatars_cards_supporting">11 Avatar-Formen, Kontaktfotos, Initialen &amp; Karten</string>
+    <string name="settings_display_options">Anzeigeoptionen</string>
+    <string name="settings_behavior_defaults">Verhalten &amp; Standards</string>
+    <string name="settings_transition_speed">Übergangszeit</string>
+    <string name="settings_transition_speed_supporting">Animationsgeschwindigkeit für Seiten, Tabs und Menüs anpassen</string>
+    <string name="settings_more_display">Weitere Anzeigeeinstellungen</string>
+    <string name="settings_predictive_back_title">Vorausschauende Zurück-Gesten</string>
+    <string name="settings_predictive_back_supporting">Interaktive Wisch-Vorschau-Animationen beim Zurücknavigieren</string>
+
+    <!-- Avatar color previews -->
+    <string name="avatar_blue_white">Blau\nWeißer Text</string>
+    <string name="avatar_yellow_dark">Gelb\nDunkler Text</string>
+    <string name="avatar_green_dark">Grün\nDunkler Text</string>
+    <string name="avatar_red_white">Rot\nWeißer Text</string>
+
+    <!-- Avatar preview -->
+    <string name="avatar_preview_title">Vorschau</string>
+    <string name="avatar_preview_colorful_gradient">Farbige Verläufe mit Zwei-Buchstaben-Initialen</string>
+    <string name="avatar_preview_colorful">Farbige Avatare mit kontrastierenden Initialen</string>
+    <string name="avatar_preview_gradient">Verlaufs-Avatare mit Zwei-Buchstaben-Initialen</string>
+    <string name="avatar_preview_plain">Schlichte Design-Avatare</string>
+
+    <!-- Theme mode -->
+    <string name="theme_mode">Designmodus</string>
+    <string name="system">System</string>
+    <string name="pref_theme_mode">Designmodus</string>
+    <string name="pref_system_theme_follows_system">Systemdesign folgen</string>
+    <string name="pref_enable_dynamic_color">Dynamische Farbe aktivieren</string>
+    <string name="pref_enable_dynamic_color_description">Farben automatisch vom Hintergrundbild ableiten (Material You)</string>
+    <string name="light">Hell</string>
+    <string name="dark">Dunkel</string>
+    <string name="dynamic_color">Dynamische Farbe</string>
+    <string name="enable_dynamic_color">Dynamische Farbe vom Hintergrundbild aktivieren</string>
+    <string name="theme_mode_supporting">System folgen oder hell/dunkel festlegen</string>
+
+    <!-- Palette variants -->
+    <string name="palette_variant_title">Dynamische Palette</string>
+    <string name="palette_tonal_spot">Tonal Spot</string>
+    <string name="palette_expressive">Expressiv</string>
+    <string name="palette_neutral">Neutral</string>
+    <string name="palette_vibrant">Lebendig</string>
+    <string name="palette_fruit_salad">Obstsalat</string>
+    <string name="palette_rainbow">Regenbogen</string>
+    <string name="palette_content">Inhalt</string>
+    <string name="palette_fidelity">Treue</string>
+    <string name="palette_monochrome">Monochrom</string>
+    <string name="palette_big_clock">Große Uhr</string>
+    <string name="palette_candy">Bonbon</string>
+    <string name="palette_deep_ocean">Tiefsee</string>
+    <string name="palette_sunset_glow">Abendrot</string>
+
+    <!-- Typography -->
+    <string name="pref_font_family">Schriftart</string>
+    <string name="pref_font_size">Schriftgröße</string>
+    <string name="pref_system_font_toggle">Systemschriftart verwenden</string>
+    <string name="pref_system_font_toggle_description">Systemschriftart-Einstellungen verwenden</string>
+    <string name="typography_title">Typografie</string>
+    <string name="font_picker_dialog_title">Schriftart wählen</string>
+    <string name="typography_preview_text">Franz jagt im komplett verwahrlosten Taxi quer durch Bayern</string>
+    <string name="font_size_small">Klein</string>
+    <string name="font_size_medium">Mittel</string>
+    <string name="font_size_large">Groß</string>
+    <string name="font_family_serif">Serif</string>
+    <string name="font_family_sans_serif">Sans Serif</string>
+    <string name="font_family_monospace">Monospace</string>
+    <string name="font_family_cursive">Kursiv</string>
+    <string name="font_family_casual">Lässig</string>
+    <string name="font_family_condensed">Schmal</string>
+    <string name="font_family_light">Leicht</string>
+    <string name="font_family_medium">Mittel</string>
+    <string name="font_family_black">Schwarz</string>
+    <string name="font_family_label">Schriftart</string>
+    <string name="font_family_label_supporting">In der gesamten App verwendete Schriftart</string>
+    <string name="font_size_label">Schriftgröße</string>
+    <string name="font_size_label_supporting">Text in der gesamten App skalieren</string>
+    <string name="typography_entry_supporting">Schriftart, Textgröße und Systemschriftart</string>
+    <string name="font_size_granular_label">Feine Schriftgröße</string>
+    <string name="font_size_reset">Zurücksetzen</string>
+
+    <!-- Sound & vibration -->
+    <string name="settings_sound_title">Ton &amp; Vibration</string>
+    <string name="settings_appwide_vibration_title">App-weites haptisches Feedback</string>
+    <string name="settings_appwide_vibration_supporting">Beim Scrollen mit der Alphabet-Leiste auf der Kontaktseite vibrieren</string>
+    <string name="settings_sound_haptic_scroll">Haptisches Scroll-Feedback</string>
+    <string name="settings_sound_haptic_scroll_supporting">Dezentes Vibrieren beim Scrollen durch Listen</string>
+
+    <!-- Settings > Blocked numbers -->
+    <string name="settings_blocked_title">Blockierte Nummern</string>
+    <string name="settings_blocked_method">Blockier-Methode</string>
+    <string name="settings_blocked_method_supporting">Wie blockierte Anrufe behandelt werden</string>
+    <string name="settings_blocked_method_decline">Automatisch ablehnen</string>
+    <string name="settings_blocked_method_silent">Lautlos klingeln</string>
+    <string name="settings_blocked_notifications">Blockier-Benachrichtigungen</string>
+    <string name="settings_blocked_notifications_supporting">Benachrichtigung bei blockierten Anrufen anzeigen</string>
+    <string name="settings_blocked_system_button">System-Blockierliste</string>
+    <string name="settings_blocked_system_supporting">Android-System-Blockierliste öffnen</string>
+    <string name="settings_blocked_export_csv">Blockierliste exportieren (CSV)</string>
+    <string name="settings_blocked_export_csv_desc">Blockierte Nummern in eine CSV-Datei speichern</string>
+    <string name="settings_blocked_import_csv">Blockierliste importieren (CSV)</string>
+    <string name="settings_blocked_import_csv_desc">Nummern zum Blockieren aus einer CSV-Datei importieren</string>
+    <string name="settings_blocked_export_success">%1$d Nummern als CSV exportiert</string>
+    <string name="settings_blocked_import_success">%1$d neue Nummern importiert (%2$d bereits blockiert)</string>
+    <string name="settings_blocked_csv_empty">Keine gültigen Telefonnummern in der Datei gefunden</string>
+    <string name="settings_blocked_file_error">Datei konnte nicht verarbeitet werden</string>
+    <string name="settings_group_blocking_behavior">Blockier-Verhalten</string>
+    <string name="settings_group_system_integration">System-Integration</string>
+
+    <!-- Settings > Backup & Restore -->
+    <string name="settings_backup_title">Sichern &amp; Wiederherstellen</string>
+    <string name="settings_backup_standard_contacts_header">Standard-Kontaktbackup</string>
+    <string name="settings_backup_encrypted_header">Verschlüsselte Backups</string>
+    <string name="settings_backup_automatic_header">Automatische Backups</string>
+    <string name="settings_backup_contacts_header">Kontakte</string>
+    <string name="settings_backup_export_contacts">Kontakte exportieren</string>
+    <string name="settings_backup_export_contacts_supporting">Kontakte als unverschlüsselte VCF-Datei speichern</string>
+    <string name="settings_backup_import_contacts">Kontakte importieren</string>
+    <string name="settings_backup_import_contacts_supporting">Kontakte aus einer Standard-VCF-Backup-Datei wiederherstellen</string>
+    <string name="settings_backup_export_encrypted_contacts">Verschlüsseltes Backup exportieren</string>
+    <string name="settings_backup_export_encrypted_contacts_supporting">Kontakte als AES-256-verschlüsselte .vcf.enc-Datei speichern</string>
+    <string name="settings_backup_import_encrypted_contacts">Verschlüsseltes Backup importieren</string>
+    <string name="settings_backup_import_encrypted_contacts_supporting">Kontakte aus einer verschlüsselten .vcf.enc-Datei wiederherstellen</string>
+    <string name="settings_backup_encryption">Kontakt-Backups verschlüsseln</string>
+    <string name="settings_backup_encryption_supporting">AES-256-GCM-Verschlüsselung für Kontakt-Backups verwenden</string>
+    <string name="settings_backup_password">Backup-Passwort</string>
+    <string name="settings_backup_password_supporting">Erforderlich zum Verschlüsseln und Importieren verschlüsselter Kontakt-Backups</string>
+    <string name="settings_backup_password_not_set">Kein Passwort festgelegt</string>
+    <string name="settings_backup_password_set">Passwort sicher gespeichert</string>
+    <string name="settings_backup_password_status_configured">Konfiguriert</string>
+    <string name="settings_backup_password_status_not_set">Nicht festgelegt</string>
+    <string name="settings_backup_password_desc_configured">Geschützt mit AES-256-GCM. Erforderlich zum Entschlüsseln und Wiederherstellen von Backups.</string>
+    <string name="settings_backup_password_desc_not_set">Lege ein Passwort fest, um exportierte Backups zu verschlüsseln und zu sichern.</string>
+    <string name="settings_backup_confirm_password">Passwort bestätigen</string>
+    <string name="settings_backup_password_mismatch">Passwörter stimmen nicht überein</string>
+    <string name="settings_backup_remove_password">Passwort entfernen</string>
+    <string name="settings_backup_remove_password_confirm">Backup-Passwort entfernen? Die Verschlüsselung der Kontakt-Backups wird deaktiviert.</string>
+    <string name="settings_backup_password_helper">Dieses Passwort schützt deine Kontakte mit AES-256-Verschlüsselung. Bewahre es sicher auf — es kann nicht wiederhergestellt werden.</string>
+    <string name="settings_backup_password_saved">Backup-Passwort gespeichert</string>
+    <string name="settings_backup_password_cleared">Backup-Passwort entfernt</string>
+    <string name="settings_backup_set_password">Passwort festlegen</string>
+    <string name="settings_backup_change_password">Passwort ändern</string>
+    <string name="settings_backup_password_dialog_title">Backup-Passwort eingeben</string>
+    <string name="settings_backup_import_progress_title">Kontakte importieren</string>
+    <string name="settings_backup_import_progress_count">%1$d von %2$d Kontakten importiert</string>
+    <string name="settings_backup_auto_export">Kontakte automatisch exportieren</string>
+    <string name="settings_backup_auto_export_supporting">Backups erstellen, wenn Kontakte erstellt, bearbeitet oder gelöscht werden</string>
+    <string name="settings_backup_auto_encrypt">Automatische Backups verschlüsseln</string>
+    <string name="settings_backup_auto_encrypt_supporting">Automatische Backups als AES-256-verschlüsselte .vcf.enc-Dateien speichern</string>
+    <string name="settings_backup_folder">Automatischer Backup-Ordner</string>
+    <string name="settings_backup_folder_supporting">Lokalen Ordner wählen, in dem das aktuelle Backup gespeichert wird</string>
+    <string name="settings_backup_folder_not_set">Kein lokaler Ordner gewählt</string>
+    <string name="settings_backup_choose_folder">Backup-Ordner wählen</string>
+    <string name="settings_backup_retention">Automatische Backup-Versionen</string>
+    <string name="settings_backup_retention_supporting">So viele Backups aufbewahren, um ältere Kontaktlisten wiederherzustellen</string>
+    <string name="settings_backup_retention_count">%1$d</string>
+    <string name="settings_backup_app_settings_header">App-Einstellungen &amp; Präferenzen</string>
+    <string name="settings_backup_export_settings">App-Einstellungen exportieren</string>
+    <string name="settings_backup_export_settings_supporting">Designs und Konfigurationen als JSON sichern</string>
+    <string name="settings_backup_import_settings">App-Einstellungen wiederherstellen</string>
+    <string name="settings_backup_import_settings_supporting">Alle App-Konfigurationen aus einer JSON-Backup-Datei wiederherstellen</string>
+    <string name="settings_backup_restore_confirm_title">App-Einstellungen wiederherstellen</string>
+    <string name="settings_backup_restore_confirm_message">Möchtest du die App-Einstellungen wirklich wiederherstellen? Deine aktuellen Präferenzen und Anpassungen werden mit den Einstellungen aus dieser Backup-Datei aktualisiert.</string>
+    <string name="settings_backup_restore_confirm_action">Wiederherstellen</string>
+
+    <!-- Settings > Manage contacts -->
+    <string name="settings_manage_title">Kontakte verwalten</string>
+    <string name="settings_manage_standardizing_title">Nummern standardisieren</string>
+    <string name="settings_manage_percent_completed">%1$d%% abgeschlossen</string>
+    <string name="settings_manage_display_sorting">Anzeige &amp; Sortierung</string>
+    <string name="settings_manage_sort_by">Sortieren nach</string>
+    <string name="settings_manage_sort_by_supporting">Reihenfolge der Kontakte wählen</string>
+    <string name="settings_manage_sort_first_name">Vorname</string>
+    <string name="settings_manage_sort_last_name">Nachname</string>
+    <string name="settings_manage_name_format">Namensformat</string>
+    <string name="settings_manage_name_format_supporting">Darstellung der Namen wählen</string>
+    <string name="settings_manage_name_format_first_first">Vorname zuerst</string>
+    <string name="settings_manage_name_format_last_first">Nachname zuerst</string>
+    <string name="settings_contact_section_headers">Alphabetische Abschnittsüberschriften</string>
+    <string name="settings_contact_section_headers_supporting">Buchstabenüberschriften (A, B, C) zwischen Kontaktgruppen in der Liste anzeigen</string>
+    <string name="settings_manage_storage">Speicher</string>
+    <string name="settings_manage_visibility">Kontakt-Sichtbarkeit</string>
+    <string name="settings_manage_visibility_supporting">Auswählen, welche Konten in der Liste angezeigt werden</string>
+    <string name="settings_manage_quick_fixes">Schnellkorrekturen</string>
+    <string name="settings_manage_standardize_numbers">Telefonnummern standardisieren</string>
+    <string name="settings_manage_standardize_numbers_supporting">Leerzeichen und Sonderzeichen aus allen Nummern entfernen</string>
+    <string name="settings_manage_no_duplicates">Keine Duplikate gefunden.</string>
+    <string name="settings_manage_found_duplicates">%1$d Duplikatgruppen gefunden</string>
+    <string name="settings_manage_merge_duplicates">Duplikate zusammenführen</string>
+    <string name="settings_manage_standardize_confirm_message">Leerzeichen und Sonderzeichen werden aus allen Kontaktnummern im Gerätespeicher entfernt. Fortfahren?</string>
+    <string name="settings_manage_standardize_completed">Telefonnummern standardisiert</string>
+
+    <!-- Settings > Contact visibility -->
+    <string name="settings_visibility_title">Kontakt-Sichtbarkeit</string>
+    <string name="settings_visibility_description">Wähle aus, welche Konten in deiner Kontaktliste sichtbar sein sollen. Das Deaktivieren eines Kontos blendet dessen Kontakte aus, löscht sie aber nicht.</string>
+    <string name="settings_visibility_accounts_header">Konten</string>
+    <string name="settings_visibility_local_memory_supporting">Auf dem Gerät gespeicherte Kontakte</string>
+    <string name="settings_visibility_reset_all">Alle anzeigen</string>
+
+    <!-- Trash -->
+    <string name="contacts_trash_title">Papierkorb</string>
+    <string name="contacts_trash_empty_title">Papierkorb ist leer</string>
+    <string name="contacts_trash_empty_desc">Kontakte, die mit aktiviertem Papierkorb gelöscht werden, erscheinen hier für 30 Tage, bevor sie endgültig entfernt werden.</string>
+    <string name="contacts_trash_header_hint">Einträge im Papierkorb werden nach 30 Tagen endgültig gelöscht</string>
+    <string name="contacts_trash_restore_action">Wiederherstellen</string>
+    <string name="contacts_trash_delete_action">Endgültig löschen</string>
+    <string name="contacts_trash_delete_confirm_msg">\"%1$s\" endgültig löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="contacts_trash_empty_all">Papierkorb leeren</string>
+    <string name="contacts_trash_empty_all_confirm_title">Papierkorb leeren?</string>
+    <string name="contacts_trash_empty_all_confirm_msg">Alle %1$d Kontakte im Papierkorb werden endgültig gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <plurals name="contacts_trash_days_remaining">
+        <item quantity="one">%1$d Tag verbleibend</item>
+        <item quantity="other">%1$d Tage verbleibend</item>
+    </plurals>
+    <string name="contacts_trash_restored_toast">%1$s wiederhergestellt</string>
+    <string name="settings_contacts_trash_title">Papierkorb für gelöschte Kontakte</string>
+    <string name="settings_contacts_trash_supporting">Gelöschte Kontakte 30 Tage im Papierkorb aufbewahren, bevor sie endgültig entfernt werden</string>
+    <string name="settings_contacts_trash_view">Papierkorb anzeigen</string>
+    <string name="settings_contacts_trash_view_supporting">Gelöschte Kontakte anzeigen und wiederherstellen (%1$d im Papierkorb)</string>
+
+    <!-- Contact Management & Duplicates -->
+    <string name="settings_contacts_management_title">Kontakte &amp; Speicher</string>
+    <string name="settings_contact_management_headline">Kontaktverwaltung</string>
+    <string name="settings_contact_management_supporting">Duplikate zusammenführen, Kontakte zwischen SIM, Gerät &amp; Konten übertragen</string>
+    <string name="contact_management_title">Kontaktverwaltung</string>
+    <string name="contact_management_storage_overview">Speicherübersicht</string>
+    <string name="contact_management_duplicates_title">Doppelte Kontakte</string>
+    <string name="contact_management_duplicates_found">%1$d doppelte Kontakte in %2$d Gruppen gefunden</string>
+    <string name="contact_management_no_duplicates">Adressbuch ist sauber. Keine Duplikate gefunden.</string>
+    <string name="contact_management_merge_all">Alle zusammenführen</string>
+    <string name="contact_management_merge_all_confirm_title">Alle Duplikate zusammenführen?</string>
+    <string name="contact_management_merge_all_confirm_msg">Telefonnummern, E-Mails, Adressen und Notizen aller %1$d Duplikatgruppen werden zusammengeführt und redundante Kontakte entfernt.</string>
+    <string name="contact_management_merge_success">%1$d Duplikatgruppen erfolgreich zusammengeführt</string>
+    <string name="contact_management_merge_group_btn">Zusammenführen</string>
+    <string name="contact_management_ignore_btn">Ignorieren</string>
+    <string name="contact_management_move_title">Kontakte übertragen</string>
+    <string name="contact_management_move_supporting">Kontakte zwischen SIM, Gerät, Konten und privatem Speicher verschieben</string>
+    <string name="contact_management_move_from">Von</string>
+    <string name="contact_management_move_to">Nach</string>
+    <string name="contact_management_select_to_move">Kontakte zum Verschieben auswählen</string>
+    <string name="contact_management_move_all">Alle verschieben (%1$d)</string>
+    <string name="contact_management_move_confirm_title">Kontakte verschieben?</string>
+    <string name="contact_management_move_confirm_msg">Möchtest du %1$d Kontakte von %2$s nach %3$s verschieben?</string>
+    <string name="contact_management_move_success">%1$d Kontakte nach %2$s verschoben</string>
+    <string name="contact_management_same_source_dest">Quelle und Ziel müssen unterschiedlich sein</string>
+    <string name="contact_management_tools_title">Adressbuch-Werkzeuge</string>
+    <string name="contact_management_standardize_numbers">Telefonnummern standardisieren</string>
+    <string name="contact_management_standardize_supporting">Unnötige Formatierungen entfernen und internationales Format normalisieren</string>
+    <string name="contact_management_card_review">Prüfen &amp; Zusammenführen</string>
+    <string name="contact_management_card_clean">Adressbuch bereinigt</string>
+    <string name="contact_management_card_clean_sub">Alle Kontakte sind einzigartig • Tippen für Speicherverwaltung</string>
+    <string name="contact_management_card_dup_sub">Tippen, um Nummern, E-Mails &amp; Infos zu prüfen und zusammenzuführen</string>
+    <string name="settings_contact_management_card">Kontaktverwaltungs-Karte anzeigen</string>
+    <string name="settings_contact_management_card_supporting">Speicherübersicht, Bereinigungsstatus und Duplikat-Hinweise über den Kontakten anzeigen</string>
+    <string name="contact_management_swap_source_destination">Quelle &amp; Ziel tauschen</string>
+    <string name="contact_management_no_contacts">Keine Kontakte in %1$s gefunden</string>
+    <string name="contact_management_select_storage">Speicher auswählen</string>
+    <string name="contact_management_search_contacts">Kontakte suchen</string>
+    <string name="contact_management_move_count">Verschieben (%1$d)</string>
+    <string name="contact_mgmt_total_contacts">Kontakte gesamt</string>
+    <string name="contact_mgmt_duplicates_empty_desc">Alle Kontaktnamen, Telefonnummern und E-Mail-Adressen sind einzigartig.</string>
+    <string name="contact_mgmt_merge_desc">Redundante Details zusammenführen und saubere Kontakte behalten.</string>
+    <string name="contact_mgmt_merged_for">Kontakte für %1$s zusammengeführt</string>
+    <string name="contact_mgmt_ready_to_move">%1$d Kontakte bereit zum Verschieben nach %2$s</string>
+    <string name="contact_mgmt_matching_contacts">%1$d passende Kontakte • %2$s</string>
+    <string name="contact_mgmt_contacts_to_combine">Zu kombinierende Kontakte:</string>
+    <string name="contact_mgmt_primary">Primär</string>
+    <string name="contact_mgmt_duplicate_number">Duplikat #%1$d</string>
+    <string name="contact_mgmt_no_numbers">Keine Nummern</string>
+    <string name="contact_mgmt_contacts_count">%1$d Kontakte</string>
+    <string name="contact_mgmt_select_contacts_to_move">Kontakte zum Verschieben auswählen</string>
+    <string name="contact_mgmt_move_from_to">Von %1$s nach %2$s</string>
+    <string name="contact_mgmt_selected_of_total">%1$d von %2$d ausgewählt</string>
+    <string name="contact_mgmt_no_number">Keine Nummer</string>
+
+    <!-- Storage labels -->
+    <string name="storage_device">Gerät</string>
+    <string name="storage_sim_card_format">SIM-Karte (%1$s)</string>
+    <string name="storage_local">Lokal</string>
+    <string name="storage_cloud">Cloud</string>
+    <string name="storage_sim">SIM</string>
+
+    <!-- Settings > About -->
+    <string name="about_title">Über</string>
+    <string name="about_logo_content_desc">Hestia-Logo</string>
+    <string name="about_app_card_title">Über die App</string>
+    <string name="about_app_card_body">Hestia ist eine moderne Kontakte-App, die Einfachheit und Eleganz in die Verwaltung deines Adressbuchs bringt. Gestaltet mit Material You, passt sie sich nahtlos an dein Design an.</string>
+    <string name="onboarding_foss_title">100%% frei &amp; quelloffen</string>
+    <string name="onboarding_foss_body">Hestia wurde ohne Tracker, ohne Telemetrie und mit vollständiger Privatsphäre entwickelt. Deine Kontakte bleiben ausschließlich auf deinem Gerät.</string>
+    <string name="about_version">Version</string>
+    <string name="about_build_number">Build-Nummer</string>
+    <string name="contributors_title">Mitwirkende</string>
+    <string name="about_contributors_supporting">Das Team hinter dem Projekt kennenlernen</string>
+    <string name="about_source_code">Quellcode</string>
+    <string name="about_source_code_supporting">Quellcode auf GitHub ansehen</string>
+    <string name="about_check_updates">Nach Updates suchen</string>
+    <string name="about_current_version">Aktuelle Version: %1$s</string>
+    <string name="about_copyright">© 2025-2026 Hestia-Projekt</string>
+    <string name="about_third_party_libraries_title">Bibliotheken &amp; Frameworks</string>
+    <string name="about_third_party_licenses">Drittanbieter-Lizenzen</string>
+    <string name="about_third_party_licenses_supporting">In Hestia verwendete Open-Source-Komponenten</string>
+    <string name="about_third_party_licenses_title">Drittanbieter-Lizenzen</string>
+    <string name="settings_top_card_subtext">Updates • Mitwirkende • Info</string>
+    <string name="settings_top_card_updates">Updates</string>
+
+    <!-- Contributors -->
+    <string name="contributor_role_author">Autor</string>
+    <string name="contributor_role_predecessor_author">Autor des Vorgängers</string>
+    <string name="contributor_role_lead_developer">Leitender Entwickler</string>
+    <string name="contributor_role_developer">Entwickler</string>
+    <string name="contributor_role_localization">Lokalisierung &amp; Übersetzungen</string>
+    <string name="contributor_role_contributor">Mitwirkender</string>
+    <string name="contributor_role_ai_tool">KI-Entwicklungswerkzeug</string>
+    <string name="contributor_commits">%1$d Commits</string>
+
+    <!-- UI blur effects -->
+    <string name="settings_ui_blur_title">Milchglas- &amp; Unschärfe-Effekte</string>
+    <string name="settings_ui_blur_supporting">Echtzeit-Milchglas-Unschärfe hinter Dialogen, unteren Blättern und der Navigationsleiste (Android 12+)</string>
+    <string name="settings_ui_blur_active_hint">Aktiv in allen Popups, Blättern &amp; Navigationsleisten</string>
+
+    <!-- Avatar cropping -->
+    <string name="crop_avatar_title">Avatar zuschneiden</string>
+
+    <!-- Shortcuts -->
+    <string name="shortcut_settings">Einstellungen</string>
+    <string name="shortcut_new_contact">Neuer Kontakt</string>
+
+    <!-- Live corner roundness -->
+    <string name="live_corner_roundness_format">Eckenrundung: %1$ddp</string>
+
+    <!-- Settings search categories -->
+    <string name="settings_category_personalization">Personalisierung</string>
+    <string name="settings_category_contacts">Kontakte</string>
+    <string name="settings_category_security">Sicherheit</string>
+    <string name="settings_category_about">Über</string>
+
+    <!-- Settings groups -->
+    <string name="settings_group_appearance_preferences">Erscheinung &amp; Präferenzen</string>
+    <string name="settings_group_system_about">System &amp; Über</string>
+
+    <!-- Notes & Reminders -->
+    <string name="notes_and_reminders_title">Notizen &amp; Erinnerungen</string>
+    <string name="action_add_reminder">Erinnerung hinzufügen</string>
+
+    <!-- Show country code -->
+    <string name="settings_show_country_code">Landesvorwahl anzeigen</string>
+    <string name="settings_show_country_code_supporting">Landesvorwahl in Telefonnummern in der gesamten App anzeigen</string>
+
+    <!-- SIM slots -->
+    <string name="sim_slot_1">SIM 1</string>
+    <string name="sim_slot_2">SIM 2</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Überspringen</string>
+    <string name="onboarding_next">Weiter</string>
+    <string name="onboarding_get_started">Los geht\'s</string>
+    <string name="onboarding_page1_title">Ausdrucksstarkes Design</string>
+    <string name="onboarding_page1_description">Erlebe eine moderne Oberfläche mit Material 3 und flüssigen Jetpack-Compose-Animationen.</string>
+    <string name="onboarding_page3_title">Für dich gemacht</string>
+    <string name="onboarding_page3_description">Eine vollständig quelloffene, datenschutzorientierte Kontakte-App, die auf Effizienz ausgelegt ist.</string>
+
+    <!-- Localized settings search strings -->
+    <string name="loc_theme_appearance">Design &amp; Erscheinung</string>
+    <string name="loc_theme_mode_interface_appearance_and_visual_style">Designmodus, Oberfläche und visueller Stil</string>
+    <string name="loc_personalization_display">Personalisierung &amp; Anzeige</string>
+    <string name="loc_material_you_dynamic_colors">Material You / Dynamische Farben</string>
+    <string name="loc_follow_system_wallpaper_color_palette_and_dynamic_themes">System-Hintergrundbild-Farbpalette und dynamische Designs folgen</string>
+    <string name="loc_amoled_dark_mode">AMOLED-Dunkelmodus</string>
+    <string name="loc_pure_pitch_black_background_for_oled_amoled_battery_saving">Reiner tiefschwarzer Hintergrund für OLED/AMOLED-Energiesparen</string>
+    <string name="loc_card_roundness">Kartenrundung</string>
+    <string name="loc_adjust_corner_curvature_from_subtle_to_ultra_rounded">Eckenkrümmung von dezent bis sehr rund anpassen</string>
+    <string name="loc_transition_animations">Übergangsanimationen</string>
+    <string name="loc_screen_transition_animations_and_motion_effects">Bildschirmübergangs-Animationen und Bewegungseffekte</string>
+    <string name="loc_transition_animation_speed">Übergangszeit</string>
+    <string name="loc_adjust_transition_animation_time_scale_across_pages_tabs_and_menus">Animationsgeschwindigkeit für Seiten, Tabs und Menüs anpassen</string>
+    <string name="loc_predictive_back_gestures">Vorausschauende Zurück-Gesten</string>
+    <string name="loc_interactive_swipe_to_preview_animations_when_navigating_back">Interaktive Wisch-Vorschau-Animationen beim Zurücknavigieren</string>
+    <string name="loc_avatars_contact_cards">Avatare &amp; Kontaktkarten</string>
+    <string name="loc_contact_photos_initials_and_contact_card_styling">Kontaktfotos, Initialen und Kontaktkarten-Gestaltung</string>
+    <string name="loc_avatar_shapes">Avatar-Formen</string>
+    <string name="loc_choose_from_circle_squircle_hexagon_flower_cookie_more">Auswahl aus Kreis, Squircle, Hexagon, Blume, Keks &amp; mehr</string>
+    <string name="loc_show_contact_pictures">Kontaktbilder anzeigen</string>
+    <string name="loc_display_contact_photos_in_avatar_tiles_when_available">Kontaktfotos in Avatar-Kacheln anzeigen, wenn verfügbar</string>
+    <string name="loc_colorful_avatars">Farbige Avatare</string>
+    <string name="loc_tint_letter_avatars_with_unique_accent_colors_per_contact">Buchstaben-Avatare mit einzigartigen Akzentfarben pro Kontakt einfärben</string>
+    <string name="loc_gradient_avatars">Verlaufs-Avatare</string>
+    <string name="loc_apply_dynamic_gradient_backdrops_to_contact_initial_avatars">Dynamische Verlaufshintergründe auf Initialen-Avatare anwenden</string>
+    <string name="loc_typography">Typografie</string>
+    <string name="loc_font_text_size_and_system_font">Schriftart, Textgröße und Systemschriftart</string>
+    <string name="loc_show_country_code">Landesvorwahl anzeigen</string>
+    <string name="loc_display_country_code_prefix_in_phone_numbers_throughout_the_app_and_ca">Landesvorwahl in Telefonnummern in der gesamten App anzeigen</string>
+    <string name="loc_contacts_data">Kontakte &amp; Daten</string>
+    <string name="loc_merge_duplicate_contacts">Doppelte Kontakte zusammenführen</string>
+    <string name="loc_detect_and_combine_contacts_sharing_identical_phone_numbers_or_names">Kontakte mit identischen Telefonnummern oder Namen erkennen und zusammenführen</string>
+    <string name="loc_move_contacts_across_accounts">Kontakte zwischen Konten verschieben</string>
+    <string name="loc_transfer_contacts_between_google_accounts_sim_cards_or_local_memory">Kontakte zwischen Google-Konten, SIM-Karten oder Gerätespeicher übertragen</string>
+    <string name="loc_standardize_phone_numbers_e_164">Telefonnummern standardisieren (E.164)</string>
+    <string name="loc_format_phone_numbers_with_proper_country_code_and_spacing">Telefonnummern mit korrekter Landesvorwahl und Formatierung</string>
+    <string name="loc_contact_management_card_on_contacts_tab">Kontaktverwaltungs-Karte auf Kontakte-Tab</string>
+    <string name="loc_show_quick_storage_duplicate_cleaner_card_at_top_of_contacts_list">Schnell-Speicher- und Duplikat-Karte oben in der Kontaktliste anzeigen</string>
+    <string name="loc_sort_contacts_by_name">Kontakte nach Name sortieren</string>
+    <string name="loc_sort_address_book_list_by_first_name_or_last_name">Adressbuch nach Vorname oder Nachname sortieren</string>
+    <string name="loc_contact_name_format">Kontakt-Namensformat</string>
+    <string name="loc_display_contact_names_as_first_last_or_last_first">Kontaktnamen als \'Vorname Nachname\' oder \'Nachname, Vorname\' anzeigen</string>
+    <string name="loc_contact_section_headers">Abschnittsüberschriften</string>
+    <string name="loc_show_or_hide_alphabetical_a_z_letter_headers_in_contact_list">Alphabetische A-Z-Buchstabenüberschriften in der Kontaktliste ein-/ausblenden</string>
+    <string name="loc_filter_accounts_contact_sources">Konten &amp; Kontaktquellen filtern</string>
+    <string name="loc_show_or_hide_contacts_from_specific_google_accounts_sim_or_device_memo">Kontakte bestimmter Google-Konten, SIM oder Gerätespeicher ein-/ausblenden</string>
+    <string name="loc_trash_contacts">Papierkorb</string>
+    <string name="loc_view_and_restore_recently_deleted_contacts_within_30_days">Kürzlich gelöschte Kontakte innerhalb von 30 Tagen anzeigen und wiederherstellen</string>
+    <string name="loc_empty_contacts_trash">Kontakte-Papierkorb leeren</string>
+    <string name="loc_permanently_remove_all_deleted_contacts_currently_in_trash">Alle gelöschten Kontakte im Papierkorb endgültig entfernen</string>
+    <string name="loc_export_contacts_to_vcf_vcard">Kontakte als VCF (vCard) exportieren</string>
+    <string name="loc_export_entire_address_book_to_standard_vcf_backup_file">Gesamtes Adressbuch als Standard-VCF-Backup-Datei exportieren</string>
+    <string name="loc_import_contacts_from_vcf">Kontakte aus VCF importieren</string>
+    <string name="loc_restore_contacts_from_a_saved_vcf_vcard_file_into_your_account">Kontakte aus einer gespeicherten VCF/vCard-Datei in dein Konto wiederherstellen</string>
+    <string name="loc_export_app_settings">App-Einstellungen exportieren</string>
+    <string name="loc_back_up_entire_app_preferences_themes_dialpad_style_and_configurations">Alle App-Präferenzen, Designs und Konfigurationen als JSON sichern</string>
+    <string name="loc_restore_app_settings">App-Einstellungen wiederherstellen</string>
+    <string name="loc_restore_all_app_preferences_and_configurations_from_a_saved_backup_jso">Alle App-Präferenzen und Konfigurationen aus einer gespeicherten Backup-JSON-Datei wiederherstellen</string>
+    <string name="loc_support_about">Über</string>
+    <string name="loc_check_for_updates">Nach Updates suchen</string>
+    <string name="loc_check_latest_github_releases_for_updates_to_kallisto">Neueste GitHub-Releases auf Updates für Hestia prüfen</string>
+    <string name="loc_source_code_github">Quellcode &amp; GitHub</string>
+    <string name="loc_view_source_code_report_issues_and_star_kallisto_on_github">Quellcode ansehen, Probleme melden und Hestia auf GitHub markieren</string>
+    <string name="loc_contributors">Mitwirkende</string>
+    <string name="loc_people_who_helped_make_kallisto_possible">Menschen, die Hestia möglich gemacht haben</string>
+    <string name="loc_clear_search">Suche leeren</string>
+    <string name="loc_search_settings">Einstellungen durchsuchen</string>
+    <string name="loc_jump_directly_to_any_customization_tool_or_preference">Direkt zu jeder Anpassung, jedem Werkzeug oder jeder Präferenz springen</string>
+    <string name="loc_recently_visited">Zuletzt besucht</string>
+    <string name="loc_clear_history">Verlauf löschen</string>
+    <string name="loc_categories">KATEGORIEN</string>
+    <string name="loc_popular_settings">Beliebte Einstellungen</string>
+    <string name="loc_11_avatar_shapes_contact_photos_initials_cards">11 Avatar-Formen, Kontaktfotos, Initialen &amp; Karten</string>
+    <string name="loc_delete_all">Alle löschen</string>
+    <string name="loc_refresh">Aktualisieren</string>
+    <string name="loc_dismiss">Verwerfen</string>
+    <string name="loc_selectedcontactids_size_selected">%1$d ausgewählt</string>
+    <string name="loc_contacts_count">Kontakte (%1$d)</string>
+    <string name="loc_favorites_count">Favoriten (%1$d)</string>
+    <string name="loc_granted">Erteilt</string>
+    <string name="loc_manage_storage_tools">Speicher &amp; Werkzeuge verwalten</string>
+    <string name="loc_haptic_feedback_on_scrolling">Haptisches Feedback beim Scrollen</string>
+    <string name="loc_subtle_tactile_tick_when_scrolling_past_contact_section_headers">Dezentes haptisches Ticken beim Scrollen über Kontakt-Abschnittsüberschriften</string>
+    <string name="loc_permissions_app_setup">Berechtigungen &amp; App-Einrichtung</string>
+    <string name="loc_review_granted_permissions_and_system_capabilities">Erteilte Berechtigungen und Systemfunktionen überprüfen</string>
+    <string name="loc_open_app_system_settings">System-App-Einstellungen öffnen</string>
+    <string name="loc_jump_directly_to_android_system_app_info_for_kallisto">Direkt zu Android-System-App-Info für Hestia springen</string>
+    <string name="loc_contacts_launcher_icon">Kontakte-Startsymbol</string>
+    <string name="loc_add_standalone_contacts_shortcut_icon_to_your_home_screen_launcher">Eigenständiges Kontakte-Symbol zum Startbildschirm hinzufügen</string>
+    <string name="loc_merge_favorites_with_contacts">Favoriten mit Kontakten zusammenführen</string>
+    <string name="loc_display_starred_contacts_at_top_of_contacts_tab_instead_of_separate_ta">Favoriten oben im Kontakte-Tab statt in separatem Tab anzeigen</string>
+    <string name="loc_blockednumbers_size_blocked">%1$d blockiert</string>
+    <string name="loc_calls_and_text_messages_from_this_number_will_be_blocked_immediately">Anrufe und Nachrichten von dieser Nummer werden sofort blockiert.</string>
+    <string name="loc_unblock_targetdisplayname_they_will_be_able_to_call_and_message_you_ag">%1$s freigeben? Anrufe und Nachrichten sind dann wieder möglich.</string>
+    <string name="loc_processing_blocklist">Blockierliste verarbeiten</string>
+    <string name="loc_importing_blocked_numbers">Blockierte Nummern importieren…</string>
+    <string name="loc_totalduplicates">%1$d</string>
+    <string name="loc_all_countsuffix">Alle%1$s</string>
+
+    <!-- Separate contacts launcher icon -->
+    <string name="settings_contacts_launcher_icon">Separates Kontakte-Symbol</string>
+    <string name="settings_contacts_launcher_icon_supporting">Eigenständiges Kontakte-Symbol im App-Launcher und Startbildschirm anzeigen</string>
+    <string name="app_name_contacts">Kontakte</string>
+
+    <!-- Swipe actions -->
+    <string name="settings_swipe_actions_title">Wisch-Aktionen</string>
+    <string name="settings_swipe_actions_supporting">Wischgesten auf Kontakten konfigurieren</string>
+    <string name="settings_swipe_actions_enable">Wischgesten aktivieren</string>
+    <string name="settings_swipe_actions_enable_supporting">Kontakteinträge nach links oder rechts wischen, um Aktionen mit expressivem Feder-Feedback auszulösen</string>
+    <string name="settings_swipe_right_action">Aktion nach rechts wischen</string>
+    <string name="settings_swipe_left_action">Aktion nach links wischen</string>
+    <string name="settings_swipe_right_action_supporting">Aktion beim Wischen von links nach rechts</string>
+    <string name="settings_swipe_left_action_supporting">Aktion beim Wischen von rechts nach links</string>
+    <string name="swipe_action_none">Keine</string>
+    <string name="swipe_action_message">Nachricht</string>
+    <string name="swipe_action_copy_number">Nummer kopieren</string>
+    <string name="swipe_action_delete">Löschen</string>
+    <string name="swipe_action_view_contact">Kontakt anzeigen</string>
+    <string name="swipe_action_share">Teilen</string>
+    <string name="swipe_action_block">Blockieren</string>
+    <string name="swipe_action_preview_title">Interaktive Gesten-Vorschau</string>
+    <string name="swipe_action_preview_supporting">Diese Karte nach links oder rechts ziehen, um die Material 3 Expressive Feder-Physik zu erleben</string>
+    <string name="swipe_action_triggered_toast">Geste ausgelöst: %1$s</string>
+    <string name="settings_swipe_actions_reset">Wisch-Aktionen zurücksetzen</string>
+
+    <!-- Permissions overview -->
+    <string name="settings_permissions_overview_title">Systemberechtigungen-Übersicht</string>
+    <string name="settings_permissions_overview_desc">Laufzeitberechtigungen und System-Integrationen verwalten.</string>
+    <string name="settings_permissions_essential_title">Wichtige Berechtigungen</string>
+    <string name="settings_permissions_app_setup_title">Berechtigungen &amp; App-Einrichtung</string>
+    <string name="settings_permissions_recommended_title">Empfohlene &amp; erweiterte Funktionen</string>
+    <string name="settings_permissions_system_title">System</string>
+
+    <!-- Support -->
+    <string name="support_feature_unavailable">Funktion nicht verfügbar</string>
+    <string name="thank_you_for_your_support">Danke für deine Unterstützung!</string>
+
+    <!-- Settings groups -->
+    <string name="settings_group_contact_settings">Kontakteinstellungen</string>
+    <string name="settings_group_contact_management">Kontaktverwaltung</string>
+    <string name="settings_group_backup_restore">Sichern &amp; Wiederherstellen</string>
+    <string name="settings_group_about">Über</string>
+
+    <!-- Settings: trash -->
+    <string name="settings_trash_contacts">Papierkorb</string>
+    <string name="settings_trash_contacts_supporting">Kürzlich gelöschte Kontakte anzeigen und wiederherstellen</string>
+
+    <!-- Own Profile / Me Card -->
+    <string name="me_card_label">Ich</string>
+    <string name="me_card_setup_title">Profil einrichten</string>
+    <string name="me_card_setup_description">Name und Kontaktdaten hinzufügen</string>
+    <string name="own_profile_edit_title">Mein Profil</string>
+    <string name="own_profile_storage_header">Speicher &amp; Synchronisation</string>
+    <string name="own_profile_storage_title">Als Geräteprofil gespeichert</string>
+    <string name="own_profile_storage_sync">Wird auch aktuell gehalten in: %1$s</string>
+    <string name="own_profile_storage_no_accounts">Nur auf diesem Gerät gespeichert — keine beschreibbaren Konten gefunden</string>
+    <string name="settings_own_profile_sync">Eigene Profilkarte</string>
+    <string name="settings_own_profile_sync_supporting">Profilkarte oben in der Kontaktliste anzeigen und kontoübergreifend synchronisieren</string>
+    <string name="loc_own_profile_sync">Eigene Profilkarte</string>
+    <string name="loc_own_profile_sync_desc">Profil über den Kontakten anzeigen und kontoübergreifend synchronisieren</string>
+
+    <!-- Label group sync -->
+    <string name="settings_social_apps_display">Messenger-Schaltflächen</string>
+    <string name="settings_social_apps_display_supporting">Steuern, welche Messenger-Schaltflächen auf Kontaktkarten erscheinen</string>
+    <string name="settings_social_apps_mode_all">Alle installierten anzeigen</string>
+    <string name="settings_social_apps_mode_linked">Nur verknüpfte</string>
+    <string name="settings_social_apps_mode_distinguish">Unverknüpfte unterscheiden</string>
+
+    <string name="settings_tag_filtering">Tag-Filter-Chips</string>
+    <string name="settings_tag_filtering_supporting">Tag-basierte Filter-Chips über der Kontaktliste anzeigen</string>
+    <string name="settings_label_group_sync">Labels als Gruppen exportieren</string>
+    <string name="settings_label_group_sync_supporting">Messenger- und Community-Labels als Kontaktgruppen schreiben, die für andere Apps sichtbar sind</string>
+    <string name="label_group_cleanup_title">Hestia-Gruppen entfernen?</string>
+    <string name="label_group_cleanup_message">Alle von Hestia erstellten Kontaktgruppen (mit Präfix \"Hestia:\") aus allen Konten löschen?</string>
+    <string name="label_group_cleanup_confirm">Entfernen</string>
+    <string name="label_group_cleanup_dismiss">Behalten</string>
+
+    <!-- Tag management -->
+    <string name="settings_tag_management">Tags verwalten</string>
+    <string name="settings_tag_management_supporting">Kontakt-Tags erstellen, bearbeiten und organisieren</string>
+    <string name="settings_label_sync_no_prefix">Labels ohne Präfix synchronisieren</string>
+    <string name="settings_label_sync_no_prefix_supporting">Synchronisierte Labels als Kontaktgruppen ohne \"Hestia:\"-Präfix schreiben</string>
+    <string name="tags_title">Tags</string>
+    <string name="tags_empty_title">Keine Tags</string>
+    <string name="tags_empty_description">Tags erscheinen hier, sobald Kontakte geladen werden</string>
+    <string name="tags_create_title">Tag erstellen</string>
+    <string name="tags_create_name_hint">Tag-Name</string>
+    <string name="tags_create_account_title">Konto auswählen</string>
+    <string name="tags_rename_title">Tag umbenennen</string>
+    <string name="tags_delete_title">Tag löschen</string>
+    <string name="tags_delete_message">Gruppe \"%s\" löschen? Sie wird aus allen Kontakten dieses Kontos entfernt.</string>
+    <string name="tags_section_groups">Gruppen</string>
+    <string name="tags_section_messenger">Messenger</string>
+    <string name="tags_section_community">Communitys</string>
+    <string name="tags_section_city">Städte</string>
+    <string name="tags_section_country">Länder</string>
+    <string name="tags_section_organization">Organisationen</string>
+    <string name="tags_section_account">Konten</string>
+    <string name="tags_hidden">Ausgeblendet</string>
+    <string name="tags_action_rename">Umbenennen</string>
+    <string name="tags_action_hide">Ausblenden</string>
+    <string name="tags_action_show">Einblenden</string>
+    <string name="tags_action_delete">Löschen</string>
+    <string name="tags_settings_title">Tag-Einstellungen</string>
+    <string name="tags_settings_filtering">Tag-Chips anzeigen</string>
+    <string name="tags_settings_filtering_supporting">Filter-Chips in der Kontaktliste anzeigen</string>
+    <string name="tags_settings_source_modes">Quellfilter-Modi</string>
+    <string name="tags_settings_mode_off">Aus</string>
+    <string name="tags_settings_mode_and">UND</string>
+    <string name="tags_settings_mode_or">ODER</string>
+    <string name="tags_settings_mode_exclusive">Exklusiv</string>
+    <plurals name="tags_count_pill">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tags</item>
+    </plurals>
+
+    <!-- Contacts count -->
+    <plurals name="contacts_count_pill">
+        <item quantity="one">%1$d Kontakt</item>
+        <item quantity="other">%1$d Kontakte</item>
+    </plurals>
+
+    <!-- Contacts view mode -->
+    <string name="contacts_view_list">Listenansicht</string>
+    <string name="contacts_view_photo_list">Foto-Listenansicht</string>
+    <string name="contacts_view_grid">Rasteransicht</string>
+
+    <string name="action_swap">Tauschen</string>
+
+    <!-- Contact Filter -->
+    <string name="contact_filter_include_tags">Nur mit diesen Tags anzeigen</string>
+    <string name="contact_filter_exclude_tags">Kontakte mit diesen Tags ausblenden</string>
+    <string name="auth_unfiltered_title">Authentifizierung erforderlich</string>
+    <string name="auth_unfiltered_subtitle">Bestätige, um alle Kontakte zu sehen</string>
+    <string name="unfiltered_mode_banner">Alle Kontakte anzeigen (ungefiltert)</string>
+
+    <!-- Auth-protected filter hub -->
+    <string name="auth_filter_settings_title">Authentifizierung erforderlich</string>
+    <string name="auth_filter_settings_subtitle">Bestätige, um Filtereinstellungen zu ändern</string>
+    <string name="settings_contact_filters">Kontaktfilter</string>
+    <string name="settings_contact_filters_supporting">Konto-Sichtbarkeit und Tag-Filterung</string>
+    <string name="contact_filter_hub_title">Kontaktfilter</string>
+
+    <!-- Shadow Account -->
+    <string name="shadow_account_label">Shadow-Speicher</string>
+    <string name="shadow_read_permission_label">Shadow-Kontakte lesen</string>
+    <string name="shadow_read_permission_desc">Erlaubt das Lesen von im Shadow-Konto gespeicherten Kontakten.</string>
+    <string name="shadow_write_permission_label">Shadow-Kontakte schreiben</string>
+    <string name="shadow_write_permission_desc">Erlaubt das Schreiben von Kontakten in das Shadow-Konto.</string>
+
+    <string name="contact_tags_title">Tags</string>
+    <string name="contact_tags_add">Tag hinzufügen</string>
+    <string name="contact_tags_dialog_title">Tags hinzufügen</string>
+    <string name="contact_tags_none">Keine Tags zugewiesen</string>
+    <string name="contact_tags_create_new">Neuen Tag erstellen</string>
+    <string name="contact_tags_new_placeholder">Tag-Name</string>
+
+    <string name="companion_shadow_backed">Shadow-gesichert</string>
+
+</resources>

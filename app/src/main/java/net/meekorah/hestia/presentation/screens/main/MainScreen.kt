@@ -43,6 +43,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Velocity
@@ -205,12 +206,10 @@ fun MainScreen(
                                 color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {
                                 FormaText(
-                                    text = when {
-                                        selectedTab == 0 && pillCount == 1 -> stringResource(R.string.favorites_one_pill)
-                                        selectedTab == 0 -> stringResource(R.string.favorites_count_pill, pillCount)
-                                        pillCount == 1 -> stringResource(R.string.contacts_one_pill)
-                                        else -> stringResource(R.string.contacts_count_pill, pillCount)
-                                    },
+                                    text = if (selectedTab == 0)
+                                        pluralStringResource(R.plurals.favorites_count_pill, pillCount, pillCount)
+                                    else
+                                        pluralStringResource(R.plurals.contacts_count_pill, pillCount, pillCount),
                                     style = FormaDesign.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = FormaDesign.colorScheme.onPrimaryContainer,

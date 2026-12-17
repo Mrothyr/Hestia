@@ -2,6 +2,7 @@ package net.meekorah.hestia.data.backup
 
 import android.content.Context
 import android.net.Uri
+import net.meekorah.hestia.R
 import androidx.documentfile.provider.DocumentFile
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
@@ -35,17 +36,17 @@ class ContactBackupManager(
     fun exportContacts(context: Context, uri: Uri, forceEncrypted: Boolean? = null) {
         val shouldEncrypt = forceEncrypted ?: isEncryptionEnabled()
         val bytes = buildVCard(contactsRepo.getContacts()).toByteArray(Charsets.UTF_8)
-        val dataToWrite = if (shouldEncrypt) encryptBytes(bytes) else bytes
+        val dataToWrite = if (shouldEncrypt) encryptBytes(context, bytes) else bytes
         context.contentResolver.openOutputStream(uri)?.use { it.write(dataToWrite) }
-            ?: throw IllegalArgumentException("Could not open backup destination")
+            ?: throw IllegalArgumentException(context.getString(R.string.backup_error_no_destination))
     }
 
     fun exportAutomatic(context: Context) {
         val directoryUri = preferenceManager.getContactBackupDirectoryUri()
-            ?: throw IllegalStateException("Choose a local backup folder first")
+            ?: throw IllegalStateException(context.getString(R.string.backup_error_no_folder))
         val directory = DocumentFile.fromTreeUri(context, Uri.parse(directoryUri))
-            ?: throw IllegalStateException("The selected backup folder is unavailable")
-        if (!directory.canWrite()) throw IllegalStateException("The selected backup folder is not writable")
+            ?: throw IllegalStateException(context.getString(R.string.backup_error_folder_unavailable))
+        if (!directory.canWrite()) throw IllegalStateException(context.getString(R.string.backup_error_folder_not_writable))
 
         val shouldEncrypt = preferenceManager.isAutoBackupEncryptionEnabled() && preferenceManager.getContactBackupPassword().isNotEmpty()
         val extension = if (shouldEncrypt) ".vcf.enc" else ".vcf"
@@ -57,27 +58,27 @@ class ContactBackupManager(
         val file = directory.createFile(
             if (shouldEncrypt) "application/octet-stream" else "text/vcard",
             fileName
-        ) ?: throw IllegalStateException("Could not create the automatic backup file")
+        ) ?: throw IllegalStateException(context.getString(R.string.backup_error_create_file))
         val bytes = buildVCard(contactsRepo.getContacts()).toByteArray(Charsets.UTF_8)
-        val dataToWrite = if (shouldEncrypt) encryptBytes(bytes) else bytes
+        val dataToWrite = if (shouldEncrypt) encryptBytes(context, bytes) else bytes
         context.contentResolver.openOutputStream(file.uri)?.use {
             it.write(dataToWrite)
-        } ?: throw IllegalStateException("Could not write the automatic backup file")
+        } ?: throw IllegalStateException(context.getString(R.string.backup_error_write_file))
         pruneAutomaticBackups(directory)
     }
 
     fun readContacts(context: Context, uri: Uri): String {
         val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IllegalArgumentException("Could not read backup file")
-        return decode(bytes).toString(Charsets.UTF_8)
+            ?: throw IllegalArgumentException(context.getString(R.string.backup_error_read_file))
+        return decode(context, bytes).toString(Charsets.UTF_8)
     }
 
     fun isEncryptionEnabled(): Boolean = preferenceManager.isContactBackupEncryptionEnabled()
 
-    private fun encryptBytes(plainText: ByteArray): ByteArray {
+    private fun encryptBytes(context: Context, plainText: ByteArray): ByteArray {
         val password = preferenceManager.getContactBackupPassword()
         require(password.isNotEmpty()) {
-            "Set a backup password before exporting encrypted backup"
+            context.getString(R.string.backup_error_no_password)
         }
         val salt = ByteArray(SALT_SIZE)
         val nonce = ByteArray(NONCE_SIZE)
@@ -96,17 +97,17 @@ class ContactBackupManager(
         }.toByteArray()
     }
 
-    private fun decode(bytes: ByteArray): ByteArray {
+    private fun decode(context: Context, bytes: ByteArray): ByteArray {
         val detectedMagic = bytes.detectMagic() ?: return bytes
         val headerSize = detectedMagic.size + 1 + SALT_SIZE + NONCE_SIZE
-        if (bytes.size <= headerSize) throw IllegalArgumentException("Invalid encrypted contact backup")
+        if (bytes.size <= headerSize) throw IllegalArgumentException(context.getString(R.string.backup_error_read_file))
         val password = preferenceManager.getContactBackupPassword()
         if (password.isEmpty()) {
-            throw IllegalArgumentException("Please enter your backup password to decrypt this backup")
+            throw IllegalArgumentException(context.getString(R.string.backup_error_enter_password))
         }
         val buffer = ByteBuffer.wrap(bytes)
         if (buffer.get(detectedMagic.size).toInt() != VERSION) {
-            throw IllegalArgumentException("Unsupported encrypted contact backup version")
+            throw IllegalArgumentException(context.getString(R.string.backup_error_unsupported_version))
         }
         buffer.position(detectedMagic.size + 1)
         val salt = ByteArray(SALT_SIZE).also(buffer::get)
@@ -117,7 +118,7 @@ class ContactBackupManager(
                 init(Cipher.DECRYPT_MODE, key(salt), GCMParameterSpec(TAG_SIZE_BITS, nonce))
             }.doFinal(encrypted)
         } catch (e: Exception) {
-            throw IllegalArgumentException("Incorrect backup password or corrupted backup", e)
+            throw IllegalArgumentException(context.getString(R.string.backup_error_wrong_password), e)
         }
     }
 

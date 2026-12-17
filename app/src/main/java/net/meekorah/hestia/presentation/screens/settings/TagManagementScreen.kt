@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ramcosta.composedestinations.annotation.Destination
@@ -189,8 +190,7 @@ fun TagManagementScreen(navigator: DestinationsNavigator) {
                                 color = FormaDesign.colorScheme.primaryContainer.copy(alpha = 0.6f)
                             ) {
                                 FormaText(
-                                    text = if (tagItems.size == 1) stringResource(R.string.tags_one_pill)
-                                        else stringResource(R.string.tags_count_pill, tagItems.size),
+                                    text = pluralStringResource(R.plurals.tags_count_pill, tagItems.size, tagItems.size),
                                     style = FormaDesign.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = FormaDesign.colorScheme.onPrimaryContainer,

@@ -372,7 +372,7 @@ fun ContactDetailsScreen(
                     val desc = account?.shortDescription?.toString()
                     if (!address.isNullOrBlank()) address
                     else if (!desc.isNullOrBlank()) desc
-                    else "Slot " + (phoneAccounts.indexOf(handle) + 1)
+                    else context.getString(R.string.label_sim_slot, phoneAccounts.indexOf(handle) + 1)
                 }
             },
             icon = Icons.Outlined.SimCard,

@@ -165,7 +165,7 @@ fun AZListScroll(
                     val itemTotal = if (showSectionHeaders) contactsForChar.size else totalFlatCount
                     val isSelected = selectedIds.contains(contact.id)
 
-                    val displayName = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
+                    val displayName = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != stringResource(R.string.label_unnamed)) {
                         ContactUtils.formatContactName(contact, displayOrder)
                     } else {
                         contact.emails.firstOrNull()
@@ -174,7 +174,7 @@ fun AZListScroll(
                             ?: contact.name.ifBlank { stringResource(R.string.label_unknown) }
                     }
 
-                    val avatarNameValue = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != "Unnamed") {
+                    val avatarNameValue = if (contact.name.isNotBlank() && contact.name != stringResource(R.string.label_unknown) && contact.name != stringResource(R.string.label_unnamed)) {
                         contact.name
                     } else {
                         contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: ""

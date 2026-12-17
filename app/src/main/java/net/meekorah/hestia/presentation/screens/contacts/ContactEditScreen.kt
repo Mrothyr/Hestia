@@ -229,7 +229,7 @@ fun ContactEditScreen(
                     middleName = existing.middleName ?: ""
                     familyName = existing.familyName ?: ""
                 } else {
-                    val rawName = if (existing.name.isNotBlank() && existing.name != "Unnamed" && existing.name != "Unknown") {
+                    val rawName = if (existing.name.isNotBlank() && existing.name != context.getString(R.string.label_unnamed) && existing.name != context.getString(R.string.label_unknown)) {
                         existing.name
                     } else {
                         existing.emails.firstOrNull() ?: existing.emailEntries.firstOrNull()?.address ?: ""
@@ -456,7 +456,7 @@ fun ContactEditScreen(
                                 }
 
                                 val fallbackName = nickname.trim().ifBlank {
-                                    savedPhones.firstOrNull()?.number ?: savedEmails.firstOrNull()?.address ?: "Unnamed"
+                                    savedPhones.firstOrNull()?.number ?: savedEmails.firstOrNull()?.address ?: context.getString(R.string.label_unnamed)
                                 }
                                 val finalName = displayName.ifBlank { fallbackName }
 
