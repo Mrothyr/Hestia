@@ -16,6 +16,7 @@ import net.meekorah.hestia.domain.label.OrganizationLabelProvider
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.hestia.domain.label.SyntheticLabelEngine
 import net.meekorah.hestia.data.shadow.CompanionManager
+import net.meekorah.hestia.data.shadow.ContactPrefsManager
 import net.meekorah.hestia.data.shadow.ShadowAccountManager
 import net.meekorah.hestia.data.shadow.ShadowContactsManager
 import net.meekorah.hestia.data.shadow.TrashMigrationHelper
@@ -28,9 +29,10 @@ val appModule = module {
     single { ShadowAccountManager(androidContext()) }
     single { ShadowContactsManager(androidContext(), get()) }
     single { CompanionManager(androidContext(), get(), get<ShadowContactsManager>()) }
+    single { ContactPrefsManager(androidContext(), get(), get<ShadowContactsManager>()) }
     single { TrashMigrationHelper(androidContext(), get()) }
 
-    single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>()) }
+    single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>(), get<ContactPrefsManager>()) }
     single<IContactsRepository> { get<ContactsRepository>() }
     single {
         PreferenceManager(androidContext())

@@ -34,7 +34,6 @@ class PreferenceManager(context: Context) {
     }
 
     val settingsChanged: StateFlow<Int> = _globalSettingsChanged.asStateFlow()
-    val viewTrackingVersion: StateFlow<Int> = _viewTrackingVersion.asStateFlow()
 
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key != KEY_LAST_SELECTED_TAB && key != KEY_SETTINGS_HISTORY) {
@@ -116,38 +115,9 @@ class PreferenceManager(context: Context) {
         notifySettingsChanged()
     }
 
-    // ── Per-contact methods ─────────────────────────────────────────────
+    // ── Per-contact SharedPreferences access (for migration) ──────────
 
-    fun setLastUsedNumber(contactId: String, number: String) {
-        prefs.edit().putString("last_used_number_$contactId", number).apply()
-    }
-
-    fun getLastUsedNumber(contactId: String): String? {
-        return prefs.getString("last_used_number_$contactId", null)
-    }
-
-    fun setFavoriteNumber(contactId: String, number: String?) {
-        prefs.edit().putString("favorite_number_$contactId", number).apply()
-    }
-
-    fun getFavoriteNumber(contactId: String): String? {
-        return prefs.getString("favorite_number_$contactId", null)
-    }
-
-    fun recordContactView(contactId: String) {
-        val now = System.currentTimeMillis()
-        prefs.edit()
-            .putLong("contact_last_viewed_$contactId", now)
-            .putInt("contact_view_count_$contactId", getContactViewCount(contactId) + 1)
-            .apply()
-        _viewTrackingVersion.value += 1
-    }
-
-    fun getContactLastViewed(contactId: String): Long =
-        prefs.getLong("contact_last_viewed_$contactId", 0L)
-
-    fun getContactViewCount(contactId: String): Int =
-        prefs.getInt("contact_view_count_$contactId", 0)
+    fun getSharedPreferences(): android.content.SharedPreferences = prefs
 
     fun getQrDefaultFields(): Set<VCardField> {
         val stored = prefs.getString("qr_default_fields", null)
@@ -163,13 +133,6 @@ class PreferenceManager(context: Context) {
             .apply()
     }
 
-    fun setFavoriteEmail(contactId: String, email: String?) {
-        prefs.edit().putString("favorite_email_$contactId", email).apply()
-    }
-
-    fun getFavoriteEmail(contactId: String): String? {
-        return prefs.getString("favorite_email_$contactId", null)
-    }
 
     fun getFavoritesOrder(): List<String> {
         val orderStr = getString(KEY_FAVORITES_ORDER, null) ?: return emptyList()
@@ -198,27 +161,6 @@ class PreferenceManager(context: Context) {
     }
 
 
-    // ── Contact preferred SIM ───────────────────────────────────────────
-
-    fun setFavoriteSim(contactId: String, simHandle: String?) {
-        prefs.edit()
-            .putString("favorite_sim_$contactId", simHandle)
-            .putString("contact_default_sim_$contactId", simHandle)
-            .apply()
-    }
-
-    fun getFavoriteSim(contactId: String): String? {
-        return prefs.getString("contact_default_sim_$contactId", null)
-            ?: prefs.getString("favorite_sim_$contactId", null)
-    }
-
-    fun setDefaultSimForContact(contactId: String, simHandle: String?) {
-        setFavoriteSim(contactId, simHandle)
-    }
-
-    fun getDefaultSimForContact(contactId: String): String? {
-        return getFavoriteSim(contactId)
-    }
 
     // ── Contact backup/encryption settings ──────────────────────────────
 
@@ -609,7 +551,6 @@ class PreferenceManager(context: Context) {
 
     companion object {
         private val _globalSettingsChanged = MutableStateFlow(0)
-        private val _viewTrackingVersion = MutableStateFlow(0)
 
         // ── Navigation / history ────────────────────────────────────────
         const val KEY_LAST_SELECTED_TAB = "last_selected_bottom_tab"

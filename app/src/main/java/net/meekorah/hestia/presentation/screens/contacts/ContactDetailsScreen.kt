@@ -107,6 +107,7 @@ fun ContactDetailsScreen(
     navigator: DestinationsNavigator
 ) {
     val prefs = org.koin.compose.koinInject<net.meekorah.hestia.util.PreferenceManager>()
+    val contactPrefs = org.koin.compose.koinInject<net.meekorah.hestia.data.shadow.ContactPrefsManager>()
     val contactsRepo = koinInject<ContactsRepository>()
     val contactsViewModel: ContactsViewModel = koinActivityViewModel()
     val clipboardManager = LocalClipboardManager.current
@@ -156,7 +157,7 @@ fun ContactDetailsScreen(
         isFullLoading = true
         fullContact = loadContact()
         isFullLoading = false
-        fullContact?.id?.takeIf { it.isNotBlank() }?.let { prefs.recordContactView(it) }
+        fullContact?.id?.takeIf { it.isNotBlank() }?.let { contactPrefs.recordContactView(it) }
     }
 
     LaunchedEffect(contactsById) {
@@ -240,9 +241,9 @@ fun ContactDetailsScreen(
 
     LaunchedEffect(fullContact) {
         fullContact?.id?.let {
-            favoriteNumber = prefs.getFavoriteNumber(it)
-            favoriteEmail = prefs.getFavoriteEmail(it)
-            defaultSimId = prefs.getDefaultSimForContact(it)
+            favoriteNumber = contactPrefs.getPreferredPhone(it)
+            favoriteEmail = contactPrefs.getPreferredEmail(it)
+            defaultSimId = contactPrefs.getPreferredSim(it)
         }
     }
 
@@ -361,7 +362,7 @@ fun ContactDetailsScreen(
             },
             onItemSelected = { handle ->
                 fullContact?.id?.let { cid ->
-                    prefs.setDefaultSimForContact(cid, handle?.id)
+                    contactPrefs.setPreferredSim(cid, handle?.id)
                     defaultSimId = handle?.id
                 }
             },
@@ -828,7 +829,7 @@ fun ContactDetailsScreen(
                 }
 
                     item {
-                        val lastUsed = fullContact?.id?.let { prefs.getLastUsedNumber(it) }
+                        val lastUsed = fullContact?.id?.let { contactPrefs.getLastUsedNumber(it) }
                         val mobileLabel = stringResource(R.string.label_mobile)
                         val bulletFavorite = stringResource(R.string.contact_bullet_favorite)
                         val bulletDefault = stringResource(R.string.contact_bullet_default)
@@ -887,10 +888,10 @@ fun ContactDetailsScreen(
                                                         showMenu = false
                                                         fullContact?.id?.let { cid ->
                                                             if (isFav) {
-                                                                prefs.setFavoriteNumber(cid, null)
+                                                                contactPrefs.setPreferredPhone(cid, null)
                                                                 favoriteNumber = null
                                                             } else {
-                                                                prefs.setFavoriteNumber(cid, number)
+                                                                contactPrefs.setPreferredPhone(cid, number)
                                                                 favoriteNumber = number
                                                             }
                                                         }
@@ -991,10 +992,10 @@ fun ContactDetailsScreen(
                                                     onClick = {
                                                         showMenu = false
                                                         if (isFav) {
-                                                            prefs.setFavoriteEmail(fullContact!!.id, null)
+                                                            contactPrefs.setPreferredEmail(fullContact!!.id, null)
                                                             favoriteEmail = null
                                                         } else {
-                                                            prefs.setFavoriteEmail(fullContact!!.id, email)
+                                                            contactPrefs.setPreferredEmail(fullContact!!.id, email)
                                                             favoriteEmail = email
                                                         }
                                                     },

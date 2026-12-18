@@ -786,6 +786,7 @@ fun ContactContent(
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
+    val contactPrefs = koinInject<net.meekorah.hestia.data.shadow.ContactPrefsManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val isContactCardEnabled = remember(settingsState) { prefs.isContactManagementCardEnabled() }
 
@@ -838,7 +839,7 @@ fun ContactContent(
         else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
     }
 
-    val viewTrackingVersion by prefs.viewTrackingVersion.collectAsState()
+    val viewTrackingVersion by net.meekorah.hestia.data.shadow.ContactPrefsManager.viewTrackingVersion.collectAsState()
 
     val contacts = remember(queryFiltered, sortMode, sortAscending, viewTrackingVersion) {
         when (sortMode) {
@@ -847,11 +848,11 @@ fun ContactContent(
                 if (sortAscending) sorted.reversed() else sorted
             }
             2 -> {
-                val sorted = queryFiltered.sortedByDescending { prefs.getContactLastViewed(it.id) }
+                val sorted = queryFiltered.sortedByDescending { contactPrefs.getContactLastViewed(it.id) }
                 if (sortAscending) sorted.reversed() else sorted
             }
             3 -> {
-                val sorted = queryFiltered.sortedByDescending { prefs.getContactViewCount(it.id) }
+                val sorted = queryFiltered.sortedByDescending { contactPrefs.getContactViewCount(it.id) }
                 if (sortAscending) sorted.reversed() else sorted
             }
             else -> if (sortAscending) queryFiltered else queryFiltered.reversed()

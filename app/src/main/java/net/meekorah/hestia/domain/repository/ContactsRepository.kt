@@ -16,6 +16,7 @@ import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
 import net.meekorah.hestia.domain.`interface`.IContactsRepository
 import net.meekorah.hestia.data.shadow.CompanionManager
+import net.meekorah.hestia.data.shadow.ContactPrefsManager
 import net.meekorah.hestia.data.shadow.ShadowConstants
 import net.meekorah.hestia.data.shadow.ShadowContact
 import net.meekorah.hestia.data.shadow.ShadowContactsManager
@@ -46,7 +47,8 @@ private data class StructuredNameData(
 class ContactsRepository(
     private val context: Context,
     private val shadowContactsManager: ShadowContactsManager,
-    private val companionManager: CompanionManager? = null
+    private val companionManager: CompanionManager? = null,
+    private val contactPrefsManager: ContactPrefsManager? = null
 ) : IContactsRepository {
 
     companion object {
@@ -1760,15 +1762,15 @@ class ContactsRepository(
             if (!contact.customRingtone.isNullOrBlank()) {
                 try { setCustomRingtone(targetId, contact.customRingtone) } catch (e: Exception) {}
             }
-            val currentFavNum = preferenceManager.getFavoriteNumber(targetId)
+            val currentFavNum = contactPrefsManager?.getPreferredPhone(targetId)
             if (currentFavNum != null) {
                 val stillExists = effectivePhones.any { areNumbersEqual(it.number, currentFavNum) }
                 if (!stillExists) {
                     val newPrimary = effectivePhones.firstOrNull()?.number
                     if (newPrimary != null) {
-                        preferenceManager.setFavoriteNumber(targetId, newPrimary)
+                        contactPrefsManager?.setPreferredPhone(targetId, newPrimary)
                     } else {
-                        preferenceManager.setFavoriteNumber(targetId, null)
+                        contactPrefsManager?.setPreferredPhone(targetId, null)
                     }
                 }
             }
