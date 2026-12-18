@@ -437,6 +437,21 @@ fun ContactScreenContent(
                                 }
                             }
                             Spacer(modifier = Modifier.width(6.dp))
+                            FormaTonalIconButton(
+                                onClick = {
+                                    viewMode = (viewMode + 1) % 2
+                                    prefs.setContactsViewMode(viewMode)
+                                },
+                                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
+                                contentDescription = if (viewMode == 0)
+                                    stringResource(R.string.contacts_view_grid)
+                                else
+                                    stringResource(R.string.contacts_view_list),
+                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
+                                iconSize = 18.dp,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
                             var showSortMenu by remember { mutableStateOf(false) }
                             Box {
                                 FormaTonalIconButton(
@@ -489,21 +504,6 @@ fun ContactScreenContent(
                                 contentDescription = stringResource(
                                     if (sortAscending) R.string.sort_ascending else R.string.sort_descending
                                 ),
-                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
-                                iconSize = 18.dp,
-                                modifier = Modifier.size(36.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            FormaTonalIconButton(
-                                onClick = {
-                                    viewMode = (viewMode + 1) % 2
-                                    prefs.setContactsViewMode(viewMode)
-                                },
-                                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
-                                contentDescription = if (viewMode == 0)
-                                    stringResource(R.string.contacts_view_grid)
-                                else
-                                    stringResource(R.string.contacts_view_list),
                                 containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(36.dp)
@@ -865,8 +865,9 @@ fun ContactContent(
     }
     val persistentFilterActive = persistentIncludeIdsCC.isNotEmpty() || persistentExcludeIdsCC.isNotEmpty()
     // Groups come from the VM so section headers always follow the sort order
-    val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds, persistentFilterActive) {
-        when {
+    val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds, persistentFilterActive, sortMode, sortAscending) {
+        if (sortMode != 0) return@remember null
+        val base = when {
             query.isBlank() && selectedTagIds.isEmpty() && !persistentFilterActive -> allGroupedContacts
             else -> {
                 val contactIds = contacts.map { it.id }.toSet()
@@ -874,6 +875,12 @@ fun ContactContent(
                     list.filter { it.id in contactIds }
                 }.filterValues { it.isNotEmpty() }
             }
+        }
+        if (sortAscending) base
+        else {
+            val reversed = linkedMapOf<Char, List<Contact>>()
+            base.entries.reversed().forEach { (k, v) -> reversed[k] = v.reversed() }
+            reversed
         }
     }
     val isMerging by contactsVM.isMerging.collectAsState()
