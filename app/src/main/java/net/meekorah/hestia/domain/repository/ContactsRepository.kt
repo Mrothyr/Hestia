@@ -862,7 +862,8 @@ class ContactsRepository(
         } catch (e: SecurityException) {
             Log.e("ContactsRepository", "Error processing contact: ${e.message}", e)
         }
-        val finalContact = contact?.let { c ->
+        val mergedContact = contact?.let { companionManager?.mergeWithCompanion(it) ?: it }
+        val finalContact = mergedContact?.let { c ->
             val resolvedName = if (c.name.isBlank() || c.name == unknownLabel || c.name == "Unnamed") {
                 c.emails.firstOrNull() ?: c.phoneNumbers.firstOrNull() ?: c.name
             } else {
@@ -927,10 +928,9 @@ class ContactsRepository(
         return inputStream
     }
 
-    private fun getPhotoBytes(uriString: String): ByteArray? {
+    private fun getPhotoBytes(uriString: String, maxSize: Int = 720): ByteArray? {
         return try {
             val uri = if (uriString.startsWith("/")) Uri.fromFile(java.io.File(uriString)) else Uri.parse(uriString)
-            val maxSize = 480
 
             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             val boundsStream = openPhotoStream(uriString, uri) ?: return null
@@ -965,7 +965,8 @@ class ContactsRepository(
             }
 
             val outputStream = java.io.ByteArrayOutputStream()
-            finalBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, outputStream)
+            val quality = if (maxSize <= 256) 75 else 85
+            finalBitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, quality, outputStream)
             val bytes = outputStream.toByteArray()
 
             if (finalBitmap != bitmap) {
@@ -1164,7 +1165,14 @@ class ContactsRepository(
         if (isProfileContactId(contact.id)) return Pair(saveOwnProfile(contact), contact.id)
         val isSim = contact.accountType?.contains("sim", ignoreCase = true) == true
         val ops = ArrayList<ContentProviderOperation>()
-        val photoBytes = if (isSim) null else contact.photoUri?.let { getPhotoBytes(it) }
+        val connectorProfile = net.meekorah.hestia.data.shadow.ConnectorRegistry.getProfile(contact.accountType)
+        val syncMaxSize = connectorProfile.photoMaxSize.takeIf { it > 0 }
+        val fullResBytes = if (isSim) null else contact.photoUri?.let { getPhotoBytes(it, 1280) }
+        val photoBytes = if (syncMaxSize != null && fullResBytes != null) {
+            contact.photoUri?.let { getPhotoBytes(it, syncMaxSize) }
+        } else {
+            fullResBytes
+        }
 
         val rawPhones = if (contact.phones.isNotEmpty()) {
             contact.phones
@@ -1732,6 +1740,20 @@ class ContactsRepository(
                 }
             }
             val targetId = createdContactId ?: contact.id
+            if (fullResBytes != null && syncMaxSize != null) {
+                try {
+                    companionManager?.let { mgr ->
+                        mgr.ensureCompanion(targetId, contact)
+                        mgr.saveCompanionPhoto(targetId, fullResBytes)
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("ContactsRepo", "Error saving companion photo for $targetId", e)
+                }
+            } else if (contact.photoUri == null) {
+                try {
+                    companionManager?.removeCompanionPhoto(targetId)
+                } catch (_: Exception) {}
+            }
             if (contact.isFavorite || !isNewInsert) {
                 try { toggleFavorite(targetId, contact.isFavorite) } catch (e: Exception) {}
             }
@@ -2433,7 +2455,7 @@ class ContactsRepository(
             }
 
             if (photoChanged) {
-                contact.photoUri?.let { getPhotoBytes(it) }?.let { bytes ->
+                contact.photoUri?.let { getPhotoBytes(it, 1280) }?.let { bytes ->
                     ops.add(
                         ContentProviderOperation.newInsert(rawDataUri)
                             .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)

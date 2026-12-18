@@ -4,6 +4,7 @@ import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.net.Uri
 import android.provider.ContactsContract
 import android.util.Log
 import net.meekorah.hestia.domain.model.Contact
@@ -77,14 +78,25 @@ class CompanionManager(
     }
 
     fun mergeWithCompanion(original: Contact): Contact {
-        if (!ConnectorRegistry.needsCompanion(original.accountType)) return original
+        if (!ConnectorRegistry.needsCompanion(original.accountType)) {
+            val profile = ConnectorRegistry.getProfile(original.accountType)
+            if (profile.photoMaxSize > 0) {
+                val companionPhoto = getCompanionPhotoUri(original.id)
+                if (companionPhoto != null) {
+                    return original.copy(photoUri = companionPhoto)
+                }
+            }
+            return original
+        }
         val companion = getCompanionContact(original.id) ?: return original
+        val companionPhoto = getCompanionPhotoUri(original.id)
 
         return original.copy(
             prefix = original.prefix.orFallback(companion.prefix),
             nickname = original.nickname.orFallback(companion.nickname),
             notes = original.notes.orFallback(companion.notes),
             customRingtone = original.customRingtone.orFallback(companion.customRingtone),
+            photoUri = companionPhoto ?: original.photoUri,
             websites = mergeLists(original.websites, companion.websites) { it.url },
             relations = mergeLists(original.relations, companion.relations) { it.name },
             addressEntries = mergeLists(original.addressEntries, companion.addressEntries) { it.address },
@@ -101,6 +113,60 @@ class CompanionManager(
         val existingKeys = original.map { key(it).lowercase() }.toSet()
         val extras = supplement.filter { key(it).lowercase() !in existingKeys }
         return original + extras
+    }
+
+    fun saveCompanionPhoto(contactId: String, photoBytes: ByteArray) {
+        val rawContactId = findCompanionRawContactId(contactId) ?: return
+        try {
+            cr.delete(
+                ContactsContract.Data.CONTENT_URI,
+                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+            )
+            cr.insert(
+                ContactsContract.Data.CONTENT_URI,
+                ContentValues().apply {
+                    put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                    put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                    put(ContactsContract.CommonDataKinds.Photo.PHOTO, photoBytes)
+                }
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Error saving companion photo for $contactId", e)
+        }
+    }
+
+    fun removeCompanionPhoto(contactId: String) {
+        val rawContactId = findCompanionRawContactId(contactId) ?: return
+        try {
+            cr.delete(
+                ContactsContract.Data.CONTENT_URI,
+                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "Error removing companion photo for $contactId", e)
+        }
+    }
+
+    fun getCompanionPhotoUri(contactId: String): String? {
+        val rawContactId = findCompanionRawContactId(contactId) ?: return null
+        return try {
+            val uri = ContentUris.withAppendedId(ContactsContract.RawContacts.CONTENT_URI, rawContactId)
+            val photoUri = Uri.withAppendedPath(uri, ContactsContract.Contacts.Photo.DISPLAY_PHOTO)
+            cr.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(ContactsContract.Data._ID),
+                "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?",
+                arrayOf(rawContactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) photoUri.toString() else null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error getting companion photo URI for $contactId", e)
+            null
+        }
     }
 
     fun cleanupOrphanedCompanions(existingContactIds: Set<String>): Int {
