@@ -14,6 +14,7 @@ import net.meekorah.forma.component.FormaText
 
 import android.Manifest
 import android.accounts.Account
+import net.meekorah.hestia.data.shadow.ContactPrefsManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -839,27 +840,30 @@ fun ContactContent(
         else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
     }
 
-    val viewTrackingVersion by net.meekorah.hestia.data.shadow.ContactPrefsManager.viewTrackingVersion.collectAsState()
+    val viewTrackingVersion by ContactPrefsManager.viewTrackingVersion.collectAsState()
 
-    val contacts = remember(queryFiltered, sortMode, sortAscending, viewTrackingVersion) {
-        when (sortMode) {
-            1 -> {
-                val sorted = queryFiltered.sortedByDescending { it.id.toLongOrNull() ?: 0L }
-                if (sortAscending) sorted.reversed() else sorted
+    val contacts by produceState(queryFiltered, queryFiltered, sortMode, sortAscending, viewTrackingVersion) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            when (sortMode) {
+                1 -> {
+                    val sorted = queryFiltered.sortedByDescending { it.id.toLongOrNull() ?: 0L }
+                    if (sortAscending) sorted.reversed() else sorted
+                }
+                2 -> {
+                    val viewData = contactPrefs.loadAllViewData()
+                    val sorted = queryFiltered.sortedByDescending { viewData[it.id]?.lastViewed ?: 0L }
+                    if (sortAscending) sorted.reversed() else sorted
+                }
+                3 -> {
+                    val viewData = contactPrefs.loadAllViewData()
+                    val sorted = queryFiltered.sortedByDescending { viewData[it.id]?.viewCount ?: 0 }
+                    if (sortAscending) sorted.reversed() else sorted
+                }
+                else -> if (sortAscending) queryFiltered else queryFiltered.reversed()
             }
-            2 -> {
-                val sorted = queryFiltered.sortedByDescending { contactPrefs.getContactLastViewed(it.id) }
-                if (sortAscending) sorted.reversed() else sorted
-            }
-            3 -> {
-                val sorted = queryFiltered.sortedByDescending { contactPrefs.getContactViewCount(it.id) }
-                if (sortAscending) sorted.reversed() else sorted
-            }
-            else -> if (sortAscending) queryFiltered else queryFiltered.reversed()
         }
     }
     val persistentFilterActive = persistentIncludeIdsCC.isNotEmpty() || persistentExcludeIdsCC.isNotEmpty()
-    // Groups come from the VM so section headers always follow the sort order
     val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds, persistentFilterActive, sortMode, sortAscending) {
         if (sortMode != 0) return@remember null
         val base = when {

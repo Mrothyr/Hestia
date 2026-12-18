@@ -122,6 +122,72 @@ class ContactPrefsManager(
         Log.i(TAG, "Migrated per-contact prefs for $migrated contacts")
     }
 
+    data class ViewData(val lastViewed: Long = 0L, val viewCount: Int = 0)
+
+    fun loadAllViewData(): Map<String, ViewData> {
+        val rawIdToContactId = mutableMapOf<Long, String>()
+        val rawIdToData = mutableMapOf<Long, MutableMap<String, String>>()
+        try {
+            cr.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.RAW_CONTACT_ID,
+                    ContactsContract.Data.DATA1,
+                    ContactsContract.Data.DATA2
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.Data.DATA1} IN (?, ?, ?)",
+                arrayOf(
+                    ShadowConstants.METADATA_MIMETYPE,
+                    "tag", "prefs_for", KEY_VIEW_COUNT
+                ),
+                null
+            )?.use { cursor ->
+                val rawIdCol = cursor.getColumnIndex(ContactsContract.Data.RAW_CONTACT_ID)
+                val keyCol = cursor.getColumnIndex(ContactsContract.Data.DATA1)
+                val valCol = cursor.getColumnIndex(ContactsContract.Data.DATA2)
+                while (cursor.moveToNext()) {
+                    val rawId = cursor.getLong(rawIdCol)
+                    val key = cursor.getString(keyCol) ?: continue
+                    val value = cursor.getString(valCol) ?: continue
+                    rawIdToData.getOrPut(rawId) { mutableMapOf() }[key] = value
+                }
+            }
+            // Second query for last_viewed (IN clause limited to 4 params above)
+            cr.query(
+                ContactsContract.Data.CONTENT_URI,
+                arrayOf(
+                    ContactsContract.Data.RAW_CONTACT_ID,
+                    ContactsContract.Data.DATA2
+                ),
+                "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.Data.DATA1} = ?",
+                arrayOf(ShadowConstants.METADATA_MIMETYPE, KEY_LAST_VIEWED),
+                null
+            )?.use { cursor ->
+                val rawIdCol = cursor.getColumnIndex(ContactsContract.Data.RAW_CONTACT_ID)
+                val valCol = cursor.getColumnIndex(ContactsContract.Data.DATA2)
+                while (cursor.moveToNext()) {
+                    val rawId = cursor.getLong(rawIdCol)
+                    val value = cursor.getString(valCol) ?: continue
+                    rawIdToData.getOrPut(rawId) { mutableMapOf() }[KEY_LAST_VIEWED] = value
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error bulk-loading view data", e)
+            return emptyMap()
+        }
+
+        val result = mutableMapOf<String, ViewData>()
+        for ((rawId, data) in rawIdToData) {
+            if (data["tag"] != PREFS_TAG) continue
+            val contactId = data["prefs_for"] ?: continue
+            result[contactId] = ViewData(
+                lastViewed = data[KEY_LAST_VIEWED]?.toLongOrNull() ?: 0L,
+                viewCount = data[KEY_VIEW_COUNT]?.toIntOrNull() ?: 0
+            )
+        }
+        return result
+    }
+
     // ── Internal ────────────────────────────────────────────────────────
 
     private fun getMetadataValue(contactId: String, key: String): String? {

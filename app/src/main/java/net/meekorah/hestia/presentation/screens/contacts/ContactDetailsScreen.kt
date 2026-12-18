@@ -571,6 +571,11 @@ fun ContactDetailsScreen(
                     if (fullContact != null) {
                         val fc = fullContact!!
                         FormaTopBarIconButton(
+                            onClick = { shareContact() },
+                            icon = Icons.Default.Share,
+                            contentDescription = shareContactLabel
+                        )
+                        FormaTopBarIconButton(
                             onClick = {
                                 navigator.navigate(QrShareScreenDestination(contactId = fc.id))
                             },
@@ -631,12 +636,6 @@ fun ContactDetailsScreen(
                                 )
                             }
                         }
-                    } else if (phoneNumber != null && phoneNumber != unknownLabel) {
-                        FormaTopBarIconButton(
-                            onClick = { showQrDialog = true },
-                            icon = Icons.Default.Share,
-                            contentDescription = shareContactLabel
-                        )
                     }
                 }
             )
