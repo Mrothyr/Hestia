@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -228,6 +229,8 @@ fun AZListScroll(
                         )
                     }
 
+                    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -236,6 +239,8 @@ fun AZListScroll(
                         if (showCards) {
                             val containerColor = if (isSelected)
                                 FormaDesign.colorScheme.secondaryContainer
+                            else if (countryTint != null)
+                                countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
                             else
                                 FormaDesign.colorScheme.surfaceContainerLow
                             FormaGroupedCardContainer(
@@ -248,6 +253,10 @@ fun AZListScroll(
                         } else {
                             if (isSelected) {
                                 Box(Modifier.background(FormaDesign.colorScheme.secondaryContainer)) {
+                                    listItem()
+                                }
+                            } else if (countryTint != null) {
+                                Box(Modifier.background(countryTint)) {
                                     listItem()
                                 }
                             } else {

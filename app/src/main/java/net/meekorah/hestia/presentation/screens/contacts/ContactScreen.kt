@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.ViewList
+import androidx.compose.material.icons.automirrored.outlined.MergeType
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import net.meekorah.hestia.domain.model.Contact
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -418,7 +420,7 @@ fun ContactScreenContent(
                             Spacer(modifier = Modifier.width(4.dp))
                             FormaTonalIconButton(
                                 onClick = { navigator.navigate(ContactManagementScreenDestination) },
-                                icon = Icons.Outlined.MergeType,
+                                icon = Icons.AutoMirrored.Outlined.MergeType,
                                 contentDescription = stringResource(R.string.settings_contact_management_headline),
                                 containerColor = if (duplicateGroups.isNotEmpty())
                                     FormaDesign.colorScheme.errorContainer
@@ -891,7 +893,7 @@ fun ContactContent(
             message = stringResource(R.string.contact_management_merge_all_confirm_msg, duplicateGroups.size),
             confirmLabel = stringResource(R.string.contact_management_merge_all),
             dismissLabel = stringResource(R.string.action_cancel),
-            icon = Icons.Outlined.MergeType
+            icon = Icons.AutoMirrored.Outlined.MergeType
         )
     }
 }
@@ -1015,7 +1017,7 @@ fun ContactManagementTopCard(
                     contentAlignment = Alignment.Center
                 ) {
                     FormaIcon(
-                        imageVector = if (hasDuplicates) Icons.Outlined.MergeType else Icons.Outlined.CheckCircle,
+                        imageVector = if (hasDuplicates) Icons.AutoMirrored.Outlined.MergeType else Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
                         tint = if (hasDuplicates) FormaDesign.colorScheme.onErrorContainer
@@ -1192,13 +1194,18 @@ fun ContactGridCard(
     val cardShape = RoundedCornerShape(formaCornerDp(24, roundness))
     val avatarShape = RoundedCornerShape(formaCornerDp(24, roundness))
 
+    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+    val baseColor = if (isSelected)
+        FormaDesign.colorScheme.secondaryContainer
+    else if (countryTint != null)
+        countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
+    else
+        FormaDesign.colorScheme.surfaceContainerLow
+
     Card(
         shape = cardShape,
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected)
-                FormaDesign.colorScheme.secondaryContainer
-            else
-                FormaDesign.colorScheme.surfaceContainerLow
+            containerColor = baseColor
         ),
         modifier = modifier
             .fillMaxWidth()
