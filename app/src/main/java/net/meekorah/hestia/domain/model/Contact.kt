@@ -112,11 +112,11 @@ data class Contact(
                 middleName = middleName,
                 familyName = familyName,
                 suffix = suffix,
-                fallbackFullName = name.takeIf { it.isNotBlank() && it != "Unnamed" && it != "Unknown" }
+                fallbackFullName = name.takeIf { it.isValidContactName() }
             )
-            return if (sanitized.fullName.isNotBlank() && sanitized.fullName != "Unnamed" && sanitized.fullName != "Unknown") {
+            return if (sanitized.fullName.isValidContactName()) {
                 sanitized.fullName
-            } else if (name.isNotBlank() && name != "Unnamed" && name != "Unknown") {
+            } else if (name.isValidContactName()) {
                 ContactUtils.collapseAdjacentDuplicateTokens(name)
             } else if (!nickname.isNullOrBlank()) {
                 nickname
@@ -127,7 +127,20 @@ data class Contact(
             } else if (phoneNumbers.isNotEmpty()) {
                 phoneNumbers.first()
             } else {
-                name.ifBlank { "Unnamed" }
+                name.ifBlank { SENTINEL_UNNAMED }
             }
         }
+
+    companion object {
+        const val SENTINEL_UNNAMED = "Unnamed"
+        const val SENTINEL_UNKNOWN = "Unknown"
+
+        private val SENTINELS_LOWER = setOf("unnamed", "unknown")
+
+        fun String?.isSentinelOrBlank(): Boolean =
+            this.isNullOrBlank() || this.trim().lowercase() in SENTINELS_LOWER
+
+        fun String?.isValidContactName(): Boolean =
+            !isSentinelOrBlank()
+    }
 }

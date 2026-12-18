@@ -8,6 +8,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.domain.model.Contact.Companion.isSentinelOrBlank
 import net.meekorah.hestia.domain.model.ContactEvent
 import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.OrganizationEntry
@@ -58,7 +59,7 @@ object QrCodeUtils {
             append("BEGIN:VCARD\n")
             append("VERSION:3.0\n")
             append("FN:$name\n")
-            if (!phone.isNullOrBlank() && !phone.equals("Unknown", ignoreCase = true)) {
+            if (!phone.isSentinelOrBlank()) {
                 append("TEL;TYPE=CELL:$phone\n")
             }
             if (!email.isNullOrBlank()) {
@@ -234,7 +235,7 @@ object QrCodeUtils {
                 if (fn.isNotEmpty() || phones.isNotEmpty() || emails.isNotEmpty()) {
                     val resolvedName = fn.ifBlank {
                         listOfNotNull(given, family).joinToString(" ").ifBlank {
-                            phones.firstOrNull()?.number ?: emails.firstOrNull()?.address ?: "Unknown"
+                            phones.firstOrNull()?.number ?: emails.firstOrNull()?.address ?: Contact.SENTINEL_UNKNOWN
                         }
                     }
                     results.add(VCardParseResult(

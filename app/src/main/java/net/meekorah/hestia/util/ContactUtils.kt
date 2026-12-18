@@ -9,6 +9,8 @@ import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.ui.graphics.vector.ImageVector
 import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.domain.model.Contact.Companion.isSentinelOrBlank
+import net.meekorah.hestia.domain.model.Contact.Companion.isValidContactName
 
 object ContactUtils {
     private const val SHADOW_ACCOUNT_TYPE = "net.meekorah.shadow"
@@ -165,7 +167,7 @@ object ContactUtils {
 
         if (cleanMiddle == null) {
             val cleanFallback = fallbackFullName?.trim()?.takeIf {
-                it.isNotBlank() && !it.equals("Unnamed", ignoreCase = true) && !it.equals("Unknown", ignoreCase = true)
+                it.isValidContactName()
             }?.let { collapseAdjacentDuplicateTokens(it) }
 
             val fallbackWithoutAffixes = cleanFallback?.let { fb ->
@@ -269,9 +271,9 @@ object ContactUtils {
             suffix = contact.suffix,
             fallbackFullName = contact.name
         )
-        val baseName = if (sanitized.fullName.isNotBlank() && sanitized.fullName != "Unnamed") {
+        val baseName = if (sanitized.fullName.isValidContactName()) {
             sanitized.fullName
-        } else if (contact.name.isNotBlank() && contact.name != "Unnamed") {
+        } else if (contact.name.isValidContactName()) {
             collapseAdjacentDuplicateTokens(contact.name)
         } else {
             contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: contact.name
@@ -310,7 +312,7 @@ object ContactUtils {
                 return parts.last()
             }
         }
-        val effectiveName = if (contact.name.isNotBlank() && contact.name != "Unnamed") {
+        val effectiveName = if (contact.name.isValidContactName()) {
             contact.name
         } else {
             contact.emails.firstOrNull() ?: contact.phoneNumbers.firstOrNull() ?: contact.name
@@ -505,7 +507,7 @@ object ContactUtils {
         return false
     }
 
-    fun findContactDuplicates(allContacts: List<Contact>, unknownLabel: String = "Unknown"): List<List<Contact>> {
+    fun findContactDuplicates(allContacts: List<Contact>, unknownLabel: String = Contact.SENTINEL_UNKNOWN): List<List<Contact>> {
         if (allContacts.size < 2) return emptyList()
 
         val parent = IntArray(allContacts.size) { it }

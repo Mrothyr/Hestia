@@ -1,5 +1,6 @@
 package net.meekorah.hestia.data.shadow
 
+import net.meekorah.hestia.domain.model.Contact
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -62,6 +63,6 @@ class ConnectorRegistryTest {
 
     @Test
     fun `getProfile for null returns Unknown`() {
-        assertEquals("Unknown", ConnectorRegistry.getProfile(null).label)
+        assertEquals(Contact.SENTINEL_UNKNOWN, ConnectorRegistry.getProfile(null).label)
     }
 }

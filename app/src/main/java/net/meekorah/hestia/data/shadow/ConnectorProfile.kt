@@ -1,5 +1,7 @@
 package net.meekorah.hestia.data.shadow
 
+import net.meekorah.hestia.domain.model.Contact
+
 data class ConnectorProfile(
     val label: String,
     val needsCompanion: Boolean,
@@ -29,7 +31,7 @@ object ConnectorRegistry {
     )
 
     fun getProfile(accountType: String?): ConnectorProfile {
-        if (accountType.isNullOrBlank()) return ConnectorProfile("Unknown", needsCompanion = false)
+        if (accountType.isNullOrBlank()) return ConnectorProfile(Contact.SENTINEL_UNKNOWN, needsCompanion = false)
         return profiles[accountType]
             ?: profiles.entries.firstOrNull { accountType.contains(it.key, ignoreCase = true) }?.value
             ?: ConnectorProfile(accountType, needsCompanion = false)

@@ -11,6 +11,8 @@ import android.net.Uri
 import android.provider.ContactsContract
 import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.domain.model.Contact.Companion.isSentinelOrBlank
+import net.meekorah.hestia.domain.model.Contact.Companion.isValidContactName
 import net.meekorah.hestia.domain.model.ContactEvent
 import net.meekorah.hestia.domain.model.EmailEntry
 import net.meekorah.hestia.domain.model.PhoneNumberEntry
@@ -294,7 +296,7 @@ class ContactsRepository(
                             emails.add(address)
                             emailEntries.add(EmailEntry(address = address, type = type, label = label))
                             val currentName = existingContact.name
-                            val updatedName = if (currentName.isBlank() || currentName == unknownLabel || currentName == "Unnamed") {
+                            val updatedName = if (currentName.isSentinelOrBlank() || currentName == unknownLabel) {
                                 address
                             } else {
                                 currentName
@@ -543,7 +545,7 @@ class ContactsRepository(
             val nameData = structuredNameMap[contact.id]
             val nickname = nicknameMap[contact.id]
             val rawDisplayName = contact.name.takeIf {
-                it.isNotBlank() && it != unknownLabel && it != "Unnamed"
+                it.isValidContactName() && it != unknownLabel
             }
 
             val sanitized = ContactUtils.sanitizeStructuredName(
@@ -754,7 +756,7 @@ class ContactsRepository(
                                 familyName = if (preferNewFamily) family else (currentContact.familyName ?: family),
                                 suffix = currentContact.suffix ?: suffix,
                                 fallbackFullName = currentContact.name.takeIf {
-                                    it.isNotBlank() && it != unknownLabel && it != "Unnamed"
+                                    it.isValidContactName() && it != unknownLabel
                                 }
                             )
                             currentContact.copy(
@@ -866,7 +868,7 @@ class ContactsRepository(
         }
         val mergedContact = contact?.let { companionManager?.mergeWithCompanion(it) ?: it }
         val finalContact = mergedContact?.let { c ->
-            val resolvedName = if (c.name.isBlank() || c.name == unknownLabel || c.name == "Unnamed") {
+            val resolvedName = if (c.name.isSentinelOrBlank() || c.name == unknownLabel) {
                 c.emails.firstOrNull() ?: c.phoneNumbers.firstOrNull() ?: c.name
             } else {
                 c.name
@@ -1209,11 +1211,11 @@ class ContactsRepository(
             middleName = contact.middleName,
             familyName = contact.familyName,
             suffix = contact.suffix,
-            fallbackFullName = contact.name.takeIf { it.isNotBlank() && it != "Unnamed" && it != unknownLabel }
+            fallbackFullName = contact.name.takeIf { it.isValidContactName() && it != unknownLabel }
         )
         val effectiveName = if (sanitizedToSave.fullName.isNotBlank()) {
             sanitizedToSave.fullName
-        } else if (contact.name.isNotBlank() && contact.name != "Unnamed" && contact.name != unknownLabel) {
+        } else if (contact.name.isValidContactName() && contact.name != unknownLabel) {
             ContactUtils.collapseAdjacentDuplicateTokens(contact.name)
         } else {
             effectiveEmails.firstOrNull()?.address ?: effectivePhones.firstOrNull()?.number ?: contact.name
@@ -2041,7 +2043,7 @@ class ContactsRepository(
 
                         val (accInfo, linked) = if (id.isNotBlank()) getAccountInfoWithLinked(id) else Pair(Pair(null, null), emptyList())
                         val formatted = ContactUtils.collapseAdjacentDuplicateTokens(formatName(name ?: unknownLabel))
-                        val (sg, sm, sf) = if (formatted != unknownLabel && formatted != "Unnamed") {
+                        val (sg, sm, sf) = if (formatted.isValidContactName() && formatted != unknownLabel) {
                             ContactUtils.splitDisplayName(formatted)
                         } else {
                             Triple("", "", "")
