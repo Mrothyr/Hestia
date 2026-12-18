@@ -126,6 +126,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
+            Log.e("ContactsRepo", "Error loading raw account map", e)
         }
 
         // Collect contact IDs that ONLY have shadow raw contacts (to exclude from listing)
@@ -2337,7 +2338,7 @@ class ContactsRepository(
                 }
             }
         } catch (e: Exception) {
-            Log.e("ContactsRepository", "Error: \${e.message}", e)
+            Log.e("ContactsRepository", "Error: ${e.message}", e)
         }
     }
 

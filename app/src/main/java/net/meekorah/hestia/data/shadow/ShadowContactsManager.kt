@@ -650,7 +650,7 @@ class ShadowContactsManager(
         }
     }
 
-    private val groupTitleCache = mutableMapOf<Long, String?>()
+    private val groupTitleCache = java.util.concurrent.ConcurrentHashMap<Long, String?>()
 
     private fun resolveGroupTitle(groupId: Long): String? {
         groupTitleCache[groupId]?.let { return it }

@@ -102,6 +102,7 @@ fun normalizePhoneNumber(number: String): String {
     return PhoneNumberUtils.normalizeNumber(number)
 }
 
+@Volatile
 private var cachedProfileCountry: String? = null
 
 fun invalidateCountryCache() {

@@ -2,6 +2,7 @@ package net.meekorah.hestia.data.backup
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import net.meekorah.hestia.R
 import androidx.documentfile.provider.DocumentFile
 import net.meekorah.hestia.util.PreferenceManager
@@ -201,7 +202,9 @@ class ContactBackupManager(
                     val json = kotlinx.serialization.json.Json.encodeToString(Contact.serializer(), companionContact)
                     val b64 = Base64.encodeToString(json.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)
                     append("X-HESTIA-COMPANION-DATA;ENCODING=b:$b64\n")
-                } catch (_: Exception) { }
+                } catch (e: Exception) {
+                    Log.w("ContactBackupMgr", "Failed to serialize companion data for ${contact.id}", e)
+                }
             }
             append("END:VCARD\n")
         }

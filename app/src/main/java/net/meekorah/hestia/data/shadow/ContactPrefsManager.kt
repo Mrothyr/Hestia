@@ -9,6 +9,7 @@ import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class ContactPrefsManager(
     private val context: Context,
@@ -40,7 +41,7 @@ class ContactPrefsManager(
         val rawId = findOrCreatePrefsRawContact(contactId) ?: return
         setMetadata(rawId, KEY_VIEW_COUNT, count.toString())
         setMetadata(rawId, KEY_LAST_VIEWED, System.currentTimeMillis().toString())
-        _viewTrackingVersion.value += 1
+        _viewTrackingVersion.update { it + 1 }
     }
 
     fun getContactLastViewed(contactId: String): Long =

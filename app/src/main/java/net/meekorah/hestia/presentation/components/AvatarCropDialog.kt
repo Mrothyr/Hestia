@@ -373,7 +373,6 @@ private fun drawableToBitmap(drawable: android.graphics.drawable.Drawable): Bitm
 private suspend fun loadOrientedBitmap(context: Context, uri: Uri, maxSize: Int = 2048): Bitmap? =
     withContext(Dispatchers.IO) {
         val uriString = uri.toString()
-        android.util.Log.d("AvatarCropDialog", "Loading bitmap for URI: $uriString (scheme=${uri.scheme})")
 
         // 1. Try Coil ImageLoader first
         // Coil natively handles Contact provider URIs, content://, file://, raw paths, and EXIF orientations
@@ -398,7 +397,6 @@ private suspend fun loadOrientedBitmap(context: Context, uri: Uri, maxSize: Int 
                 } else {
                     bmp
                 }
-                android.util.Log.d("AvatarCropDialog", "Loaded via Coil: ${finalBmp.width}x${finalBmp.height}")
                 return@withContext finalBmp.copy(Bitmap.Config.ARGB_8888, true)
             } else if (result is coil.request.ErrorResult) {
                 android.util.Log.w("AvatarCropDialog", "Coil failed for $uriString: ${result.throwable.message}")
@@ -530,7 +528,6 @@ private suspend fun loadOrientedBitmap(context: Context, uri: Uri, maxSize: Int 
 
                 val rotated = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
                 if (rotated !== decoded) decoded.recycle()
-                android.util.Log.d("AvatarCropDialog", "Loaded via fallback: ${rotated.width}x${rotated.height}")
                 rotated
             } finally {
                 tempFile.delete()
