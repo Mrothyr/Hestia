@@ -346,23 +346,19 @@ fun BackupRestoreScreen(
                                             destructive = true
                                         )
                                         Spacer(Modifier.width(8.dp))
-                                        FilledTonalButton(
+                                        FormaActionButton(
                                             onClick = { requestPassword() },
-                                            shape = RoundedCornerShape(12.dp)
-                                        ) {
-                                            FormaIcon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            FormaText(stringResource(R.string.action_change))
-                                        }
+                                            text = stringResource(R.string.action_change),
+                                            style = FormaActionButtonStyle.Tonal,
+                                            icon = Icons.Outlined.Edit
+                                        )
                                     } else {
-                                        FilledTonalButton(
+                                        FormaActionButton(
                                             onClick = { requestPassword() },
-                                            shape = RoundedCornerShape(12.dp)
-                                        ) {
-                                            FormaIcon(Icons.Outlined.Password, contentDescription = null, modifier = Modifier.size(16.dp))
-                                            Spacer(Modifier.width(4.dp))
-                                            FormaText(stringResource(R.string.settings_backup_set_password))
-                                        }
+                                            text = stringResource(R.string.settings_backup_set_password),
+                                            style = FormaActionButtonStyle.Tonal,
+                                            icon = Icons.Outlined.Password
+                                        )
                                     }
                                 }
                             }

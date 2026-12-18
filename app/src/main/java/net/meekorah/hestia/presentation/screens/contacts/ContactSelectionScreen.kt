@@ -31,11 +31,11 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.util.formatPhoneNumber
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.domain.model.Contact
-import net.meekorah.hestia.presentation.components.HestiaFilterChip
-import net.meekorah.hestia.presentation.components.hestiaGroupedItemShape
 import net.meekorah.hestia.presentation.components.LocalHestiaAvatarStyle
-import net.meekorah.hestia.presentation.components.NumberPickerDialog
 import net.meekorah.hestia.presentation.components.rememberHestiaAvatarStyle
+import net.meekorah.forma.component.FormaFilterChip
+import net.meekorah.forma.component.FormaNumberPickerDialog
+import net.meekorah.forma.component.formaGroupedItemShape
 import net.meekorah.forma.FormaDesign
 import net.meekorah.forma.component.FormaActionButton
 import net.meekorah.forma.component.FormaActionButtonStyle
@@ -316,28 +316,15 @@ fun ContactSelectionScreen(
 
                                 if (initialPhoneToAssign != null) {
                                     Spacer(Modifier.height(14.dp))
-                                    FilledTonalButton(
+                                    FormaActionButton(
                                         onClick = {
                                             navigator.navigate(ContactEditScreenDestination(initialPhone = initialPhoneToAssign))
                                         },
+                                        text = stringResource(R.string.contact_create_new),
                                         modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(formaCornerDp(16, roundness)),
-                                        colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = FormaDesign.colorScheme.surfaceContainerHighest,
-                                            contentColor = FormaDesign.colorScheme.primary
-                                        )
-                                    ) {
-                                        FormaIcon(
-                                            Icons.Outlined.PersonAdd,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        FormaText(
-                                            text = stringResource(R.string.contact_create_new),
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
+                                        style = FormaActionButtonStyle.Tonal,
+                                        icon = Icons.Outlined.PersonAdd
+                                    )
                                 }
                             }
                         }
@@ -389,14 +376,14 @@ fun ContactSelectionScreen(
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            HestiaFilterChip(
+                            FormaFilterChip(
                                 label = "${stringResource(R.string.filter_all)} (${allContacts.size})",
                                 selected = selectedFilterTab == 0,
                                 onClick = { selectedFilterTab = 0 },
                                 leadingIcon = { FormaIcon(Icons.Outlined.People, contentDescription = null, modifier = Modifier.size(16.dp)) }
                             )
                             val favCount = remember(allContacts) { allContacts.count { it.isFavorite } }
-                            HestiaFilterChip(
+                            FormaFilterChip(
                                 label = stringResource(R.string.loc_favorites_count, favCount),
                                 selected = selectedFilterTab == 1,
                                 onClick = { selectedFilterTab = 1 },
@@ -556,7 +543,7 @@ fun ContactSelectionScreen(
                                         contact.phoneNumbers.any { num -> selectedPhoneNumbers.contains(num) }
                                     }
                                 } else false
-                                val shape = hestiaGroupedItemShape(index, contactsInGroup.size)
+                                val shape = formaGroupedItemShape(index, contactsInGroup.size)
 
                                 FormaSurface(
                                     modifier = Modifier.fillMaxWidth(),
@@ -676,7 +663,7 @@ fun ContactSelectionScreen(
         }
 
         pendingMultiNumberContact?.let { contact ->
-            NumberPickerDialog(
+            FormaNumberPickerDialog(
                 numbers = contact.phoneNumbers,
                 onDismissRequest = { pendingMultiNumberContact = null },
                 title = stringResource(R.string.select_number_title),

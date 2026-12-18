@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import net.meekorah.hestia.R
 import net.meekorah.hestia.data.shadow.ConnectorRegistry
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.forma.component.formaSurfaceStyle
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.PreferenceManager
 import net.meekorah.hestia.util.formatPhoneNumber
@@ -243,7 +244,7 @@ private fun ContactListContent(
         }
     }
 
-    val surfaceStyle = hestiaSurfaceStyle()
+    val surfaceStyle = formaSurfaceStyle()
     val showCards = surfaceStyle.showCards
 
     Box(modifier = modifier.fillMaxSize()) {

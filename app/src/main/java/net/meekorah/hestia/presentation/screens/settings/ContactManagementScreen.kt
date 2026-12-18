@@ -518,7 +518,7 @@ fun ContactManagementScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        OutlinedButton(
+                        FormaActionButton(
                             onClick = {
                                 if (selectedSourceStorage == selectedDestStorage) {
                                     scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.contact_management_same_source_dest)) }
@@ -528,14 +528,12 @@ fun ContactManagementScreen(
                                     showMoveSelectionDialog = true
                                 }
                             },
+                            text = stringResource(R.string.contact_management_select_to_move),
                             modifier = Modifier.weight(1f),
-                            shape = CircleShape,
+                            style = FormaActionButtonStyle.Outlined,
+                            icon = Icons.Outlined.Checklist,
                             enabled = sourceContacts.isNotEmpty() && selectedSourceStorage != selectedDestStorage
-                        ) {
-                            FormaIcon(Icons.Outlined.Checklist, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            FormaText(stringResource(R.string.contact_management_select_to_move), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
+                        )
 
                         FormaActionButton(
                             text = stringResource(R.string.contact_management_move_all, sourceContacts.size),
@@ -826,18 +824,16 @@ fun DuplicateGroupItem(
 
             Spacer(Modifier.height(8.dp))
 
-            FilledTonalButton(
+            FormaActionButton(
                 onClick = onMerge,
-                shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                text = stringResource(R.string.contact_management_merge_group_btn),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(36.dp)
-            ) {
-                FormaIcon(Icons.AutoMirrored.Outlined.CallMerge, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                FormaText(stringResource(R.string.contact_management_merge_group_btn), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
+                    .height(36.dp),
+                style = FormaActionButtonStyle.Tonal,
+                icon = Icons.AutoMirrored.Outlined.CallMerge,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+            )
 
             AnimatedVisibility(visible = isExpanded) {
                 Column(
