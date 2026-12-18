@@ -227,6 +227,11 @@ class PreferenceManager(context: Context) {
         setBoolean(KEY_SHOW_COUNTRY_CODE, enabled)
     }
 
+    fun isPhoneNormalizationEnabled(): Boolean = getBoolean(KEY_PHONE_NORMALIZATION_ENABLED, false)
+    fun setPhoneNormalizationEnabled(enabled: Boolean) {
+        setBoolean(KEY_PHONE_NORMALIZATION_ENABLED, enabled)
+    }
+
     fun isTagFilteringEnabled(): Boolean = getBoolean(KEY_TAG_FILTERING_ENABLED, true)
     fun setTagFilteringEnabled(enabled: Boolean) = setBoolean(KEY_TAG_FILTERING_ENABLED, enabled)
 
@@ -696,6 +701,7 @@ class PreferenceManager(context: Context) {
         const val KEY_WEB_COMMUNITIES = "web_communities"
         const val KEY_SHOW_CONTACT_MANAGEMENT_CARD = "show_contact_management_card"
         const val KEY_SHOW_COUNTRY_CODE = "show_country_code"
+        const val KEY_PHONE_NORMALIZATION_ENABLED = "phone_normalization_enabled"
         const val KEY_SHOW_COMMUNITY_SCREENNAME = "show_community_screenname"
         const val KEY_LABEL_GROUP_SYNC_ENABLED = "label_group_sync_enabled"
         const val KEY_LABEL_SYNC_WITHOUT_PREFIX = "label_sync_without_prefix"
@@ -752,6 +758,7 @@ class PreferenceManager(context: Context) {
             KEY_CONTACT_AUTO_BACKUP_ENCRYPTION to false,
             KEY_SHOW_CONTACT_MANAGEMENT_CARD to true,
             KEY_SHOW_COUNTRY_CODE to true,
+            KEY_PHONE_NORMALIZATION_ENABLED to false,
             KEY_SHOW_COMMUNITY_SCREENNAME to false,
             KEY_TAG_FILTERING_ENABLED to true,
             KEY_LABEL_GROUP_SYNC_ENABLED to false,

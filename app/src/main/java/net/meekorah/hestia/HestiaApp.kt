@@ -9,6 +9,7 @@ import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import net.meekorah.hestia.data.shadow.ShadowAccountManager
 import net.meekorah.hestia.data.shadow.TrashMigrationHelper
+import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -50,6 +51,9 @@ class HestiaApp : Application(), ImageLoaderFactory {
             androidContext(this@HestiaApp)
             modules(appModule)
         }
+
+        net.meekorah.hestia.util.phoneNormalizationEnabled =
+            get<PreferenceManager>().isPhoneNormalizationEnabled()
 
         thread(name = "shadow-init") {
             try {

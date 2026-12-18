@@ -798,6 +798,8 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <!-- Show country code -->
     <string name="settings_show_country_code">Show country code</string>
     <string name="settings_show_country_code_supporting">Display country code prefix in phone numbers throughout the app</string>
+    <string name="settings_phone_normalization">Normalize phone numbers</string>
+    <string name="settings_phone_normalization_supporting">Convert phone numbers to international E.164 format when saving and displaying</string>
 
     <!-- SIM slots (for contact storage labels) -->
     <string name="sim_slot_1">SIM 1</string>

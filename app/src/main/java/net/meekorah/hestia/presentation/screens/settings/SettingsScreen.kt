@@ -40,6 +40,8 @@ import net.meekorah.hestia.R
 import net.meekorah.hestia.domain.label.LabelGroupSyncManager
 import net.meekorah.forma.component.FormaMenuTopAppBar
 import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.clearFormattedNumberCache
+import net.meekorah.hestia.util.phoneNormalizationEnabled
 import net.meekorah.hestia.util.getAppVersion
 import net.meekorah.forma.component.FormaExpressiveGroup
 import net.meekorah.forma.component.FormaListItem
@@ -94,6 +96,9 @@ fun SettingsScreen(
     }
     val showCountryCode = remember(settingsState) {
         prefs.isShowCountryCodeEnabled()
+    }
+    val phoneNormalization = remember(settingsState) {
+        prefs.isPhoneNormalizationEnabled()
     }
     val profileSyncEnabled = remember(settingsState) {
         prefs.isOwnProfileSyncEnabled()
@@ -215,6 +220,19 @@ fun SettingsScreen(
                             leadingIcon = Icons.Outlined.Phone,
                             checked = showCountryCode,
                             onCheckedChange = { prefs.setShowCountryCodeEnabled(it) }
+                        )
+                    }
+                    item {
+                        FormaSwitchListItem(
+                            headline = stringResource(R.string.settings_phone_normalization),
+                            supporting = stringResource(R.string.settings_phone_normalization_supporting),
+                            leadingIcon = Icons.Outlined.Phone,
+                            checked = phoneNormalization,
+                            onCheckedChange = {
+                                prefs.setPhoneNormalizationEnabled(it)
+                                phoneNormalizationEnabled = it
+                                clearFormattedNumberCache()
+                            }
                         )
                     }
                     item {

@@ -28,6 +28,10 @@ import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.deduplicateNumbers
 import net.meekorah.hestia.util.areNumbersEqual
 import net.meekorah.hestia.util.normalizePhoneNumber
+import net.meekorah.hestia.util.normalizeToE164
+import net.meekorah.hestia.util.countryFromAddresses
+import net.meekorah.hestia.util.countryFromNumbers
+import net.meekorah.hestia.util.invalidateCountryCache
 import net.meekorah.hestia.util.formatPhoneNumber
 import android.util.Log
 
@@ -1162,10 +1166,18 @@ class ContactsRepository(
         val ops = ArrayList<ContentProviderOperation>()
         val photoBytes = if (isSim) null else contact.photoUri?.let { getPhotoBytes(it) }
 
-        val effectivePhones = if (contact.phones.isNotEmpty()) {
+        val rawPhones = if (contact.phones.isNotEmpty()) {
             contact.phones
         } else {
             contact.phoneNumbers.map { PhoneNumberEntry(it) }
+        }
+        val normalizeEnabled = preferenceManager.isPhoneNormalizationEnabled()
+        val effectivePhones = if (normalizeEnabled) {
+            val contactCountry = countryFromAddresses(contact.addressEntries)
+                ?: countryFromNumbers(rawPhones.map { it.number })
+            rawPhones.map { it.copy(number = normalizeToE164(it.number, context, contactCountry)) }
+        } else {
+            rawPhones
         }
         val effectiveEmails = if (isSim) emptyList() else {
             if (contact.emailEntries.isNotEmpty()) {
@@ -2416,7 +2428,7 @@ class ContactsRepository(
                 }
             }
 
-            net.meekorah.hestia.domain.profile.ContactDataRows.build(contact).forEach { values ->
+            net.meekorah.hestia.domain.profile.ContactDataRows.build(contact, context = context, normalizePhones = preferenceManager.isPhoneNormalizationEnabled()).forEach { values ->
                 ops.add(ContentProviderOperation.newInsert(rawDataUri).withValues(values).build())
             }
 
@@ -2433,6 +2445,7 @@ class ContactsRepository(
 
             contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
             invalidateCache()
+            invalidateCountryCache()
             true
         } catch (e: Exception) {
             Log.e("ContactsRepository", "Error saving own profile", e)
@@ -2566,6 +2579,8 @@ class ContactsRepository(
                 val accountNameIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_NAME)
                 val accountTypeIdx = cursor.getColumnIndex(ContactsContract.Groups.ACCOUNT_TYPE)
                 val deletedIdx = cursor.getColumnIndex(ContactsContract.Groups.DELETED)
+                val internalTitles = setOf("own_profile")
+                val seenTitles = mutableSetOf<String>()
                 while (cursor.moveToNext()) {
                     val deleted = if (deletedIdx != -1) cursor.getInt(deletedIdx) else 0
                     if (deleted != 0) continue
@@ -2574,6 +2589,10 @@ class ContactsRepository(
                     if (title.isBlank()) continue
                     val accountName = cursor.getString(accountNameIdx) ?: ""
                     val accountType = cursor.getString(accountTypeIdx) ?: ""
+                    if (accountType == "net.meekorah.shadow") continue
+                    if (title in internalTitles || title.startsWith("hestia.")) continue
+                    val dedupeKey = title.lowercase()
+                    if (!seenTitles.add(dedupeKey)) continue
                     groups.add(GroupInfo(id, title, accountName, accountType, memberCounts[id] ?: 0))
                 }
             }

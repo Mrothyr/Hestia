@@ -775,6 +775,8 @@
     <!-- Show country code -->
     <string name="settings_show_country_code">Landesvorwahl anzeigen</string>
     <string name="settings_show_country_code_supporting">Landesvorwahl in Telefonnummern in der gesamten App anzeigen</string>
+    <string name="settings_phone_normalization">Telefonnummern normalisieren</string>
+    <string name="settings_phone_normalization_supporting">Telefonnummern beim Speichern und Anzeigen ins internationale E.164-Format umwandeln</string>
 
     <!-- SIM slots -->
     <string name="sim_slot_1">SIM 1</string>

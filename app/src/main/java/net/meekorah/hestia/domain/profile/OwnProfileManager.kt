@@ -328,7 +328,7 @@ class OwnProfileManager(
         val notes = if (groupId != null) cleanNotes
             else listOfNotNull(cleanNotes, NOTE_TOKEN).joinToString(" ")
 
-        ContactDataRows.build(source, notes).forEach { values ->
+        ContactDataRows.build(source, notes, context = context, normalizePhones = preferenceManager.isPhoneNormalizationEnabled()).forEach { values ->
             ops.add(
                 ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)

@@ -1,9 +1,13 @@
 package net.meekorah.hestia.domain.profile
 
 import android.content.ContentValues
+import android.content.Context
 import android.provider.ContactsContract.CommonDataKinds
 import android.provider.ContactsContract.Data
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.util.countryFromAddresses
+import net.meekorah.hestia.util.countryFromNumbers
+import net.meekorah.hestia.util.normalizeToE164
 
 /**
  * Builds ContactsContract data rows for the profile-relevant fields of a [Contact].
@@ -29,7 +33,7 @@ object ContactDataRows {
         CommonDataKinds.Note.CONTENT_ITEM_TYPE
     )
 
-    fun build(contact: Contact, notes: String? = contact.notes): List<ContentValues> {
+    fun build(contact: Contact, notes: String? = contact.notes, context: Context? = null, normalizePhones: Boolean = false): List<ContentValues> {
         val rows = mutableListOf<ContentValues>()
 
         fun row(mime: String, block: ContentValues.() -> Unit) {
@@ -63,9 +67,14 @@ object ContactDataRows {
         val phones = contact.phones.ifEmpty {
             contact.phoneNumbers.map { net.meekorah.hestia.domain.model.PhoneNumberEntry(it) }
         }
+        val contactCountry = if (normalizePhones) {
+            countryFromAddresses(contact.addressEntries)
+                ?: countryFromNumbers(phones.map { it.number })
+        } else null
         phones.filter { it.number.isNotBlank() }.forEach { p ->
+            val phoneNum = if (normalizePhones) normalizeToE164(p.number, context, contactCountry) else p.number
             row(CommonDataKinds.Phone.CONTENT_ITEM_TYPE) {
-                put(CommonDataKinds.Phone.NUMBER, p.number)
+                put(CommonDataKinds.Phone.NUMBER, phoneNum)
                 put(CommonDataKinds.Phone.TYPE, p.type)
                 put(CommonDataKinds.Phone.LABEL, p.label)
             }
