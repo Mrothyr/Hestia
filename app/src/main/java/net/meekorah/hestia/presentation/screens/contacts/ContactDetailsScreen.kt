@@ -331,7 +331,7 @@ fun ContactDetailsScreen(
                     context, "${context.packageName}.fileprovider", vcfFile
                 )
                 val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/x-vcard"
+                    type = "text/vcard"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
