@@ -40,7 +40,7 @@
     <string name="action_copy_number">Nummer kopieren</string>
     <string name="action_select_all">Alle auswählen</string>
     <string name="action_deselect_all">Alle abwählen</string>
-    <string name="action_select_none">Alle abwählen</string>
+
     <string name="action_add">Hinzufügen</string>
     <string name="action_add_to_favorites">Zu Favoriten hinzufügen</string>
     <string name="action_dismiss">Verwerfen</string>
@@ -422,8 +422,6 @@
     <string name="settings_interface_roundness_rounded">Abgerundet</string>
     <string name="settings_interface_roundness_semi_square">Halbrund</string>
     <string name="settings_interface_roundness_square">Eckig</string>
-    <string name="settings_interface_use_cards">Expressive Karten verwenden</string>
-    <string name="settings_interface_use_cards_supporting">Einträge in Kontaktlisten in expressive Karten gruppieren</string>
     <string name="settings_interface_smart_contrast">Smart Contrast Vorschau</string>
     <string name="settings_interface_smart_contrast_description">Text passt sich automatisch an: Dunkle Hintergründe verwenden klares Weiß, gelbe Hintergründe dunklen Text für hohe Lesbarkeit</string>
     <string name="settings_interface_gradient_avatars_preview">Verlaufs-Avatare Vorschau</string>
@@ -862,11 +860,11 @@
     <string name="loc_restore_all_app_preferences_and_configurations_from_a_saved_backup_jso">Alle App-Präferenzen und Konfigurationen aus einer gespeicherten Backup-JSON-Datei wiederherstellen</string>
     <string name="loc_support_about">Über</string>
     <string name="loc_check_for_updates">Nach Updates suchen</string>
-    <string name="loc_check_latest_github_releases_for_updates_to_kallisto">Neueste GitHub-Releases auf Updates für Hestia prüfen</string>
+    <string name="loc_check_latest_github_releases_for_updates_to_hestia">Neueste GitHub-Releases auf Updates für Hestia prüfen</string>
     <string name="loc_source_code_github">Quellcode &amp; GitHub</string>
-    <string name="loc_view_source_code_report_issues_and_star_kallisto_on_github">Quellcode ansehen, Probleme melden und Hestia auf GitHub markieren</string>
+    <string name="loc_view_source_code_report_issues_and_star_hestia_on_github">Quellcode ansehen, Probleme melden und Hestia auf GitHub markieren</string>
     <string name="loc_contributors">Mitwirkende</string>
-    <string name="loc_people_who_helped_make_kallisto_possible">Menschen, die Hestia möglich gemacht haben</string>
+    <string name="loc_people_who_helped_make_hestia_possible">Menschen, die Hestia möglich gemacht haben</string>
     <string name="loc_clear_search">Suche leeren</string>
     <string name="loc_search_settings">Einstellungen durchsuchen</string>
     <string name="loc_jump_directly_to_any_customization_tool_or_preference">Direkt zu jeder Anpassung, jedem Werkzeug oder jeder Präferenz springen</string>
@@ -888,7 +886,7 @@
     <string name="loc_permissions_app_setup">Berechtigungen &amp; App-Einrichtung</string>
     <string name="loc_review_granted_permissions_and_system_capabilities">Erteilte Berechtigungen und Systemfunktionen überprüfen</string>
     <string name="loc_open_app_system_settings">System-App-Einstellungen öffnen</string>
-    <string name="loc_jump_directly_to_android_system_app_info_for_kallisto">Direkt zu Android-System-App-Info für Hestia springen</string>
+    <string name="loc_jump_directly_to_android_system_app_info_for_hestia">Direkt zu Android-System-App-Info für Hestia springen</string>
     <string name="loc_contacts_launcher_icon">Kontakte-Startsymbol</string>
     <string name="loc_add_standalone_contacts_shortcut_icon_to_your_home_screen_launcher">Eigenständiges Kontakte-Symbol zum Startbildschirm hinzufügen</string>
     <string name="loc_merge_favorites_with_contacts">Favoriten mit Kontakten zusammenführen</string>

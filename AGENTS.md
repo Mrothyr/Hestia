@@ -23,7 +23,7 @@ app/src/main/java/net/meekorah/hestia/
 │   ├── profile/         # Own-profile / Me-card logic
 │   └── repository/      # ContactsRepository (system ContactsProvider access)
 ├── presentation/
-│   ├── components/      # Reusable Compose components (AZListScroll, HestiaAvatar, etc.)
+│   ├── components/      # Reusable Compose components (ContactListView, HestiaAvatar, etc.)
 │   ├── navigation/      # Compose Destinations navigation setup
 │   ├── screens/
 │   │   ├── contacts/    # Contact list, detail, edit screens + ViewModel
@@ -45,9 +45,11 @@ Key concepts:
 - **Claims:** Multi-app ownership via `claimed_by` metadata rows. `claimContact()` / `releaseContact()` / `cleanupUnclaimed()`.
 - **Tags:** Group-based categorization (e.g. `hestia.trash`). Convention: `{app}.{purpose}`.
 - **Companion contacts:** Shadow copies of system contacts with Hestia-specific enrichments.
+- **Per-contact preferences (`hestia.prefs`):** `ContactPrefsManager` stores view counts, last-viewed timestamps, preferred phone/email/SIM, and last-used number as lightweight Shadow raw contacts tagged `hestia.prefs`, aggregated with the real contact.
 
 ### Backup System (`data/backup/`)
 - `ContactBackupManager` — VCard 3.0 export/import with optional AES-256-GCM encryption.
+- `QrCodeUtils.parseVCard()` / `parseAllVCards()` — standalone vCard 2.1/3.0/4.0 parser with line folding, quoted-printable, full field mapping.
 - Supports automatic backups with configurable retention count.
 - Companion contact data embedded as Base64-encoded JSON in `X-HESTIA-COMPANION-DATA`.
 - Backward-compatible: reads legacy magic bytes from Kallisto (`KALLISTO-VCF`) and Rivo (`RIVO-VCF`).
@@ -94,6 +96,7 @@ Test suites:
 - `CompanionMergeTest` — merge logic for companion contacts
 - `ShadowContactTest` — ShadowContact data class behavior
 - `VCardFormatTest` — VCard export format verification
+- `T9UtilsTest` — T9/keypad search matching
 
 ## Conventions
 
@@ -103,7 +106,7 @@ Test suites:
 - Use numbered placeholders (`%1$s`, `%2$d`) — never positional-only
 - Use `<plurals>` for count-dependent text — not `_one`/`_count` string pairs
 - `start`/`end` not `left`/`right` in layouts (RTL support)
-- Internal sentinels (`"Unnamed"`, `"Unknown"` in `Contact.formattedDisplayName`) stay in Kotlin; UI layer replaces them via `stringResource()`
+- Internal sentinels are centralized in `Contact.Companion` (`SENTINEL_UNNAMED`, `SENTINEL_UNKNOWN`, `isSentinelOrBlank()`, `isValidContactName()`); UI layer replaces them via `stringResource()`
 
 ### Rules
 - Do not create or modify files in the Forma repo from this project. Forma changes happen in the Forma repo.

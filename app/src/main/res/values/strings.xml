@@ -42,7 +42,7 @@
     <string name="action_copy_number">Copy number</string>
     <string name="action_select_all">Select All</string>
     <string name="action_deselect_all">Deselect All</string>
-    <string name="action_select_none">Deselect All</string>
+
     <string name="action_add">Add</string>
     <string name="action_add_to_favorites">Add to favorites</string>
     <string name="action_dismiss">Dismiss</string>
@@ -431,8 +431,6 @@
     <string name="settings_interface_roundness_rounded">Rounded</string>
     <string name="settings_interface_roundness_semi_square">Semi Square</string>
     <string name="settings_interface_roundness_square">Square</string>
-    <string name="settings_interface_use_cards">Use expressive cards</string>
-    <string name="settings_interface_use_cards_supporting">Group items into expressive cards in contact lists</string>
     <string name="settings_interface_smart_contrast">Smart Contrast Preview</string>
     <string name="settings_interface_smart_contrast_description">Text automatically adapts: dark backgrounds use crisp white text, and yellow backgrounds use dark text for high legibility</string>
     <string name="settings_interface_gradient_avatars_preview">Gradient Avatars Preview</string>
@@ -885,11 +883,11 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="loc_restore_all_app_preferences_and_configurations_from_a_saved_backup_jso">Restore all app preferences and configurations from a saved backup JSON file</string>
     <string name="loc_support_about">About</string>
     <string name="loc_check_for_updates">Check for Updates</string>
-    <string name="loc_check_latest_github_releases_for_updates_to_kallisto">Check latest GitHub releases for updates to Hestia</string>
+    <string name="loc_check_latest_github_releases_for_updates_to_hestia">Check latest GitHub releases for updates to Hestia</string>
     <string name="loc_source_code_github">Source Code &amp; GitHub</string>
-    <string name="loc_view_source_code_report_issues_and_star_kallisto_on_github">View source code, report issues, and star Hestia on GitHub</string>
+    <string name="loc_view_source_code_report_issues_and_star_hestia_on_github">View source code, report issues, and star Hestia on GitHub</string>
     <string name="loc_contributors">Contributors</string>
-    <string name="loc_people_who_helped_make_kallisto_possible">People who helped make Hestia possible</string>
+    <string name="loc_people_who_helped_make_hestia_possible">People who helped make Hestia possible</string>
     <string name="loc_clear_search">Clear search</string>
     <string name="loc_search_settings">Search Settings</string>
     <string name="loc_jump_directly_to_any_customization_tool_or_preference">Jump directly to any customization, tool, or preference</string>
@@ -913,7 +911,7 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="loc_permissions_app_setup">Permissions &amp; App Setup</string>
     <string name="loc_review_granted_permissions_and_system_capabilities">Review granted permissions and system capabilities</string>
     <string name="loc_open_app_system_settings">Open App System Settings</string>
-    <string name="loc_jump_directly_to_android_system_app_info_for_kallisto">Jump directly to Android system App Info for Hestia</string>
+    <string name="loc_jump_directly_to_android_system_app_info_for_hestia">Jump directly to Android system App Info for Hestia</string>
     <string name="loc_contacts_launcher_icon">Contacts Launcher Icon</string>
     <string name="loc_add_standalone_contacts_shortcut_icon_to_your_home_screen_launcher">Add standalone \'Contacts\' shortcut icon to your home screen launcher</string>
     <string name="loc_merge_favorites_with_contacts">Merge Favorites with Contacts</string>

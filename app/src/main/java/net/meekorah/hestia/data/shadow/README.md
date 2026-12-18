@@ -42,6 +42,7 @@ gelöschte oder spezielle Kontakte ablegen, ohne dass diese in normalen Kontaktl
 | `ShadowAccountManager.kt` | Account-Erstellung, Sichtbarkeits-Config, Constants |
 | `ShadowContact.kt` | Data class: rawContactId, tags, metadata, contact |
 | `ShadowContactsManager.kt` | CRUD-API für Shadow-Kontakte |
+| `ContactPrefsManager.kt` | Per-Kontakt-Präferenzen (Views, bevorzugte Nummern/E-Mail/SIM) als leichtgewichtige Shadow Raw Contacts |
 | `TrashMigrationHelper.kt` | Einmalige Migration legacy Room DB → Shadow (self-contained, liest DB direkt) |
 
 ## API-Referenz
@@ -87,6 +88,7 @@ Format: `{appname}.{purpose}`
 | Tag | App | Zweck |
 |-----|-----|-------|
 | `hestia.trash` | Hestia | Gelöschte Kontakte (Papierkorb) |
+| `hestia.prefs` | Hestia | Per-Kontakt-Präferenzen (Aufrufzähler, bevorzugte Nummer/E-Mail/SIM) |
 | `kallisto.incoming` | Kallisto | Eingehende Anrufer ohne Kontakt |
 | `hermes.outgoing` | Hermes | Ausgehende Nachrichten-Empfänger |
 

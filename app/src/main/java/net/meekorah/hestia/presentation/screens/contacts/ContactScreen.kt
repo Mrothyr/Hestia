@@ -682,7 +682,7 @@ fun BatchActionBar(
                     onClick = onSelectAll,
                     icon = if (allSelected) Icons.Default.Deselect else Icons.Default.SelectAll,
                     contentDescription = stringResource(
-                        if (allSelected) R.string.action_select_none else R.string.action_select_all
+                        if (allSelected) R.string.action_deselect_all else R.string.action_select_all
                     )
                 )
             }
