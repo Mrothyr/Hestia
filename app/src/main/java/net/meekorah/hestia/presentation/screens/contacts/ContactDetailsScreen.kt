@@ -9,8 +9,8 @@ import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaTopAppBar
 import net.meekorah.forma.component.FormaText
 import net.meekorah.forma.component.FormaTopBarIconButton
-import net.meekorah.forma.component.FormaIconButton
 import android.Manifest
+import android.os.Build
 import android.util.Log
 import android.content.*
 import android.content.pm.PackageManager
@@ -288,7 +288,12 @@ fun ContactDetailsScreen(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) {
-            val uri = result.data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                    }
             if (fullContact != null) {
                 contactsViewModel.setCustomRingtone(fullContact!!.id, uri?.toString())
                 fullContact = fullContact!!.copy(customRingtone = uri?.toString())

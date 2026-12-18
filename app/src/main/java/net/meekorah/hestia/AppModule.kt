@@ -32,7 +32,7 @@ val appModule = module {
     single { ContactPrefsManager(androidContext(), get(), get<ShadowContactsManager>()) }
     single { TrashMigrationHelper(androidContext(), get()) }
 
-    single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>(), get<ContactPrefsManager>()) }
+    single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>(), get<ContactPrefsManager>(), get<PreferenceManager>()) }
     single<IContactsRepository> { get<ContactsRepository>() }
     single {
         PreferenceManager(androidContext())

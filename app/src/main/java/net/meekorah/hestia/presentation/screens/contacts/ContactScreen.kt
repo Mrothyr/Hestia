@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.sp
 import net.meekorah.forma.component.FormaAvatar
 import net.meekorah.forma.component.FormaIconButton
 import net.meekorah.forma.component.FormaTonalIconButton
-import net.meekorah.forma.component.FormaIconButton
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import net.meekorah.hestia.R

@@ -206,7 +206,7 @@ class ContactPrefsManager(
         }
     }
 
-    fun findPrefsRawContactId(contactId: String): Long? {
+    private fun findPrefsRawContactId(contactId: String): Long? {
         try {
             cr.query(
                 ContactsContract.RawContacts.CONTENT_URI,

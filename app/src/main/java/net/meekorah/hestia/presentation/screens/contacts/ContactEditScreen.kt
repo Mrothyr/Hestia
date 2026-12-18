@@ -98,23 +98,26 @@ import net.meekorah.hestia.util.WebCommunityUtils
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaFilterChip
 import androidx.compose.foundation.layout.FlowRow
+import java.util.concurrent.atomic.AtomicLong
+
+private val editableIdCounter = AtomicLong(0)
 
 private data class EditablePhone(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val number: String,
     val type: Int = ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE,
     val label: String? = null
 )
 
 private data class EditableEmail(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val address: String,
     val type: Int = ContactsContract.CommonDataKinds.Email.TYPE_HOME,
     val label: String? = null
 )
 
 private data class EditableAddress(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val street: String = "",
     val city: String = "",
     val postcode: String = "",
@@ -128,34 +131,34 @@ private data class EditableAddress(
 }
 
 private data class EditableEvent(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val date: String,
     val type: Int = ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY,
     val label: String? = null
 )
 
 private data class EditableOrganization(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val company: String,
     val title: String = "",
     val department: String = ""
 )
 
 private data class EditableWebsite(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val url: String,
     val type: Int = ContactsContract.CommonDataKinds.Website.TYPE_HOMEPAGE,
     val label: String? = null
 )
 
 private data class EditableCommunity(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val communityIndex: Int = 0,
     val screenName: String = ""
 )
 
 private data class EditableRelation(
-    val id: Long = System.nanoTime() + (0..9999).random(),
+    val id: Long = editableIdCounter.incrementAndGet(),
     val name: String,
     val type: Int = ContactsContract.CommonDataKinds.Relation.TYPE_FRIEND,
     val label: String? = null

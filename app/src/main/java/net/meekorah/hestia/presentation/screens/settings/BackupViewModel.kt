@@ -119,7 +119,7 @@ class BackupViewModel(
                 } ?: throw IllegalArgumentException(context.getString(R.string.backup_error_read_file))
 
                 val backup = settingsJson.decodeFromString<SettingsBackupEnvelope>(jsonString)
-                val count = preferenceManager.restoreSettings(backup)
+                preferenceManager.restoreSettings(backup)
                 _status.value = context.getString(R.string.backup_settings_import_success)
             } catch (e: Exception) {
                 _status.value = context.getString(R.string.backup_import_failed, e.message ?: e.javaClass.simpleName)

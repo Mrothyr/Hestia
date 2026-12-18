@@ -1,6 +1,5 @@
 package net.meekorah.hestia.presentation.screens.settings
 import android.content.Context
-import androidx.compose.ui.res.stringResource
 import net.meekorah.hestia.R
 
 import androidx.compose.material.icons.automirrored.outlined.CallMerge

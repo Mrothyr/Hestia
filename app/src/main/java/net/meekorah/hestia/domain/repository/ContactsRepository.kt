@@ -36,6 +36,7 @@ import net.meekorah.hestia.util.countryFromAddresses
 import net.meekorah.hestia.util.countryFromNumbers
 import net.meekorah.hestia.util.invalidateCountryCache
 import net.meekorah.hestia.util.formatPhoneNumber
+import net.meekorah.hestia.util.PreferenceManager
 import android.util.Log
 
 private data class StructuredNameData(
@@ -50,7 +51,8 @@ class ContactsRepository(
     private val context: Context,
     private val shadowContactsManager: ShadowContactsManager,
     private val companionManager: CompanionManager? = null,
-    private val contactPrefsManager: ContactPrefsManager? = null
+    private val contactPrefsManager: ContactPrefsManager? = null,
+    private val preferenceManager: PreferenceManager
 ) : IContactsRepository {
 
     companion object {
@@ -58,7 +60,6 @@ class ContactsRepository(
     }
 
     private val contentResolver: ContentResolver = context.contentResolver
-    private val preferenceManager = net.meekorah.hestia.util.PreferenceManager(context)
     private val unknownLabel: String get() = context.getString(R.string.label_unknown)
 
     @Volatile
@@ -69,14 +70,11 @@ class ContactsRepository(
     }
 
     private fun formatName(rawName: String): String {
-        return rawName
+        return rawName.trim()
     }
 
-    private fun isSyncAdapterAccount(type: String?): Boolean {
-        if (type == null) return false
-        val t = type.lowercase()
-        return t.contains("whatsapp") || t.contains("telegram") || t.contains("viber") || t.contains("skype")
-    }
+    private fun isSyncAdapterAccount(type: String?): Boolean =
+        ContactUtils.isSyncAdapterType(type)
 
     private fun pickPrimaryAccount(
         rawList: List<AccountEntry>,
