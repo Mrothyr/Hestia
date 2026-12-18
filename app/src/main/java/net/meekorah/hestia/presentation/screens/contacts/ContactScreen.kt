@@ -74,6 +74,8 @@ import net.meekorah.hestia.presentation.components.AZListScroll
 import net.meekorah.forma.component.FormaConfirmationDialog
 import net.meekorah.forma.component.FormaDialog
 import net.meekorah.forma.component.FormaDialogAction
+import net.meekorah.forma.component.FormaDropdownMenu
+import net.meekorah.forma.component.FormaDropdownMenuItem
 import net.meekorah.forma.component.FormaFullScreenLoadingIndicator
 import net.meekorah.forma.component.FormaPullToRefreshIndicator
 import net.meekorah.forma.component.FormaScrollToTopButton
@@ -460,7 +462,7 @@ fun ContactScreenContent(
                                     iconSize = 18.dp,
                                     modifier = Modifier.size(36.dp)
                                 )
-                                DropdownMenu(
+                                FormaDropdownMenu(
                                     expanded = showSortMenu,
                                     onDismissRequest = { showSortMenu = false }
                                 ) {
@@ -471,20 +473,15 @@ fun ContactScreenContent(
                                         R.string.sort_most_viewed
                                     )
                                     sortLabels.forEachIndexed { index, labelRes ->
-                                        DropdownMenuItem(
-                                            text = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    if (sortMode == index) {
-                                                        FormaIcon(
-                                                            Icons.Default.Check,
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(18.dp)
-                                                        )
-                                                        Spacer(Modifier.width(8.dp))
-                                                    }
-                                                    FormaText(stringResource(labelRes))
-                                                }
-                                            },
+                                        FormaDropdownMenuItem(
+                                            text = { FormaText(stringResource(labelRes)) },
+                                            leadingIcon = if (sortMode == index) {{
+                                                FormaIcon(
+                                                    Icons.Default.Check,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }} else null,
                                             onClick = {
                                                 sortMode = index
                                                 prefs.setInt("contacts_sort_mode", index)
