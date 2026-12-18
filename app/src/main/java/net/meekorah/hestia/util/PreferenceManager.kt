@@ -133,6 +133,20 @@ class PreferenceManager(context: Context) {
         return prefs.getString("favorite_number_$contactId", null)
     }
 
+    fun recordContactView(contactId: String) {
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putLong("contact_last_viewed_$contactId", now)
+            .putInt("contact_view_count_$contactId", getContactViewCount(contactId) + 1)
+            .apply()
+    }
+
+    fun getContactLastViewed(contactId: String): Long =
+        prefs.getLong("contact_last_viewed_$contactId", 0L)
+
+    fun getContactViewCount(contactId: String): Int =
+        prefs.getInt("contact_view_count_$contactId", 0)
+
     fun setFavoriteEmail(contactId: String, email: String?) {
         prefs.edit().putString("favorite_email_$contactId", email).apply()
     }

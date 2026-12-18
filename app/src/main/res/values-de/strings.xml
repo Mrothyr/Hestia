@@ -1019,6 +1019,14 @@
     <string name="contacts_view_photo_list">Foto-Listenansicht</string>
     <string name="contacts_view_grid">Rasteransicht</string>
 
+    <string name="sort_contacts">Kontakte sortieren</string>
+    <string name="sort_alphabetical">Alphabetisch</string>
+    <string name="sort_recently_added">Zuletzt hinzugefügt</string>
+    <string name="sort_recently_viewed">Zuletzt angesehen</string>
+    <string name="sort_most_viewed">Am häufigsten angesehen</string>
+    <string name="sort_ascending">Aufsteigend</string>
+    <string name="sort_descending">Absteigend</string>
+
     <string name="action_swap">Tauschen</string>
 
     <!-- Contact Filter -->

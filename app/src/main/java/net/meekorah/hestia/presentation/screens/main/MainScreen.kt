@@ -7,9 +7,11 @@ import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,6 +95,7 @@ fun MainScreen(
 
     val favoritesCount = remember(allContacts) { allContacts.count { it.isFavorite } }
     var contactsCount by remember { mutableIntStateOf(0) }
+    var contactsTopBarActions by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
 
     // ── Pager state (2 pages: Favorites | Contacts) ─────────────────────
     val pagerState = rememberPagerState(initialPage = defaultTab) { 2 }
@@ -220,6 +223,10 @@ fun MainScreen(
                     }
                 },
                 actions = {
+                    if (selectedTab == 1) {
+                        contactsTopBarActions?.invoke()
+                        Spacer(modifier = Modifier.width(4.dp))
+                    }
                     FormaTopBarIconButton(
                         onClick = { navigator.navigate(SettingsScreenDestination) },
                         icon = Icons.Outlined.Settings,
@@ -263,7 +270,8 @@ fun MainScreen(
                         navigator = navigator,
                         bypassFilters = bypassFilters,
                         onDismissBypass = { bypassFilters = false },
-                        onDisplayedCountChange = { contactsCount = it }
+                        onDisplayedCountChange = { contactsCount = it },
+                        onTopBarActionsChange = { contactsTopBarActions = it }
                     )
                 }
             }

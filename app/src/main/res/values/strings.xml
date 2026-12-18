@@ -1048,6 +1048,14 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
     <string name="contacts_view_photo_list">Photo list view</string>
     <string name="contacts_view_grid">Grid view</string>
 
+    <string name="sort_contacts">Sort contacts</string>
+    <string name="sort_alphabetical">Alphabetical</string>
+    <string name="sort_recently_added">Recently added</string>
+    <string name="sort_recently_viewed">Recently viewed</string>
+    <string name="sort_most_viewed">Most viewed</string>
+    <string name="sort_ascending">Ascending</string>
+    <string name="sort_descending">Descending</string>
+
     <string name="action_swap">Swap</string>
 
     <!-- Contact Filter -->

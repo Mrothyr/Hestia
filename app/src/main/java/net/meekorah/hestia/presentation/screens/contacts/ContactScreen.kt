@@ -123,7 +123,8 @@ fun ContactScreenContent(
     onSelectionStateChange: ((Boolean, (@Composable () -> Unit)?) -> Unit)? = null,
     bypassFilters: Boolean = false,
     onDismissBypass: () -> Unit = {},
-    onDisplayedCountChange: ((Int) -> Unit)? = null
+    onDisplayedCountChange: ((Int) -> Unit)? = null,
+    onTopBarActionsChange: ((@Composable () -> Unit)?) -> Unit = {}
 ) {
     val permState = rememberMultiplePermissionsState(
         listOf(
@@ -140,6 +141,8 @@ fun ContactScreenContent(
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var viewMode by rememberSaveable { mutableIntStateOf(if (prefs.getContactsViewMode() >= 2) 1 else 0) }
+    var sortMode by rememberSaveable { mutableIntStateOf(prefs.getInt("contacts_sort_mode", 0)) }
+    var sortAscending by rememberSaveable { mutableStateOf(prefs.getBoolean("contacts_sort_ascending", true)) }
     val labelEngine = koinInject<SyntheticLabelEngine>()
     val settingsState by prefs.settingsChanged.collectAsState()
     val context = LocalContext.current
@@ -326,6 +329,47 @@ fun ContactScreenContent(
         onSelectionStateChange?.invoke(isSelecting, if (isSelecting) batchActionBar else null)
     }
 
+    LaunchedEffect(viewMode, duplicateGroups.size) {
+        onTopBarActionsChange {
+            FormaTonalIconButton(
+                onClick = {
+                    viewMode = (viewMode + 1) % 2
+                    prefs.setContactsViewMode(viewMode)
+                },
+                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
+                contentDescription = null,
+                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
+                iconSize = 18.dp,
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            FormaTonalIconButton(
+                onClick = { navigator.navigate(ContactManagementScreenDestination) },
+                icon = Icons.AutoMirrored.Outlined.MergeType,
+                contentDescription = null,
+                containerColor = if (duplicateGroups.isNotEmpty())
+                    FormaDesign.colorScheme.errorContainer
+                else
+                    FormaDesign.colorScheme.surfaceContainerHigh,
+                contentColor = if (duplicateGroups.isNotEmpty())
+                    FormaDesign.colorScheme.onErrorContainer
+                else
+                    FormaDesign.colorScheme.onSurfaceVariant,
+                iconSize = 18.dp,
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            FormaTonalIconButton(
+                onClick = { navigator.navigate(TagManagementScreenDestination) },
+                icon = Icons.Outlined.Sell,
+                contentDescription = null,
+                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
+                iconSize = 18.dp,
+                modifier = Modifier.size(36.dp)
+            )
+        }
+    }
+
     val avatarStyle = rememberHestiaAvatarStyle()
 
     CompositionLocalProvider(LocalHestiaAvatarStyle provides avatarStyle) {
@@ -403,41 +447,63 @@ fun ContactScreenContent(
                                 }
                             }
                             Spacer(modifier = Modifier.width(6.dp))
+                            var showSortMenu by remember { mutableStateOf(false) }
+                            Box {
+                                FormaTonalIconButton(
+                                    onClick = { showSortMenu = true },
+                                    icon = Icons.Outlined.Sort,
+                                    contentDescription = stringResource(R.string.sort_contacts),
+                                    containerColor = if (sortMode != 0)
+                                        FormaDesign.colorScheme.primaryContainer
+                                    else
+                                        FormaDesign.colorScheme.surfaceContainerHigh,
+                                    iconSize = 18.dp,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                DropdownMenu(
+                                    expanded = showSortMenu,
+                                    onDismissRequest = { showSortMenu = false }
+                                ) {
+                                    val sortLabels = listOf(
+                                        R.string.sort_alphabetical,
+                                        R.string.sort_recently_added,
+                                        R.string.sort_recently_viewed,
+                                        R.string.sort_most_viewed
+                                    )
+                                    sortLabels.forEachIndexed { index, labelRes ->
+                                        DropdownMenuItem(
+                                            text = {
+                                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                                    if (sortMode == index) {
+                                                        FormaIcon(
+                                                            Icons.Default.Check,
+                                                            contentDescription = null,
+                                                            modifier = Modifier.size(18.dp)
+                                                        )
+                                                        Spacer(Modifier.width(8.dp))
+                                                    }
+                                                    FormaText(stringResource(labelRes))
+                                                }
+                                            },
+                                            onClick = {
+                                                sortMode = index
+                                                prefs.setInt("contacts_sort_mode", index)
+                                                showSortMenu = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
                             FormaTonalIconButton(
                                 onClick = {
-                                    viewMode = (viewMode + 1) % 2
-                                    prefs.setContactsViewMode(viewMode)
+                                    sortAscending = !sortAscending
+                                    prefs.setBoolean("contacts_sort_ascending", sortAscending)
                                 },
-                                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
-                                contentDescription = if (viewMode == 0)
-                                    stringResource(R.string.contacts_view_grid)
-                                else
-                                    stringResource(R.string.contacts_view_list),
-                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
-                                iconSize = 18.dp,
-                                modifier = Modifier.size(36.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            FormaTonalIconButton(
-                                onClick = { navigator.navigate(ContactManagementScreenDestination) },
-                                icon = Icons.AutoMirrored.Outlined.MergeType,
-                                contentDescription = stringResource(R.string.settings_contact_management_headline),
-                                containerColor = if (duplicateGroups.isNotEmpty())
-                                    FormaDesign.colorScheme.errorContainer
-                                else
-                                    FormaDesign.colorScheme.surfaceContainerHigh,
-                                contentColor = if (duplicateGroups.isNotEmpty())
-                                    FormaDesign.colorScheme.onErrorContainer
-                                else
-                                    FormaDesign.colorScheme.onSurfaceVariant,
-                                iconSize = 18.dp,
-                                modifier = Modifier.size(36.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            FormaTonalIconButton(
-                                onClick = { navigator.navigate(TagManagementScreenDestination) },
-                                icon = Icons.Outlined.Sell,
-                                contentDescription = stringResource(R.string.settings_tag_management),
+                                icon = if (sortAscending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                                contentDescription = stringResource(
+                                    if (sortAscending) R.string.sort_ascending else R.string.sort_descending
+                                ),
                                 containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(36.dp)
@@ -555,7 +621,9 @@ fun ContactScreenContent(
                 contactLabelsMap = contactLabelsMap,
                 sourceFilterModes = sourceFilterModes,
                 tagSourceMap = tagSourceMap,
-                bypassFilters = bypassFilters
+                bypassFilters = bypassFilters,
+                sortMode = sortMode,
+                sortAscending = sortAscending
             )
             } // end Column
 
@@ -720,7 +788,9 @@ fun ContactContent(
     contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap(),
     sourceFilterModes: Map<LabelSource, SourceFilterMode> = emptyMap(),
     tagSourceMap: Map<String, LabelSource> = emptyMap(),
-    bypassFilters: Boolean = false
+    bypassFilters: Boolean = false,
+    sortMode: Int = 0,
+    sortAscending: Boolean = true
 ) {
     val contactsVM: ContactsViewModel = koinActivityViewModel()
     val prefs = koinInject<PreferenceManager>()
@@ -771,9 +841,27 @@ fun ContactContent(
         }
     }
 
-    val contacts = remember(tagFiltered, query, displayOrder) {
+    val queryFiltered = remember(tagFiltered, query, displayOrder) {
         if (query.isBlank()) tagFiltered
         else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    }
+
+    val contacts = remember(queryFiltered, sortMode, sortAscending) {
+        when (sortMode) {
+            1 -> {
+                val sorted = queryFiltered.sortedByDescending { it.id.toLongOrNull() ?: 0L }
+                if (sortAscending) sorted.reversed() else sorted
+            }
+            2 -> {
+                val sorted = queryFiltered.sortedByDescending { prefs.getContactLastViewed(it.id) }
+                if (sortAscending) sorted.reversed() else sorted
+            }
+            3 -> {
+                val sorted = queryFiltered.sortedByDescending { prefs.getContactViewCount(it.id) }
+                if (sortAscending) sorted.reversed() else sorted
+            }
+            else -> if (sortAscending) queryFiltered else queryFiltered.reversed()
+        }
     }
     val persistentFilterActive = persistentIncludeIdsCC.isNotEmpty() || persistentExcludeIdsCC.isNotEmpty()
     // Groups come from the VM so section headers always follow the sort order

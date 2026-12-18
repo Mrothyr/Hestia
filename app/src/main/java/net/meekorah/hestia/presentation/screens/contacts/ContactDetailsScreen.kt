@@ -155,6 +155,7 @@ fun ContactDetailsScreen(
         isFullLoading = true
         fullContact = loadContact()
         isFullLoading = false
+        fullContact?.id?.takeIf { it.isNotBlank() }?.let { prefs.recordContactView(it) }
     }
 
     LaunchedEffect(contactsById) {
