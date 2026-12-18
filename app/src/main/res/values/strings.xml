@@ -204,6 +204,15 @@
     <string name="contact_share_text">Name: %1$s\nPhone: %2$s</string>
     <string name="contact_qr_code">QR Code</string>
     <string name="contact_qr_code_description">Show contact QR code</string>
+
+    <string name="qr_share_title">Share via QR</string>
+    <string name="qr_share_subtitle">Scan this QR code to add the contact</string>
+    <string name="qr_fields_header">Included fields</string>
+    <string name="qr_field_name">Name</string>
+    <string name="qr_field_emails">Email addresses</string>
+    <string name="qr_field_addresses">Postal addresses</string>
+    <string name="qr_field_events">Events &amp; birthdays</string>
+    <string name="qr_save_defaults">Save as defaults</string>
     <string name="contact_visible_to_other_apps">Make visible to other apps</string>
     <string name="contact_hidden_from_other_apps">Hide from other apps</string>
     <string name="contact_remove_from_device">Remove this contact from device</string>

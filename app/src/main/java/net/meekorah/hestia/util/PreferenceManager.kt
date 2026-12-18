@@ -147,6 +147,20 @@ class PreferenceManager(context: Context) {
     fun getContactViewCount(contactId: String): Int =
         prefs.getInt("contact_view_count_$contactId", 0)
 
+    fun getQrDefaultFields(): Set<VCardField> {
+        val stored = prefs.getString("qr_default_fields", null)
+            ?: return VCardField.entries.toSet()
+        return stored.split(",").mapNotNull { key ->
+            VCardField.entries.find { it.key == key }
+        }.toSet()
+    }
+
+    fun setQrDefaultFields(fields: Set<VCardField>) {
+        prefs.edit()
+            .putString("qr_default_fields", fields.joinToString(",") { it.key })
+            .apply()
+    }
+
     fun setFavoriteEmail(contactId: String, email: String?) {
         prefs.edit().putString("favorite_email_$contactId", email).apply()
     }

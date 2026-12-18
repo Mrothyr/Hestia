@@ -195,6 +195,15 @@
     <string name="contact_share_text">Name: %1$s\nTelefon: %2$s</string>
     <string name="contact_qr_code">QR-Code</string>
     <string name="contact_qr_code_description">Kontakt-QR-Code anzeigen</string>
+
+    <string name="qr_share_title">Per QR teilen</string>
+    <string name="qr_share_subtitle">QR-Code scannen, um den Kontakt hinzuzufügen</string>
+    <string name="qr_fields_header">Enthaltene Felder</string>
+    <string name="qr_field_name">Name</string>
+    <string name="qr_field_emails">E-Mail-Adressen</string>
+    <string name="qr_field_addresses">Postadressen</string>
+    <string name="qr_field_events">Ereignisse &amp; Geburtstage</string>
+    <string name="qr_save_defaults">Als Standard speichern</string>
     <string name="contact_visible_to_other_apps">Für andere Apps sichtbar machen</string>
     <string name="contact_hidden_from_other_apps">Vor anderen Apps verbergen</string>
     <string name="contact_remove_from_device">Diesen Kontakt vom Gerät entfernen</string>

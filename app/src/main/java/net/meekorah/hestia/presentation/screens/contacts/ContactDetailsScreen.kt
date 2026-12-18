@@ -89,6 +89,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
+import com.ramcosta.composedestinations.generated.destinations.QrShareScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import net.meekorah.hestia.domain.repository.ContactsRepository
@@ -551,9 +552,11 @@ fun ContactDetailsScreen(
                     if (fullContact != null) {
                         val fc = fullContact!!
                         FormaTopBarIconButton(
-                            onClick = { showQrDialog = true },
-                            icon = Icons.Default.Share,
-                            contentDescription = shareContactLabel
+                            onClick = {
+                                navigator.navigate(QrShareScreenDestination(contactId = fc.id))
+                            },
+                            icon = Icons.Default.QrCode,
+                            contentDescription = stringResource(R.string.contact_qr_code)
                         )
                         Box {
                             FormaTopBarIconButton(
