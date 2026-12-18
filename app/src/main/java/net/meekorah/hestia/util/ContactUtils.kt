@@ -435,6 +435,10 @@ object ContactUtils {
             return true
         }
 
+        if (isT9Query(q) && matchesT9(contact.name, q)) {
+            return true
+        }
+
         val formattedName = formatContactName(contact, displayOrder)
         val displayName = contact.formattedDisplayName
         if (contact.name.contains(q, ignoreCase = true) ||
