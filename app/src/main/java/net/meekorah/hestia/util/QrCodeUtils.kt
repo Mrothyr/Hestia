@@ -8,6 +8,13 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.domain.model.ContactEvent
+import net.meekorah.hestia.domain.model.EmailEntry
+import net.meekorah.hestia.domain.model.OrganizationEntry
+import net.meekorah.hestia.domain.model.PhoneNumberEntry
+import net.meekorah.hestia.domain.model.PostalAddressEntry
+import net.meekorah.hestia.domain.model.RelationEntry
+import net.meekorah.hestia.domain.model.WebsiteEntry
 import java.util.EnumMap
 
 enum class VCardField(val key: String) {
@@ -169,6 +176,268 @@ object QrCodeUtils {
         if (!contact.nickname.isNullOrBlank()) fields += VCardField.NICKNAME
         return fields
     }
+
+    // ── vCard Parsing ─────────────────────────────────────────────────
+
+    data class VCardParseResult(
+        val contact: Contact,
+        val companionData: String? = null
+    )
+
+    fun parseVCard(vCardText: String): Contact? =
+        parseAllVCardsWithMeta(vCardText).firstOrNull()?.contact
+
+    fun parseAllVCards(vCardText: String): List<Contact> =
+        parseAllVCardsWithMeta(vCardText).map { it.contact }
+
+    fun parseAllVCardsWithMeta(vCardText: String): List<VCardParseResult> {
+        val results = mutableListOf<VCardParseResult>()
+        val unfolded = unfoldLines(vCardText)
+
+        var fn = ""
+        var prefix: String? = null
+        var given: String? = null
+        var middle: String? = null
+        var family: String? = null
+        var suffix: String? = null
+        var nickname: String? = null
+        var notes: String? = null
+        var favorite = false
+        var companionData: String? = null
+        val phones = mutableListOf<PhoneNumberEntry>()
+        val emails = mutableListOf<EmailEntry>()
+        val addresses = mutableListOf<PostalAddressEntry>()
+        val orgs = mutableListOf<OrganizationEntry>()
+        val websites = mutableListOf<WebsiteEntry>()
+        val relations = mutableListOf<RelationEntry>()
+        val events = mutableListOf<ContactEvent>()
+        val groups = mutableListOf<String>()
+        var pendingOrgCompany: String? = null
+        var pendingOrgDept: String? = null
+
+        fun reset() {
+            fn = ""; prefix = null; given = null; middle = null
+            family = null; suffix = null; nickname = null; notes = null
+            favorite = false; companionData = null
+            phones.clear(); emails.clear(); addresses.clear()
+            orgs.clear(); websites.clear(); relations.clear()
+            events.clear(); groups.clear()
+            pendingOrgCompany = null; pendingOrgDept = null
+        }
+
+        for (line in unfolded) {
+            val trimmed = line.trim()
+            if (trimmed.equals("END:VCARD", ignoreCase = true)) {
+                if (pendingOrgCompany != null) {
+                    orgs.add(OrganizationEntry(pendingOrgCompany!!, department = pendingOrgDept))
+                }
+                if (fn.isNotEmpty() || phones.isNotEmpty() || emails.isNotEmpty()) {
+                    val resolvedName = fn.ifBlank {
+                        listOfNotNull(given, family).joinToString(" ").ifBlank {
+                            phones.firstOrNull()?.number ?: emails.firstOrNull()?.address ?: "Unknown"
+                        }
+                    }
+                    results.add(VCardParseResult(
+                        contact = Contact(
+                            id = "0",
+                            name = resolvedName,
+                            prefix = prefix,
+                            givenName = given,
+                            middleName = middle,
+                            familyName = family,
+                            suffix = suffix,
+                            nickname = nickname,
+                            phones = phones.toList(),
+                            phoneNumbers = phones.map { it.number },
+                            emailEntries = emails.toList(),
+                            emails = emails.map { it.address },
+                            addressEntries = addresses.toList(),
+                            addresses = addresses.map { it.address },
+                            organizations = orgs.toList(),
+                            websites = websites.toList(),
+                            relations = relations.toList(),
+                            events = events.toList(),
+                            groups = groups.toList(),
+                            notes = notes,
+                            isFavorite = favorite
+                        ),
+                        companionData = companionData
+                    ))
+                }
+                reset()
+                continue
+            }
+            if (!trimmed.contains(":")) continue
+            val propPart = trimmed.substringBefore(":")
+            val propVal = trimmed.substringAfter(":").trim()
+            if (propVal.isEmpty()) continue
+            val propKey = propPart.substringBefore(";").substringAfterLast(".").uppercase()
+            val typeParams = propPart.uppercase()
+
+            when (propKey) {
+                "FN" -> fn = unescapeVCard(decodeValue(propPart, propVal))
+                "N" -> {
+                    val parts = decodeValue(propPart, propVal).split(";")
+                    family = parts.getOrNull(0)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                    given = parts.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                    middle = parts.getOrNull(2)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                    prefix = parts.getOrNull(3)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                    suffix = parts.getOrNull(4)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                }
+                "NICKNAME" -> nickname = unescapeVCard(decodeValue(propPart, propVal))
+                "TEL" -> {
+                    val num = propVal.removePrefix("tel:").removePrefix("TEL:").trim()
+                    if (num.isNotEmpty()) phones.add(PhoneNumberEntry(num, parsePhoneType(typeParams)))
+                }
+                "EMAIL" -> {
+                    val email = propVal.removePrefix("mailto:").removePrefix("MAILTO:").trim()
+                    if (email.isNotEmpty()) emails.add(EmailEntry(email, parseEmailType(typeParams)))
+                }
+                "ADR" -> {
+                    val parts = decodeValue(propPart, propVal).split(";")
+                    val street = parts.getOrNull(2)?.let { unescapeVCard(it) } ?: ""
+                    val city = parts.getOrNull(3)?.let { unescapeVCard(it) } ?: ""
+                    val region = parts.getOrNull(4)?.let { unescapeVCard(it) } ?: ""
+                    val postcode = parts.getOrNull(5)?.let { unescapeVCard(it) } ?: ""
+                    val country = parts.getOrNull(6)?.let { unescapeVCard(it) } ?: ""
+                    val full = listOf(street, city, region, postcode, country).filter { it.isNotBlank() }.joinToString(", ")
+                    if (full.isNotBlank()) {
+                        addresses.add(PostalAddressEntry(full, parseAddrType(typeParams),
+                            street = street.ifBlank { null }, city = city.ifBlank { null },
+                            region = region.ifBlank { null }, postcode = postcode.ifBlank { null },
+                            country = country.ifBlank { null }))
+                    }
+                }
+                "ORG" -> {
+                    if (pendingOrgCompany != null) {
+                        orgs.add(OrganizationEntry(pendingOrgCompany!!, department = pendingOrgDept))
+                    }
+                    val orgParts = decodeValue(propPart, propVal).split(";")
+                    pendingOrgCompany = unescapeVCard(orgParts[0])
+                    pendingOrgDept = orgParts.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { unescapeVCard(it) }
+                }
+                "TITLE" -> {
+                    if (pendingOrgCompany != null) {
+                        orgs.add(OrganizationEntry(pendingOrgCompany!!, title = unescapeVCard(decodeValue(propPart, propVal)), department = pendingOrgDept))
+                        pendingOrgCompany = null; pendingOrgDept = null
+                    }
+                }
+                "URL" -> websites.add(WebsiteEntry(propVal))
+                "BDAY" -> events.add(ContactEvent(CommonDataKinds.Event.TYPE_BIRTHDAY, null, propVal))
+                "ANNIVERSARY" -> events.add(ContactEvent(CommonDataKinds.Event.TYPE_ANNIVERSARY, null, propVal))
+                "X-HESTIA-EVENT" -> {
+                    val eventType = Regex("TYPE=(\\d+)").find(typeParams)?.groupValues?.get(1)?.toIntOrNull() ?: CommonDataKinds.Event.TYPE_OTHER
+                    events.add(ContactEvent(eventType, null, propVal))
+                }
+                "X-HESTIA-RELATION" -> relations.add(RelationEntry(unescapeVCard(propVal), parseRelationType(typeParams)))
+                "CATEGORIES" -> groups.addAll(propVal.split(",").map { unescapeVCard(it.trim()) }.filter { it.isNotBlank() })
+                "NOTE" -> notes = unescapeVCard(decodeValue(propPart, propVal)).replace("\\n", "\n")
+                "X-HESTIA-COMPANION-DATA" -> companionData = propVal
+                "X-HESTIA-FAVORITE" -> favorite = propVal.equals("true", ignoreCase = true)
+            }
+        }
+        return results
+    }
+
+    private fun unfoldLines(text: String): List<String> {
+        val result = mutableListOf<String>()
+        val sb = StringBuilder()
+        for (rawLine in text.lines()) {
+            if (rawLine.startsWith(" ") || rawLine.startsWith("\t")) {
+                sb.append(rawLine.substring(1))
+            } else {
+                if (sb.isNotEmpty()) result.add(sb.toString())
+                sb.clear()
+                sb.append(rawLine)
+            }
+        }
+        if (sb.isNotEmpty()) result.add(sb.toString())
+        return result
+    }
+
+    private fun decodeValue(propPart: String, value: String): String {
+        val upper = propPart.uppercase()
+        if ("ENCODING=QUOTED-PRINTABLE" in upper) {
+            return decodeQuotedPrintable(value, parseCharset(upper))
+        }
+        return value
+    }
+
+    private fun parseCharset(params: String): String {
+        val match = Regex("CHARSET=([^;:]+)").find(params)
+        return match?.groupValues?.get(1) ?: "UTF-8"
+    }
+
+    private fun decodeQuotedPrintable(input: String, charset: String): String {
+        val bytes = mutableListOf<Byte>()
+        var i = 0
+        val cleaned = input.replace("=\n", "").replace("=\r\n", "").replace("=\r", "")
+        while (i < cleaned.length) {
+            if (cleaned[i] == '=' && i + 2 < cleaned.length) {
+                val hex = cleaned.substring(i + 1, i + 3)
+                try {
+                    bytes.add(hex.toInt(16).toByte())
+                    i += 3
+                    continue
+                } catch (_: NumberFormatException) { }
+            }
+            bytes.add(cleaned[i].code.toByte())
+            i++
+        }
+        return try {
+            String(bytes.toByteArray(), java.nio.charset.Charset.forName(charset))
+        } catch (_: Exception) {
+            String(bytes.toByteArray(), Charsets.UTF_8)
+        }
+    }
+
+    fun unescapeVCard(s: String): String =
+        s.replace("\\;", ";").replace("\\,", ",").replace("\\\\", "\\")
+
+    private fun parsePhoneType(params: String): Int = when {
+        "CELL" in params || "MOBILE" in params -> CommonDataKinds.Phone.TYPE_MOBILE
+        "FAX" in params && "WORK" in params -> CommonDataKinds.Phone.TYPE_FAX_WORK
+        "FAX" in params && "HOME" in params -> CommonDataKinds.Phone.TYPE_FAX_HOME
+        "FAX" in params -> CommonDataKinds.Phone.TYPE_FAX_WORK
+        "PAGER" in params -> CommonDataKinds.Phone.TYPE_PAGER
+        "WORK" in params -> CommonDataKinds.Phone.TYPE_WORK
+        "HOME" in params -> CommonDataKinds.Phone.TYPE_HOME
+        "PREF" in params -> CommonDataKinds.Phone.TYPE_MAIN
+        else -> CommonDataKinds.Phone.TYPE_MOBILE
+    }
+
+    private fun parseEmailType(params: String): Int = when {
+        "WORK" in params -> CommonDataKinds.Email.TYPE_WORK
+        "HOME" in params -> CommonDataKinds.Email.TYPE_HOME
+        "CELL" in params -> CommonDataKinds.Email.TYPE_MOBILE
+        else -> CommonDataKinds.Email.TYPE_OTHER
+    }
+
+    private fun parseAddrType(params: String): Int = when {
+        "WORK" in params -> CommonDataKinds.StructuredPostal.TYPE_WORK
+        "HOME" in params -> CommonDataKinds.StructuredPostal.TYPE_HOME
+        else -> CommonDataKinds.StructuredPostal.TYPE_OTHER
+    }
+
+    private fun parseRelationType(params: String): Int = when {
+        "SPOUSE" in params -> CommonDataKinds.Relation.TYPE_SPOUSE
+        "CHILD" in params -> CommonDataKinds.Relation.TYPE_CHILD
+        "MOTHER" in params -> CommonDataKinds.Relation.TYPE_MOTHER
+        "FATHER" in params -> CommonDataKinds.Relation.TYPE_FATHER
+        "PARENT" in params -> CommonDataKinds.Relation.TYPE_PARENT
+        "BROTHER" in params -> CommonDataKinds.Relation.TYPE_BROTHER
+        "SISTER" in params -> CommonDataKinds.Relation.TYPE_SISTER
+        "FRIEND" in params -> CommonDataKinds.Relation.TYPE_FRIEND
+        "RELATIVE" in params -> CommonDataKinds.Relation.TYPE_RELATIVE
+        "MANAGER" in params -> CommonDataKinds.Relation.TYPE_MANAGER
+        "ASSISTANT" in params -> CommonDataKinds.Relation.TYPE_ASSISTANT
+        "PARTNER" in params -> CommonDataKinds.Relation.TYPE_PARTNER
+        "DOMESTIC-PARTNER" in params -> CommonDataKinds.Relation.TYPE_DOMESTIC_PARTNER
+        "REFERRED-BY" in params -> CommonDataKinds.Relation.TYPE_REFERRED_BY
+        else -> CommonDataKinds.Relation.TYPE_FRIEND
+    }
+
+    // ── vCard Export ─────────────────────────────────────────────────
 
     private fun phoneTypeToVCard(type: Int): String = when (type) {
         CommonDataKinds.Phone.TYPE_HOME -> "HOME"

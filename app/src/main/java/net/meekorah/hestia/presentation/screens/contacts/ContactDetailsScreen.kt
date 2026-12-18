@@ -90,6 +90,8 @@ import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactSelectionScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.QrShareScreenDestination
+import net.meekorah.hestia.util.QrCodeUtils
+import net.meekorah.hestia.util.VCardField
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import kotlinx.coroutines.launch
 import net.meekorah.hestia.domain.repository.ContactsRepository
@@ -315,13 +317,29 @@ fun ContactDetailsScreen(
         matchedCommunities.map { it.community.urlPrefix }.toSet()
     }
 
-    val shareContactText = stringResource(R.string.contact_share_text, displayName, displayPhone)
     val shareContact = {
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, shareContactText)
+        val fc = fullContact
+        if (fc != null) {
+            try {
+                val vCard = QrCodeUtils.generateVCard(fc, VCardField.entries.toSet())
+                val fileName = (fc.formattedDisplayName.replace(Regex("[^a-zA-Z0-9._-]"), "_")) + ".vcf"
+                val cacheDir = java.io.File(context.cacheDir, "shared_vcards")
+                cacheDir.mkdirs()
+                val vcfFile = java.io.File(cacheDir, fileName)
+                vcfFile.writeText(vCard)
+                val uri = androidx.core.content.FileProvider.getUriForFile(
+                    context, "${context.packageName}.fileprovider", vcfFile
+                )
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/x-vcard"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(intent, shareContactLabel))
+            } catch (e: Exception) {
+                Log.e("ContactDetails", "Error sharing contact", e)
+            }
         }
-        context.startActivity(Intent.createChooser(intent, shareContactLabel))
     }
 
     val onNumberActionClick = { action: (String) -> Unit, title: String ->

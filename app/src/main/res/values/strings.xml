@@ -345,6 +345,7 @@
     <string name="backup_settings_import_success">App settings restored successfully</string>
     <string name="backup_export_failed">Export failed: %1$s</string>
     <string name="backup_import_failed">Import failed: %1$s</string>
+    <string name="vcard_import_failed">Could not read contact data</string>
     <string name="backup_error_no_destination">Could not open backup destination</string>
     <string name="backup_error_no_folder">Choose a local backup folder first</string>
     <string name="backup_error_folder_unavailable">The selected backup folder is unavailable</string>

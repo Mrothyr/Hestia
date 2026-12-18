@@ -1,9 +1,12 @@
 package net.meekorah.hestia
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.util.Log
+import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,14 +27,18 @@ import com.ramcosta.composedestinations.generated.NavGraphs
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.ContactEditScreenDestination
 import com.ramcosta.composedestinations.generated.destinations.MainScreenDestination
+import net.meekorah.hestia.presentation.screens.contacts.ContactsViewModel
 import net.meekorah.hestia.presentation.theme.HestiaTheme
 import net.meekorah.hestia.util.PreferenceManager
+import net.meekorah.hestia.util.QrCodeUtils
 import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 val LocalIntentTrigger = compositionLocalOf { mutableIntStateOf(0) }
 
 open class MainActivity : FragmentActivity() {
     private val preferenceManager: PreferenceManager by inject()
+    private val contactsVM: ContactsViewModel by viewModel()
     protected var intentState by mutableStateOf<Intent?>(null)
     private var intentTrigger by mutableIntStateOf(0)
 
@@ -90,6 +97,26 @@ open class MainActivity : FragmentActivity() {
         val action = intent.action
 
         when {
+            // VIEW vCard file
+            action == Intent.ACTION_VIEW && data != null &&
+                    intent.type?.let { it == "text/vcard" || it == "text/x-vcard" } == true -> {
+                handleVCardIntent(intent, navController)
+            }
+
+            // SEND vCard (shared from other app like Binary Eye)
+            action == Intent.ACTION_SEND && intent.type?.let {
+                it == "text/vcard" || it == "text/x-vcard"
+            } == true -> {
+                handleVCardIntent(intent, navController)
+            }
+
+            // SEND plain text that might be vCard
+            action == Intent.ACTION_SEND && intent.type == "text/plain" &&
+                    intent.getStringExtra(Intent.EXTRA_TEXT)?.trimStart()
+                        ?.startsWith("BEGIN:VCARD", ignoreCase = true) == true -> {
+                handleVCardIntent(intent, navController)
+            }
+
             // VIEW contact by URI
             action == Intent.ACTION_VIEW && data != null &&
                     data.authority?.contains("contacts") == true -> {
@@ -152,6 +179,54 @@ open class MainActivity : FragmentActivity() {
                     Log.e("MainActivity", "Error navigating to main screen", e)
                 }
             }
+        }
+    }
+
+    private fun handleVCardIntent(
+        intent: Intent,
+        navController: androidx.navigation.NavController
+    ) {
+        try {
+            val vCardText = when {
+                intent.data != null -> {
+                    contentResolver.openInputStream(intent.data!!)?.bufferedReader()?.readText()
+                }
+                intent.hasExtra(Intent.EXTRA_TEXT) -> {
+                    intent.getStringExtra(Intent.EXTRA_TEXT)
+                }
+                intent.hasExtra(Intent.EXTRA_STREAM) -> {
+                    val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                    }
+                    uri?.let { contentResolver.openInputStream(it)?.bufferedReader()?.readText() }
+                }
+                else -> null
+            }
+
+            if (vCardText.isNullOrBlank()) {
+                Log.w("MainActivity", "Empty vCard data")
+                return
+            }
+
+            val contact = QrCodeUtils.parseVCard(vCardText)
+            if (contact == null) {
+                Log.w("MainActivity", "Failed to parse vCard")
+                Toast.makeText(this, getString(R.string.vcard_import_failed), Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            contactsVM.pendingImportContact = contact
+            navController.navigate(
+                ContactEditScreenDestination(contactId = null).route
+            ) {
+                launchSingleTop = true
+            }
+        } catch (e: Exception) {
+            Log.e("MainActivity", "Error handling vCard intent", e)
+            Toast.makeText(this, getString(R.string.vcard_import_failed), Toast.LENGTH_SHORT).show()
         }
     }
 }

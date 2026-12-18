@@ -43,6 +43,8 @@ class ContactsViewModel(
     private val companionManager: CompanionManager
 ) : ViewModel() {
 
+    var pendingImportContact: Contact? = null
+
     private val recentlyDeletedIds = Collections.synchronizedSet(mutableSetOf<String>())
     private var debounceJob: Job? = null
     private var isObserverRegistered = false

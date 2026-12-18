@@ -336,6 +336,7 @@
     <string name="backup_settings_import_success">App-Einstellungen erfolgreich wiederhergestellt</string>
     <string name="backup_export_failed">Export fehlgeschlagen: %1$s</string>
     <string name="backup_import_failed">Import fehlgeschlagen: %1$s</string>
+    <string name="vcard_import_failed">Kontaktdaten konnten nicht gelesen werden</string>
     <string name="backup_error_no_destination">Backup-Ziel konnte nicht geöffnet werden</string>
     <string name="backup_error_no_folder">Wähle zuerst einen lokalen Backup-Ordner</string>
     <string name="backup_error_folder_unavailable">Der gewählte Backup-Ordner ist nicht verfügbar</string>
