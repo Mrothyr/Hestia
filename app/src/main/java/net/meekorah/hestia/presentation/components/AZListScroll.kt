@@ -2,9 +2,16 @@ package net.meekorah.hestia.presentation.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -12,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,9 +31,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.meekorah.hestia.R
+import net.meekorah.hestia.data.shadow.ConnectorRegistry
 import net.meekorah.hestia.domain.model.Contact
 import net.meekorah.hestia.util.ContactUtils
 import net.meekorah.hestia.util.PreferenceManager
@@ -33,7 +44,9 @@ import net.meekorah.hestia.util.formatPhoneNumber
 import com.ramcosta.composedestinations.generated.destinations.ContactDetailsScreenDestination
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import net.meekorah.forma.FormaDesign
+import net.meekorah.forma.LocalCardRoundness
 import net.meekorah.forma.component.FormaAvatar
+import net.meekorah.forma.component.FormaCircleBadge
 import net.meekorah.forma.component.FormaListItem
 import net.meekorah.forma.component.FormaSurface
 import net.meekorah.forma.component.FormaText
@@ -41,15 +54,18 @@ import net.meekorah.forma.component.FormaDivider
 import net.meekorah.forma.component.FormaIcon
 import net.meekorah.forma.component.FormaGroupedCardContainer
 import net.meekorah.forma.component.FormaSectionHeader
+import net.meekorah.forma.shape.formaCornerDp
 import kotlinx.coroutines.launch
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-fun AZListScroll(
+fun ContactListView(
     contacts: List<Contact>,
     navigator: DestinationsNavigator,
     modifier: Modifier = Modifier,
+    viewMode: Int = 0,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState(),
+    gridState: LazyGridState = rememberLazyGridState(),
     selectedIds: Set<String> = emptySet(),
     onToggleSelection: (String) -> Unit = {},
     grouped: Map<Char, List<Contact>>? = null,
@@ -60,9 +76,108 @@ fun AZListScroll(
     val prefs = org.koin.compose.koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
 
+    val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
+
+    if (viewMode == 1) {
+        ContactGridContent(
+            contacts = contacts,
+            navigator = navigator,
+            gridState = gridState,
+            selectedIds = selectedIds,
+            onToggleSelection = onToggleSelection,
+            displayOrder = displayOrder,
+            header = header,
+            modifier = modifier
+        )
+    } else {
+        ContactListContent(
+            contacts = contacts,
+            navigator = navigator,
+            listState = listState,
+            selectedIds = selectedIds,
+            onToggleSelection = onToggleSelection,
+            grouped = grouped,
+            header = header,
+            showLargePhotos = showLargePhotos,
+            showAlphabetBar = showAlphabetBar,
+            displayOrder = displayOrder,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun ContactGridContent(
+    contacts: List<Contact>,
+    navigator: DestinationsNavigator,
+    gridState: LazyGridState,
+    selectedIds: Set<String>,
+    onToggleSelection: (String) -> Unit,
+    displayOrder: Int,
+    header: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier
+) {
+    LazyVerticalGrid(
+        state = gridState,
+        columns = GridCells.Adaptive(108.dp),
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 100.dp, top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (header != null) {
+            item(
+                key = "grid_header",
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
+                header()
+            }
+        }
+
+        items(
+            items = contacts,
+            key = { it.id }
+        ) { contact ->
+            ContactGridCard(
+                contact = contact,
+                displayOrder = displayOrder,
+                isSelected = selectedIds.contains(contact.id),
+                onClick = {
+                    if (selectedIds.isNotEmpty()) {
+                        onToggleSelection(contact.id)
+                    } else {
+                        navigator.navigate(
+                            ContactDetailsScreenDestination(contactId = contact.id)
+                        )
+                    }
+                },
+                onLongClick = { onToggleSelection(contact.id) }
+            )
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalFoundationApi::class)
+private fun ContactListContent(
+    contacts: List<Contact>,
+    navigator: DestinationsNavigator,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    selectedIds: Set<String>,
+    onToggleSelection: (String) -> Unit,
+    grouped: Map<Char, List<Contact>>?,
+    header: (@Composable () -> Unit)?,
+    showLargePhotos: Boolean,
+    showAlphabetBar: Boolean,
+    displayOrder: Int,
+    modifier: Modifier = Modifier
+) {
+    val prefs = org.koin.compose.koinInject<PreferenceManager>()
+    val settingsState by prefs.settingsChanged.collectAsState()
+
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val hapticScrollEnabled = prefs.getBoolean(PreferenceManager.KEY_HAPTIC_LIST_SCROLL, false)
-    val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
     val showSectionHeaders = remember(settingsState) { prefs.isShowContactSectionHeaders() }
 
@@ -315,6 +430,109 @@ fun AZListScroll(
                     )
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactGridCard(
+    contact: Contact,
+    displayOrder: Int,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val roundness = LocalCardRoundness.current
+    val cardShape = RoundedCornerShape(formaCornerDp(24, roundness))
+    val avatarShape = RoundedCornerShape(formaCornerDp(24, roundness))
+
+    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+    val baseColor = if (isSelected)
+        FormaDesign.colorScheme.secondaryContainer
+    else if (countryTint != null)
+        countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
+    else
+        FormaDesign.colorScheme.surfaceContainerLow
+
+    Card(
+        shape = cardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = baseColor
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Box {
+                FormaSurface(
+                    shape = avatarShape,
+                    color = FormaDesign.colorScheme.primaryContainer,
+                    modifier = Modifier.size(84.dp)
+                ) {
+                    FormaAvatar(
+                        name = contact.name,
+                        photoUri = contact.photoUri,
+                        textStyle = FormaDesign.typography.headlineSmall,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(avatarShape),
+                        shape = avatarShape
+                    )
+                }
+
+                if (isSelected) {
+                    FormaCircleBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd),
+                        size = 24.dp,
+                        color = FormaDesign.colorScheme.primary
+                    ) {
+                        FormaIcon(
+                            Icons.Default.Check,
+                            contentDescription = null,
+                            tint = FormaDesign.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                } else if (ConnectorRegistry.needsCompanion(contact.accountType)) {
+                    FormaCircleBadge(
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd),
+                        size = 18.dp,
+                        color = FormaDesign.colorScheme.tertiaryContainer
+                    ) {
+                        FormaIcon(
+                            Icons.Outlined.Shield,
+                            contentDescription = null,
+                            tint = FormaDesign.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(12.dp)
+                        )
+                    }
+                }
+            }
+
+            FormaText(
+                text = ContactUtils.formatContactName(contact, displayOrder),
+                style = FormaDesign.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 2,
+                minLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                color = FormaDesign.colorScheme.onSurface
+            )
         }
     }
 }

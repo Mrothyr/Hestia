@@ -34,6 +34,7 @@ class PreferenceManager(context: Context) {
     }
 
     val settingsChanged: StateFlow<Int> = _globalSettingsChanged.asStateFlow()
+    val viewTrackingVersion: StateFlow<Int> = _viewTrackingVersion.asStateFlow()
 
     private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key != KEY_LAST_SELECTED_TAB && key != KEY_SETTINGS_HISTORY) {
@@ -139,6 +140,7 @@ class PreferenceManager(context: Context) {
             .putLong("contact_last_viewed_$contactId", now)
             .putInt("contact_view_count_$contactId", getContactViewCount(contactId) + 1)
             .apply()
+        _viewTrackingVersion.value += 1
     }
 
     fun getContactLastViewed(contactId: String): Long =
@@ -607,6 +609,7 @@ class PreferenceManager(context: Context) {
 
     companion object {
         private val _globalSettingsChanged = MutableStateFlow(0)
+        private val _viewTrackingVersion = MutableStateFlow(0)
 
         // ── Navigation / history ────────────────────────────────────────
         const val KEY_LAST_SELECTED_TAB = "last_selected_bottom_tab"
