@@ -331,20 +331,8 @@ fun ContactScreenContent(
         onSelectionStateChange?.invoke(isSelecting, if (isSelecting) batchActionBar else null)
     }
 
-    LaunchedEffect(viewMode, duplicateGroups.size) {
+    LaunchedEffect(duplicateGroups.size) {
         onTopBarActionsChange {
-            FormaTonalIconButton(
-                onClick = {
-                    viewMode = (viewMode + 1) % 2
-                    prefs.setContactsViewMode(viewMode)
-                },
-                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
-                contentDescription = null,
-                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
-                iconSize = 18.dp,
-                modifier = Modifier.size(36.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
             FormaTonalIconButton(
                 onClick = { navigator.navigate(ContactManagementScreenDestination) },
                 icon = Icons.AutoMirrored.Outlined.MergeType,
@@ -501,6 +489,21 @@ fun ContactScreenContent(
                                 contentDescription = stringResource(
                                     if (sortAscending) R.string.sort_ascending else R.string.sort_descending
                                 ),
+                                containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
+                                iconSize = 18.dp,
+                                modifier = Modifier.size(36.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            FormaTonalIconButton(
+                                onClick = {
+                                    viewMode = (viewMode + 1) % 2
+                                    prefs.setContactsViewMode(viewMode)
+                                },
+                                icon = if (viewMode == 0) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
+                                contentDescription = if (viewMode == 0)
+                                    stringResource(R.string.contacts_view_grid)
+                                else
+                                    stringResource(R.string.contacts_view_list),
                                 containerColor = FormaDesign.colorScheme.surfaceContainerHigh,
                                 iconSize = 18.dp,
                                 modifier = Modifier.size(36.dp)
@@ -958,7 +961,8 @@ fun ContactContent(
                         onToggleSelection = onToggleSelection,
                         grouped = groupedContacts,
                         header = topCardHeader,
-                        showLargePhotos = false
+                        showLargePhotos = false,
+                        showAlphabetBar = sortMode == 0
                     )
                 }
             } else {

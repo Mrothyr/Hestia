@@ -54,7 +54,8 @@ fun AZListScroll(
     onToggleSelection: (String) -> Unit = {},
     grouped: Map<Char, List<Contact>>? = null,
     header: (@Composable () -> Unit)? = null,
-    showLargePhotos: Boolean = false
+    showLargePhotos: Boolean = false,
+    showAlphabetBar: Boolean = true
 ) {
     val prefs = org.koin.compose.koinInject<PreferenceManager>()
     val settingsState by prefs.settingsChanged.collectAsState()
@@ -65,7 +66,8 @@ fun AZListScroll(
 
     val showSectionHeaders = remember(settingsState) { prefs.isShowContactSectionHeaders() }
 
-    val finalGrouped = remember(contacts, grouped) {
+    val finalGrouped = remember(contacts, grouped, showAlphabetBar) {
+        if (!showAlphabetBar) return@remember linkedMapOf('\u0000' to contacts)
         if (grouped != null) return@remember grouped
 
         val mainGroups = contacts.groupBy {
@@ -133,7 +135,7 @@ fun AZListScroll(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = if (showCards) 28.dp else 16.dp, top = 4.dp, bottom = 100.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = if (showCards && showAlphabetBar) 28.dp else 16.dp, top = 4.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(if (showCards) 0.dp else 8.dp)
         ) {
             if (header != null) {
@@ -143,7 +145,7 @@ fun AZListScroll(
             }
 
             finalGrouped.entries.forEachIndexed { groupIndex, (initial, contactsForChar) ->
-                if (showSectionHeaders) {
+                if (showSectionHeaders && showAlphabetBar) {
                     item(key = "header_$initial", contentType = "header") {
                         FormaSectionHeader(
                         title = initial.toString(),
@@ -278,7 +280,7 @@ fun AZListScroll(
             }
         }
 
-        AlphabetSideBar(
+        if (showAlphabetBar) AlphabetSideBar(
             alphabet = alphabetIndices.keys.toList(),
             selectedChar = draggingChar ?: scrollingChar,
             modifier = Modifier
@@ -297,7 +299,7 @@ fun AZListScroll(
             onDragEnd = { draggingChar = null }
         )
 
-        if (draggingChar != null) {
+        if (showAlphabetBar && draggingChar != null) {
             FormaSurface(
                 modifier = Modifier
                     .size(100.dp)
