@@ -1,29 +1,21 @@
 package net.meekorah.hestia.domain.label
 
 import net.meekorah.hestia.domain.model.Contact
+import net.meekorah.hestia.util.SocialUtils
 
 class MessengerLabelProvider : SyntheticLabelProvider {
 
     override val source = LabelSource.MESSENGER
 
-    private val accountTypeToMessenger = mapOf(
-        "whatsapp" to "WhatsApp",
-        "telegram" to "Telegram",
-        "securesms" to "Signal",
-        "signal" to "Signal",
-        "viber" to "Viber",
-        "skype" to "Skype"
-    )
-
     override fun computeLabels(contact: Contact, context: ProviderContext): List<SyntheticLabel> {
         val linkedTypes = contact.linkedAccounts.mapNotNull { it.type?.lowercase() }
         if (linkedTypes.isEmpty()) return emptyList()
 
-        val detected = linkedMapOf<String, String>() // id -> displayName
+        val detected = linkedMapOf<String, String>()
         for (accountType in linkedTypes) {
-            for ((substring, displayName) in accountTypeToMessenger) {
+            for ((substring, socialId) in SocialUtils.ACCOUNT_TYPE_TO_SOCIAL_ID) {
                 if (substring in accountType) {
-                    detected.putIfAbsent(displayName.lowercase(), displayName)
+                    detected.putIfAbsent(socialId, SocialUtils.socialIdToDisplayName(socialId))
                 }
             }
         }

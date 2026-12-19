@@ -20,7 +20,7 @@ data class SocialAppInfo(
 
 object SocialUtils {
 
-    private val ACCOUNT_TYPE_TO_SOCIAL_ID = mapOf(
+    internal val ACCOUNT_TYPE_TO_SOCIAL_ID = mapOf(
         "whatsapp" to "whatsapp",
         "telegram" to "telegram",
         "securesms" to "signal",
@@ -28,6 +28,9 @@ object SocialUtils {
         "viber" to "viber",
         "skype" to "skype",
     )
+
+    fun socialIdToDisplayName(socialId: String): String =
+        SOCIAL_APP_DEFS.firstOrNull { it.id == socialId }?.fallbackName ?: socialId.replaceFirstChar { it.uppercase() }
 
     private val APPS_WITHOUT_SYNC_ADAPTER = setOf("wechat", "line", "meet", "truecaller")
 
