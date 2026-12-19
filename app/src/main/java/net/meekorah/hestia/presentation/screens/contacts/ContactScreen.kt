@@ -231,7 +231,22 @@ fun ContactScreenContent(
         map as Map<String, LabelSource>
     }
 
-    val tagFilteredContacts = remember(persistentFiltered, selectedTagIds, contactLabelsMap, sourceFilterModes, tagSourceMap) {
+    val tagAliases = remember(contactLabelsMap) {
+        val nameToIds = mutableMapOf<String, MutableSet<String>>()
+        contactLabelsMap.values.forEach { labels ->
+            labels.forEach { label ->
+                val key = label.displayName.lowercase().replace(Regex("[^a-z0-9]"), "")
+                nameToIds.getOrPut(key) { mutableSetOf() }.add(label.id)
+            }
+        }
+        val aliases = mutableMapOf<String, Set<String>>()
+        nameToIds.values.forEach { ids ->
+            if (ids.size > 1) ids.forEach { id -> aliases[id] = ids }
+        }
+        aliases as Map<String, Set<String>>
+    }
+
+    val tagFilteredContacts = remember(persistentFiltered, selectedTagIds, contactLabelsMap, sourceFilterModes, tagSourceMap, tagAliases) {
         if (selectedTagIds.isEmpty()) persistentFiltered
         else {
             val tagsBySource = selectedTagIds.groupBy { tagSourceMap[it] ?: LabelSource.GROUP }
@@ -240,8 +255,14 @@ fun ContactScreenContent(
                 tagsBySource.all { (source, tagIds) ->
                     val mode = sourceFilterModes[source] ?: SourceFilterMode.OR
                     when (mode) {
-                        SourceFilterMode.AND -> tagIds.all { it in labelIds }
-                        SourceFilterMode.OR, SourceFilterMode.EXCLUSIVE -> tagIds.any { it in labelIds }
+                        SourceFilterMode.AND -> tagIds.all { tagId ->
+                            val ids = tagAliases[tagId] ?: setOf(tagId)
+                            ids.any { it in labelIds }
+                        }
+                        SourceFilterMode.OR, SourceFilterMode.EXCLUSIVE -> tagIds.any { tagId ->
+                            val ids = tagAliases[tagId] ?: setOf(tagId)
+                            ids.any { it in labelIds }
+                        }
                         SourceFilterMode.OFF -> true
                     }
                 }
@@ -267,37 +288,61 @@ fun ContactScreenContent(
             .toSet()
     }
 
-    val contactTags = remember(queryFiltered, providerCtx, selectedTagIds, tagOverrides, sourceFilterModes, selectedSourcesWithExclusive) {
+    val contactTags = remember(queryFiltered, providerCtx, selectedTagIds, tagOverrides, sourceFilterModes, selectedSourcesWithExclusive, tagAliases) {
         data class TagInfo(val displayName: String, val source: LabelSource, var count: Int)
+        val normalizedKey = { name: String -> name.lowercase().replace(Regex("[^a-z0-9]"), "") }
         val tagCounts = mutableMapOf<String, TagInfo>()
         queryFiltered.forEach { contact ->
-            labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
+            val labels = labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides)
+            val seen = mutableSetOf<String>()
+            labels.forEach { label ->
+                val key = normalizedKey(label.displayName)
+                if (key in seen) return@forEach
+                seen.add(key)
                 val existing = tagCounts[label.id]
                 if (existing != null) existing.count++
                 else tagCounts[label.id] = TagInfo(label.displayName, label.source, 1)
             }
         }
-        tagCounts.entries
-            .map { (id, info) -> ContactTag(id, info.displayName, info.count, info.source) }
-            .filter { tag ->
-                tag.id !in selectedTagIds &&
+        val merged = mutableMapOf<String, Triple<String, TagInfo, MutableSet<String>>>()
+        tagCounts.entries.forEach { (id, info) ->
+            val key = normalizedKey(info.displayName)
+            val existing = merged[key]
+            if (existing != null) {
+                existing.second.count += info.count
+                existing.third.add(id)
+            } else {
+                merged[key] = Triple(id, TagInfo(info.displayName, info.source, info.count), mutableSetOf(id))
+            }
+        }
+        merged.values
+            .map { (id, info, ids) -> ContactTag(id, info.displayName, info.count, info.source) to ids }
+            .filter { (tag, ids) ->
+                ids.none { it in selectedTagIds } &&
+                (tagAliases[tag.id] ?: setOf(tag.id)).none { it in selectedTagIds } &&
                 tag.count >= 2 &&
                 sourceFilterModes[tag.source] != SourceFilterMode.OFF &&
                 tag.source !in selectedSourcesWithExclusive
             }
+            .map { it.first }
             .sortedByDescending { it.count }
     }
 
-    val selectedTags = remember(contacts, selectedTagIds, providerCtx, tagOverrides, tagSourceMap) {
+    val selectedTags = remember(contacts, selectedTagIds, providerCtx, tagOverrides, tagSourceMap, tagAliases) {
         if (selectedTagIds.isEmpty()) emptyList()
         else {
+            val expandedIds = selectedTagIds.flatMap { tagAliases[it] ?: setOf(it) }.toSet()
             val tagInfo = mutableMapOf<String, Pair<String, LabelSource>>()
             contacts.forEach { contact ->
                 labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
-                    if (label.id in selectedTagIds) tagInfo.putIfAbsent(label.id, label.displayName to label.source)
+                    if (label.id in expandedIds) tagInfo.putIfAbsent(label.id, label.displayName to label.source)
                 }
             }
-            selectedTagIds.mapNotNull { id -> tagInfo[id]?.let { (name, source) -> ContactTag(id, name, 0, source) } }
+            selectedTagIds.mapNotNull { id ->
+                tagInfo[id]?.let { (name, source) -> ContactTag(id, name, 0, source) }
+                    ?: (tagAliases[id] ?: emptySet()).firstNotNullOfOrNull { tagInfo[it] }
+                        ?.let { (name, source) -> ContactTag(id, name, 0, source) }
+            }
         }
     }
 
