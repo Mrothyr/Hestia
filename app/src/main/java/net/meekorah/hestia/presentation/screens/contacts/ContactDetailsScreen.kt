@@ -317,7 +317,11 @@ fun ContactDetailsScreen(
             for (raw in fc.phoneNumbers) {
                 val normalized = normalizeToE164(raw, context, country)
                 if (normalized != raw && normalized.startsWith("+")) {
-                    put(raw, normalized)
+                    val rawDigits = raw.filter { it.isDigit() }
+                    val normDigits = normalized.filter { it.isDigit() }
+                    if (rawDigits != normDigits) {
+                        put(raw, normalized)
+                    }
                 }
             }
         }
