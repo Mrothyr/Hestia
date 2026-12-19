@@ -220,6 +220,12 @@ fun ContactDetailsScreen(
     var favoriteNumber by remember { mutableStateOf<String?>(null) }
     var favoriteEmail by remember { mutableStateOf<String?>(null) }
     var addToContactNumber by remember { mutableStateOf<String?>(null) }
+    val resolvePreferredNumber = {
+        val validNumbers = fullContact?.phoneNumbers?.filter { it.isNotBlank() } ?: emptyList()
+        val defaultNum = favoriteNumber
+        val matchingDefault = if (defaultNum != null) validNumbers.find { areNumbersEqual(it, defaultNum) } else null
+        matchingDefault ?: validNumbers.firstOrNull() ?: displayPhone
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val contactsVM: ContactsViewModel = koinActivityViewModel()
 
@@ -743,12 +749,7 @@ fun ContactDetailsScreen(
                                 iconSize = 22.dp,
                                 labelMaxLines = if (fullContact == null) 2 else 1,
                                 onClick = {
-                                    val num = if (fullContact == null) displayPhone else {
-                                        val validNumbers = fullContact?.phoneNumbers?.filter { it.isNotBlank() } ?: emptyList()
-                                        val defaultNum = favoriteNumber
-                                        val matchingDefault = if (defaultNum != null) validNumbers.find { areNumbersEqual(it, defaultNum) } else null
-                                        matchingDefault ?: validNumbers.firstOrNull() ?: displayPhone
-                                    }
+                                    val num = if (fullContact == null) displayPhone else resolvePreferredNumber()
                                     val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(num)}"))
                                     context.startActivity(intent)
                                 },
@@ -762,12 +763,7 @@ fun ContactDetailsScreen(
                                 iconSize = 22.dp,
                                 labelMaxLines = if (fullContact == null) 2 else 1,
                                 onClick = {
-                                    val num = if (fullContact == null) displayPhone else {
-                                        val validNumbers = fullContact?.phoneNumbers?.filter { it.isNotBlank() } ?: emptyList()
-                                        val defaultNum = favoriteNumber
-                                        val matchingDefault = if (defaultNum != null) validNumbers.find { areNumbersEqual(it, defaultNum) } else null
-                                        matchingDefault ?: validNumbers.firstOrNull() ?: displayPhone
-                                    }
+                                    val num = if (fullContact == null) displayPhone else resolvePreferredNumber()
                                     val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(num)}"))
                                     context.startActivity(intent)
                                 },
@@ -814,12 +810,7 @@ fun ContactDetailsScreen(
                                     size = 52.dp,
                                     iconSize = 22.dp,
                                     onClick = {
-                                        val num = run {
-                                            val validNumbers = fullContact?.phoneNumbers?.filter { it.isNotBlank() } ?: emptyList()
-                                            val defaultNum = favoriteNumber
-                                            val matchingDefault = if (defaultNum != null) validNumbers.find { areNumbersEqual(it, defaultNum) } else null
-                                            matchingDefault ?: validNumbers.firstOrNull() ?: displayPhone
-                                        }
+                                        val num = resolvePreferredNumber()
                                         val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(num)}"))
                                         context.startActivity(intent)
                                     },
