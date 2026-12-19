@@ -303,10 +303,20 @@ private fun ContactListContent(
 
                     val primaryPhone = contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
 
+                    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+
+                    val itemContainerColor = if (isSelected)
+                        FormaDesign.colorScheme.secondaryContainer
+                    else if (countryTint != null)
+                        countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
+                    else
+                        Color.Unspecified
+
                     val listItem: @Composable () -> Unit = {
                         FormaListItem(
                             headline = displayName,
                             supporting = primaryPhone,
+                            containerColor = itemContainerColor,
                             leadingContent = {
                                 if (isSelected) {
                                     FormaSurface(
@@ -347,39 +357,22 @@ private fun ContactListContent(
                         )
                     }
 
-                    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
-
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(if (showCards) Modifier.padding(horizontal = 16.dp) else Modifier)
                     ) {
                         if (showCards) {
-                            val containerColor = if (isSelected)
-                                FormaDesign.colorScheme.secondaryContainer
-                            else if (countryTint != null)
-                                countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
-                            else
-                                FormaDesign.colorScheme.surfaceContainerLow
                             FormaGroupedCardContainer(
                                 index = itemIndex,
                                 total = itemTotal,
-                                containerColor = containerColor
+                                containerColor = if (itemContainerColor != Color.Unspecified) itemContainerColor
+                                    else FormaDesign.colorScheme.surfaceContainerLow
                             ) {
                                 listItem()
                             }
                         } else {
-                            if (isSelected) {
-                                Box(Modifier.background(FormaDesign.colorScheme.secondaryContainer)) {
-                                    listItem()
-                                }
-                            } else if (countryTint != null) {
-                                Box(Modifier.background(countryTint)) {
-                                    listItem()
-                                }
-                            } else {
-                                listItem()
-                            }
+                            listItem()
 
                             val showDivider = if (showSectionHeaders) {
                                 index < contactsForChar.size - 1
