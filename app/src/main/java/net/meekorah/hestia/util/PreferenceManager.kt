@@ -722,7 +722,7 @@ class PreferenceManager(context: Context) {
             KEY_ROUND_AVATARS to false,
             KEY_SHOW_DIVIDERS to true,
             KEY_CONTACTS_TRASH_ENABLED to true,
-            KEY_HAPTIC_LIST_SCROLL to false,
+            KEY_HAPTIC_LIST_SCROLL to true,
             KEY_PREDICTIVE_BACK_ENABLED to true,
             KEY_SHOW_CARDS to true,
             KEY_SHOW_CONTACT_SECTION_HEADERS to true,

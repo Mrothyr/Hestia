@@ -1025,7 +1025,6 @@
 
     <!-- Contacts view mode -->
     <string name="contacts_view_list">Listenansicht</string>
-    <string name="contacts_view_photo_list">Foto-Listenansicht</string>
     <string name="contacts_view_grid">Rasteransicht</string>
 
     <string name="sort_contacts">Kontakte sortieren</string>

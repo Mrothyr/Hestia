@@ -1054,7 +1054,6 @@ Accompanist (runtime permissions) \u2014 Apache 2.0</string>
 
     <!-- Contacts view mode -->
     <string name="contacts_view_list">List view</string>
-    <string name="contacts_view_photo_list">Photo list view</string>
     <string name="contacts_view_grid">Grid view</string>
 
     <string name="sort_contacts">Sort contacts</string>
