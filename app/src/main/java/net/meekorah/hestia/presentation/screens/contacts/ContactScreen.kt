@@ -609,10 +609,9 @@ fun ContactScreenContent(
                     }
                 },
                 query = query,
+                tagFilteredContacts = tagFilteredContacts,
                 selectedTagIds = selectedTagIds,
-                contactLabelsMap = contactLabelsMap,
-                sourceFilterModes = sourceFilterModes,
-                tagSourceMap = tagSourceMap,
+                persistentFilterActive = persistentIncludeIds.isNotEmpty() || persistentExcludeIds.isNotEmpty(),
                 bypassFilters = bypassFilters,
                 sortMode = sortMode,
                 sortAscending = sortAscending
@@ -776,10 +775,9 @@ fun ContactContent(
     selectedIds: Set<String>,
     onToggleSelection: (String) -> Unit,
     query: String = "",
+    tagFilteredContacts: List<Contact>,
     selectedTagIds: Set<String> = emptySet(),
-    contactLabelsMap: Map<String, List<SyntheticLabel>> = emptyMap(),
-    sourceFilterModes: Map<LabelSource, SourceFilterMode> = emptyMap(),
-    tagSourceMap: Map<String, LabelSource> = emptyMap(),
+    persistentFilterActive: Boolean = false,
     bypassFilters: Boolean = false,
     sortMode: Int = 0,
     sortAscending: Boolean = true
@@ -791,9 +789,6 @@ fun ContactContent(
     val isContactCardEnabled = remember(settingsState) { prefs.isContactManagementCardEnabled() }
 
     val isLoading by contactsVM.isLoading.collectAsState()
-    val unfilteredContactsForContent by contactsVM.unfilteredContacts.collectAsState()
-    val filteredContactsForContent by contactsVM.filteredContacts.collectAsState()
-    val allVmContacts = if (bypassFilters) unfilteredContactsForContent else filteredContactsForContent
     val filteredGroupedContacts by contactsVM.groupedContacts.collectAsState()
     val unfilteredGroupedContacts by contactsVM.unfilteredGroupedContacts.collectAsState()
     val allGroupedContacts = if (bypassFilters) unfilteredGroupedContacts else filteredGroupedContacts
@@ -801,42 +796,9 @@ fun ContactContent(
 
     val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
 
-    // Apply persistent tag filter inside ContactContent too
-    val persistentIncludeIdsCC = remember(settingsState) { prefs.getPersistentTagIncludeIds() }
-    val persistentExcludeIdsCC = remember(settingsState) { prefs.getPersistentTagExcludeIds() }
-
-    val persistentFilteredCC = remember(allVmContacts, persistentIncludeIdsCC, persistentExcludeIdsCC, contactLabelsMap, bypassFilters) {
-        if (bypassFilters || (persistentIncludeIdsCC.isEmpty() && persistentExcludeIdsCC.isEmpty())) allVmContacts
-        else allVmContacts.filter { contact ->
-            val labels = contactLabelsMap[contact.id] ?: emptyList()
-            val labelIds = labels.map { it.id }.toSet()
-            val includeOk = persistentIncludeIdsCC.isEmpty() || persistentIncludeIdsCC.any { it in labelIds }
-            val excludeOk = persistentExcludeIdsCC.isEmpty() || persistentExcludeIdsCC.none { it in labelIds }
-            includeOk && excludeOk
-        }
-    }
-
-    val tagFiltered = remember(persistentFilteredCC, selectedTagIds, contactLabelsMap, sourceFilterModes, tagSourceMap) {
-        if (selectedTagIds.isEmpty()) persistentFilteredCC
-        else {
-            val tagsBySource = selectedTagIds.groupBy { tagSourceMap[it] ?: LabelSource.GROUP }
-            persistentFilteredCC.filter { contact ->
-                val labelIds = (contactLabelsMap[contact.id] ?: emptyList()).map { it.id }.toSet()
-                tagsBySource.all { (source, tagIds) ->
-                    val mode = sourceFilterModes[source] ?: SourceFilterMode.OR
-                    when (mode) {
-                        SourceFilterMode.AND -> tagIds.all { it in labelIds }
-                        SourceFilterMode.OR, SourceFilterMode.EXCLUSIVE -> tagIds.any { it in labelIds }
-                        SourceFilterMode.OFF -> true
-                    }
-                }
-            }
-        }
-    }
-
-    val queryFiltered = remember(tagFiltered, query, displayOrder) {
-        if (query.isBlank()) tagFiltered
-        else tagFiltered.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    val queryFiltered = remember(tagFilteredContacts, query, displayOrder) {
+        if (query.isBlank()) tagFilteredContacts
+        else tagFilteredContacts.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
     }
 
     val viewTrackingVersion by ContactPrefsManager.viewTrackingVersion.collectAsState()
@@ -862,7 +824,6 @@ fun ContactContent(
             }
         }
     }
-    val persistentFilterActive = persistentIncludeIdsCC.isNotEmpty() || persistentExcludeIdsCC.isNotEmpty()
     val groupedContacts = remember(contacts, allGroupedContacts, query, selectedTagIds, persistentFilterActive, sortMode, sortAscending) {
         if (sortMode != 0) return@remember null
         val base = when {
@@ -888,7 +849,7 @@ fun ContactContent(
     var showMergeAllDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(isGranted) {
-        if (isGranted && allVmContacts.isEmpty()) {
+        if (isGranted && tagFilteredContacts.isEmpty()) {
             contactsVM.fetchContacts()
         }
     }
