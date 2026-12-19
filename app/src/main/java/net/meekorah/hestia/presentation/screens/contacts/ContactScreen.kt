@@ -249,8 +249,15 @@ fun ContactScreenContent(
         }
     }
 
-    LaunchedEffect(tagFilteredContacts.size) {
-        onDisplayedCountChange?.invoke(tagFilteredContacts.size)
+    val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
+
+    val queryFiltered = remember(tagFilteredContacts, query, displayOrder) {
+        if (query.isBlank()) tagFilteredContacts
+        else tagFilteredContacts.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
+    }
+
+    LaunchedEffect(queryFiltered.size) {
+        onDisplayedCountChange?.invoke(queryFiltered.size)
     }
 
     val selectedSourcesWithExclusive = remember(selectedTagIds, tagSourceMap, sourceFilterModes) {
@@ -260,10 +267,10 @@ fun ContactScreenContent(
             .toSet()
     }
 
-    val contactTags = remember(tagFilteredContacts, providerCtx, selectedTagIds, tagOverrides, sourceFilterModes, selectedSourcesWithExclusive) {
+    val contactTags = remember(queryFiltered, providerCtx, selectedTagIds, tagOverrides, sourceFilterModes, selectedSourcesWithExclusive) {
         data class TagInfo(val displayName: String, val source: LabelSource, var count: Int)
         val tagCounts = mutableMapOf<String, TagInfo>()
-        tagFilteredContacts.forEach { contact ->
+        queryFiltered.forEach { contact ->
             labelEngine.computeLabelsForContact(contact, providerCtx, tagOverrides).forEach { label ->
                 val existing = tagCounts[label.id]
                 if (existing != null) existing.count++
@@ -609,7 +616,7 @@ fun ContactScreenContent(
                     }
                 },
                 query = query,
-                tagFilteredContacts = tagFilteredContacts,
+                tagFilteredContacts = queryFiltered,
                 selectedTagIds = selectedTagIds,
                 persistentFilterActive = persistentIncludeIds.isNotEmpty() || persistentExcludeIds.isNotEmpty(),
                 bypassFilters = bypassFilters,
@@ -794,33 +801,26 @@ fun ContactContent(
     val allGroupedContacts = if (bypassFilters) unfilteredGroupedContacts else filteredGroupedContacts
     val duplicateGroups by contactsVM.duplicateGroups.collectAsState()
 
-    val displayOrder = remember(settingsState) { prefs.getInt(PreferenceManager.KEY_CONTACT_DISPLAY_ORDER, 0) }
-
-    val queryFiltered = remember(tagFilteredContacts, query, displayOrder) {
-        if (query.isBlank()) tagFilteredContacts
-        else tagFilteredContacts.filter { ContactUtils.matchesContact(it, query, displayOrder = displayOrder) }
-    }
-
     val viewTrackingVersion by ContactPrefsManager.viewTrackingVersion.collectAsState()
 
-    val contacts by produceState(queryFiltered, queryFiltered, sortMode, sortAscending, viewTrackingVersion) {
+    val contacts by produceState(tagFilteredContacts, tagFilteredContacts, sortMode, sortAscending, viewTrackingVersion) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             when (sortMode) {
                 1 -> {
-                    val sorted = queryFiltered.sortedByDescending { it.id.toLongOrNull() ?: 0L }
+                    val sorted = tagFilteredContacts.sortedByDescending { it.id.toLongOrNull() ?: 0L }
                     if (sortAscending) sorted.reversed() else sorted
                 }
                 2 -> {
                     val viewData = contactPrefs.loadAllViewData()
-                    val sorted = queryFiltered.sortedByDescending { viewData[it.id]?.lastViewed ?: 0L }
+                    val sorted = tagFilteredContacts.sortedByDescending { viewData[it.id]?.lastViewed ?: 0L }
                     if (sortAscending) sorted.reversed() else sorted
                 }
                 3 -> {
                     val viewData = contactPrefs.loadAllViewData()
-                    val sorted = queryFiltered.sortedByDescending { viewData[it.id]?.viewCount ?: 0 }
+                    val sorted = tagFilteredContacts.sortedByDescending { viewData[it.id]?.viewCount ?: 0 }
                     if (sortAscending) sorted.reversed() else sorted
                 }
-                else -> if (sortAscending) queryFiltered else queryFiltered.reversed()
+                else -> if (sortAscending) tagFilteredContacts else tagFilteredContacts.reversed()
             }
         }
     }
