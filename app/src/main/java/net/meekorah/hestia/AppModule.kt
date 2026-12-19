@@ -19,6 +19,7 @@ import net.meekorah.hestia.data.shadow.CompanionManager
 import net.meekorah.hestia.data.shadow.ContactPrefsManager
 import net.meekorah.hestia.data.shadow.ShadowAccountManager
 import net.meekorah.hestia.data.shadow.ShadowContactsManager
+import net.meekorah.hestia.data.shadow.ShadowMetadataHelper
 import net.meekorah.hestia.data.shadow.TrashMigrationHelper
 import net.meekorah.hestia.util.PreferenceManager
 import org.koin.android.ext.koin.androidContext
@@ -28,8 +29,9 @@ import org.koin.dsl.module
 val appModule = module {
     single { ShadowAccountManager(androidContext()) }
     single { ShadowContactsManager(androidContext(), get()) }
-    single { CompanionManager(androidContext(), get(), get<ShadowContactsManager>()) }
-    single { ContactPrefsManager(androidContext(), get(), get<ShadowContactsManager>()) }
+    single { ShadowMetadataHelper(androidContext()) }
+    single { CompanionManager(androidContext(), get(), get<ShadowContactsManager>(), get()) }
+    single { ContactPrefsManager(androidContext(), get(), get<ShadowContactsManager>(), get()) }
     single { TrashMigrationHelper(androidContext(), get()) }
 
     single { ContactsRepository(androidContext(), get<ShadowContactsManager>(), get<CompanionManager>(), get<ContactPrefsManager>(), get<PreferenceManager>()) }
