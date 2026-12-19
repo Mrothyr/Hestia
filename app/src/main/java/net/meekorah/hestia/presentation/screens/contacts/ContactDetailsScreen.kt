@@ -309,6 +309,21 @@ fun ContactDetailsScreen(
 
     val settingsState by prefs.settingsChanged.collectAsState()
 
+    val normalizedMap = remember(fullContact, settingsState) {
+        if (!phoneNormalizationEnabled) return@remember emptyMap()
+        val fc = fullContact ?: return@remember emptyMap()
+        val country = countryForContact(fc)
+        buildMap {
+            for (raw in fc.phoneNumbers) {
+                val normalized = normalizeToE164(raw, context, country)
+                if (normalized != raw && normalized.startsWith("+")) {
+                    put(raw, normalized)
+                }
+            }
+        }
+    }
+    val hasNormalizedNumbers = normalizedMap.isNotEmpty()
+
     val installedSocialApps = remember(context) { SocialUtils.getInstalledSocialApps(context) }
     val socialAppsDisplayMode = remember(settingsState) { prefs.getSocialAppsDisplayMode() }
     val availableSocialApps = remember(fullContact, installedSocialApps, socialAppsDisplayMode) {
@@ -581,6 +596,24 @@ fun ContactDetailsScreen(
                 actions = {
                     if (fullContact != null) {
                         val fc = fullContact!!
+                        if (hasNormalizedNumbers) {
+                            val saveNormalizedLabel = stringResource(R.string.contact_save_normalized)
+                            val savedLabel = stringResource(R.string.contact_normalized_saved)
+                            FormaTopBarIconButton(
+                                onClick = {
+                                    scope.launch {
+                                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                            contactsRepo.saveNormalizedNumbers(fc.id, normalizedMap)
+                                        }
+                                        val updated = loadContact()
+                                        if (updated != null) fullContact = updated
+                                        snackbarHostState.showSnackbar(savedLabel)
+                                    }
+                                },
+                                icon = Icons.Default.Save,
+                                contentDescription = saveNormalizedLabel
+                            )
+                        }
                         FormaTopBarIconButton(
                             onClick = { shareContact() },
                             icon = Icons.Default.Share,
@@ -863,11 +896,16 @@ fun ContactDetailsScreen(
                                         ContactTypeLabels.phoneTypeLabel(context, phoneEntry.type, phoneEntry.label)
                                     val isRecent = lastUsed != null && areNumbersEqual(lastUsed, number)
                                     val isFav = areNumbersEqual(favoriteNumber, number)
+                                    val isNormalized = normalizedMap.containsKey(number)
 
                                     item {
                                         var showMenu by remember { mutableStateOf(false) }
 
-                                        Box {
+                                        Box(
+                                            modifier = if (isNormalized)
+                                                Modifier.background(FormaDesign.colorScheme.tertiaryContainer.copy(alpha = 0.3f))
+                                            else Modifier
+                                        ) {
                                             FormaListItem(
                                                 headline = formatPhoneNumber(number),
                                                 supporting = buildString {
@@ -877,6 +915,7 @@ fun ContactDetailsScreen(
                                                 },
                                                 leadingIcon = Icons.Default.Phone,
                                                 trailingIcon = if (isFav) Icons.Default.CheckCircle else if (isRecent) Icons.Default.History else null,
+                                                containerColor = if (isNormalized) Color.Transparent else Color.Unspecified,
                                                 isCompact = true,
                                                 onClick = {
                                                     val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(number)}"))

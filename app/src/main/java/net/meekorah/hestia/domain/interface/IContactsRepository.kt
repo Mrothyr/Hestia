@@ -19,6 +19,7 @@ interface IContactsRepository {
     fun mergeContacts(targetContactId: String, sourceContactIds: List<String>)
     fun setCustomRingtone(contactId: String, ringtoneUri: String?)
     fun formatAllPhoneNumbers(onProgress: ((current: Int, total: Int) -> Unit)? = null)
+    fun saveNormalizedNumbers(contactId: String, oldToNew: Map<String, String>)
 
     fun getTrashedContacts(): List<ShadowContact>
     fun trashContact(contact: Contact): Boolean

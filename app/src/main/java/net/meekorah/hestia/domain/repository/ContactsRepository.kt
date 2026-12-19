@@ -2340,6 +2340,28 @@ class ContactsRepository(
         }
     }
 
+    override fun saveNormalizedNumbers(contactId: String, oldToNew: Map<String, String>) {
+        if (oldToNew.isEmpty()) return
+        val resolvedId = if (contactId.toLongOrNull() != null) contactId else (resolveLookupKey(contactId) ?: contactId)
+        val ops = ArrayList<ContentProviderOperation>()
+        for ((oldNum, newNum) in oldToNew) {
+            ops.add(
+                ContentProviderOperation.newUpdate(ContactsContract.Data.CONTENT_URI)
+                    .withSelection(
+                        "${ContactsContract.Data.CONTACT_ID}=? AND ${ContactsContract.Data.MIMETYPE}=? AND ${ContactsContract.CommonDataKinds.Phone.NUMBER}=?",
+                        arrayOf(resolvedId, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE, oldNum)
+                    )
+                    .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, newNum)
+                    .build()
+            )
+        }
+        try {
+            contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+        } catch (e: Exception) {
+            Log.e("ContactsRepository", "Error saving normalized numbers: ${e.message}", e)
+        }
+    }
+
     override fun getTrashedContacts(): List<ShadowContact> {
         pruneOldTrash()
         return try {
