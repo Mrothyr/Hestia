@@ -75,8 +75,8 @@ private const val COUNTRY_TINT_ALPHA = 0.10f
 
 fun countryForContact(contact: Contact, context: android.content.Context? = null): String? {
     return countryFromAddresses(contact.addressEntries)
-        ?: countryFromNumbers(contact.phoneNumbers)
         ?: context?.let { detectCountryIso(it) }
+        ?: countryFromNumbers(contact.phoneNumbers)
 }
 
 fun countryTintColor(countryIso: String?): Color? {
