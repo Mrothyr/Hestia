@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.pointer.pointerInput
@@ -303,12 +304,15 @@ private fun ContactListContent(
 
                     val primaryPhone = contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
 
-                    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+                    val surfaceColor = FormaDesign.colorScheme.surfaceContainerLow
+                    val countryBrush = if (!isSelected)
+                        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor)
+                    else null
 
                     val itemContainerColor = if (isSelected)
                         FormaDesign.colorScheme.secondaryContainer
-                    else if (countryTint != null)
-                        countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
+                    else if (countryBrush != null)
+                        Color.Transparent
                     else
                         Color.Unspecified
 
@@ -366,13 +370,21 @@ private fun ContactListContent(
                             FormaGroupedCardContainer(
                                 index = itemIndex,
                                 total = itemTotal,
-                                containerColor = if (itemContainerColor != Color.Unspecified) itemContainerColor
-                                    else FormaDesign.colorScheme.surfaceContainerLow
+                                containerColor = if (isSelected) FormaDesign.colorScheme.secondaryContainer
+                                    else if (countryBrush != null) Color.Transparent
+                                    else FormaDesign.colorScheme.surfaceContainerLow,
+                                modifier = if (countryBrush != null) Modifier.background(countryBrush) else Modifier
                             ) {
                                 listItem()
                             }
                         } else {
-                            listItem()
+                            if (countryBrush != null) {
+                                Box(modifier = Modifier.background(countryBrush)) {
+                                    listItem()
+                                }
+                            } else {
+                                listItem()
+                            }
 
                             val showDivider = if (showSectionHeaders) {
                                 index < contactsForChar.size - 1
@@ -442,13 +454,17 @@ fun ContactGridCard(
     val cardShape = RoundedCornerShape(formaCornerDp(24, roundness))
     val avatarShape = RoundedCornerShape(formaCornerDp(24, roundness))
 
-    val countryTint = net.meekorah.hestia.util.contactCountryTint(contact)
+    val surfaceColor = FormaDesign.colorScheme.surfaceContainerLow
+    val countryBrush = if (!isSelected)
+        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor)
+    else null
+
     val baseColor = if (isSelected)
         FormaDesign.colorScheme.secondaryContainer
-    else if (countryTint != null)
-        countryTint.compositeOver(FormaDesign.colorScheme.surfaceContainerLow)
+    else if (countryBrush != null)
+        Color.Transparent
     else
-        FormaDesign.colorScheme.surfaceContainerLow
+        surfaceColor
 
     Card(
         shape = cardShape,
@@ -457,6 +473,12 @@ fun ContactGridCard(
         ),
         modifier = modifier
             .fillMaxWidth()
+            .then(
+                if (countryBrush != null) Modifier
+                    .clip(cardShape)
+                    .background(countryBrush)
+                else Modifier
+            )
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
