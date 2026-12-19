@@ -316,12 +316,10 @@ fun ContactDetailsScreen(
         buildMap {
             for (raw in fc.phoneNumbers) {
                 val normalized = normalizeToE164(raw, context, country)
-                if (normalized != raw && normalized.startsWith("+")) {
-                    val rawDigits = raw.filter { it.isDigit() }
-                    val normDigits = normalized.filter { it.isDigit() }
-                    if (rawDigits != normDigits) {
-                        put(raw, normalized)
-                    }
+                val rawStripped = raw.filterNot { it == ' ' || it == '-' || it == '(' || it == ')' }
+                val normStripped = normalized.filterNot { it == ' ' || it == '-' || it == '(' || it == ')' }
+                if (normStripped != rawStripped && normalized.startsWith("+")) {
+                    put(raw, normalized)
                 }
             }
         }
