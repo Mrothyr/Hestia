@@ -1,7 +1,6 @@
 package net.meekorah.hestia.domain.profile
 
 import android.accounts.Account
-import android.accounts.AccountManager
 import android.content.ContentProviderOperation
 import android.content.ContentValues
 import android.content.Context
@@ -158,29 +157,8 @@ class OwnProfileManager(
     /** Accounts that receive a tagged copy of the profile. */
     fun getSyncTargetAccounts(): List<Account> = getWritableAccounts()
 
-    private fun getWritableAccounts(): List<Account> {
-        return try {
-            val accounts = AccountManager.get(context).accounts
-            accounts.filter { account ->
-                !ContactUtils.isSyncAdapterType(account.type) &&
-                    !isSIMAccount(account) &&
-                    !isReadOnlyAccount(account)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting writable accounts", e)
-            emptyList()
-        }
-    }
-
-    private fun isSIMAccount(account: Account): Boolean {
-        val type = account.type.lowercase()
-        return type.contains("sim") || type.contains("uicc")
-    }
-
-    private fun isReadOnlyAccount(account: Account): Boolean {
-        val type = account.type.lowercase()
-        return type.contains("ldap") || type.contains("directory")
-    }
+    private fun getWritableAccounts(): List<Account> =
+        ContactUtils.getWritableAccounts(context)
 
     /**
      * Find a contact tagged with own_profile in a specific account.

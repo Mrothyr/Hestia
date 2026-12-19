@@ -1,7 +1,6 @@
 package net.meekorah.hestia.domain.label
 
 import android.accounts.Account
-import android.accounts.AccountManager
 import android.content.ContentProviderOperation
 import android.content.ContentValues
 import android.content.Context
@@ -313,28 +312,8 @@ class LabelGroupSyncManager(
         return map
     }
 
-    private fun getWritableAccounts(): List<Account> {
-        return try {
-            AccountManager.get(context).accounts.filter { account ->
-                !ContactUtils.isSyncAdapterType(account.type) &&
-                    !isSIMAccount(account) &&
-                    !isReadOnlyAccount(account)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error getting writable accounts", e)
-            emptyList()
-        }
-    }
-
-    private fun isSIMAccount(account: Account): Boolean {
-        val type = account.type.lowercase()
-        return type.contains("sim") || type.contains("uicc")
-    }
-
-    private fun isReadOnlyAccount(account: Account): Boolean {
-        val type = account.type.lowercase()
-        return type.contains("ldap") || type.contains("directory")
-    }
+    private fun getWritableAccounts(): List<Account> =
+        ContactUtils.getWritableAccounts(context)
 
     private fun applyBatched(ops: ArrayList<ContentProviderOperation>) {
         if (ops.isEmpty()) return

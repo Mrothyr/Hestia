@@ -1,7 +1,9 @@
 package net.meekorah.hestia.util
 
 import android.accounts.Account
+import android.accounts.AccountManager
 import android.content.Context
+import android.util.Log
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Email
@@ -24,6 +26,29 @@ object ContactUtils {
         if (isShadowAccount(accountType)) return true
         val t = accountType.lowercase()
         return t.contains("whatsapp") || t.contains("telegram") || t.contains("viber") || t.contains("skype")
+    }
+
+    fun isSIMAccount(account: Account): Boolean {
+        val type = account.type.lowercase()
+        return type.contains("sim") || type.contains("uicc")
+    }
+
+    fun isReadOnlyAccount(account: Account): Boolean {
+        val type = account.type.lowercase()
+        return type.contains("ldap") || type.contains("directory")
+    }
+
+    fun getWritableAccounts(context: Context): List<Account> {
+        return try {
+            AccountManager.get(context).accounts.filter { account ->
+                !isSyncAdapterType(account.type) &&
+                    !isSIMAccount(account) &&
+                    !isReadOnlyAccount(account)
+            }
+        } catch (e: Exception) {
+            Log.e("ContactUtils", "Error getting writable accounts", e)
+            emptyList()
+        }
     }
 
     fun isLocalAccount(
