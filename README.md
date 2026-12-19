@@ -10,7 +10,7 @@ Extracted from [Kallisto](https://github.com/Mrothyr/Kallisto) as a standalone c
 - Create, edit, delete, and merge contacts
 - Full-text search with configurable matching modes (starts-with / exact)
 - Alphabetical scroll index with haptic feedback
-- Multiple view modes: list, photo list, grid
+- Multiple view modes: list and grid
 - Swipe actions (call, message, copy number, delete, share, block)
 - Contact notes and reminders
 - QR code generation and sharing

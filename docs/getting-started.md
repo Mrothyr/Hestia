@@ -29,7 +29,7 @@ The main view showing all your contacts in an alphabetical scrollable list.
 - **Alphabet sidebar** — touch and drag the right-side letter index to jump quickly.
 - **Swipe actions** — swipe left or right on a contact for quick actions (configurable in Settings → Swipe Actions).
 - **Multi-select** — long-press a contact to enter selection mode, then tap others to select.
-- **View modes** — switch between list, photo list, and grid view via the toolbar.
+- **View modes** — switch between list and grid view via the toolbar.
 
 ### Favorites Tab
 A grid of your most-used contacts with drag-to-reorder.
