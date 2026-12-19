@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -305,8 +306,9 @@ private fun ContactListContent(
                     val primaryPhone = contact.phoneNumbers.firstOrNull()?.let { formatPhoneNumber(it) }
 
                     val surfaceColor = FormaDesign.colorScheme.surfaceContainerLow
+                    val listContext = LocalContext.current
                     val countryBrush = if (!isSelected)
-                        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor)
+                        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor, listContext)
                     else null
 
                     val itemContainerColor = if (isSelected)
@@ -455,8 +457,9 @@ fun ContactGridCard(
     val avatarShape = RoundedCornerShape(formaCornerDp(24, roundness))
 
     val surfaceColor = FormaDesign.colorScheme.surfaceContainerLow
+    val gridContext = LocalContext.current
     val countryBrush = if (!isSelected)
-        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor)
+        net.meekorah.hestia.util.contactCountryBrush(contact, surfaceColor, gridContext)
     else null
 
     val baseColor = if (isSelected)
