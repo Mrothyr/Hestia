@@ -192,6 +192,10 @@ private fun fieldLabel(field: VCardField): String = when (field) {
     VCardField.EVENTS -> stringResource(R.string.qr_field_events)
     VCardField.NOTES -> stringResource(R.string.contact_edit_notes_header)
     VCardField.NICKNAME -> stringResource(R.string.contact_edit_nickname)
+    VCardField.RELATIONS -> stringResource(R.string.contact_edit_relations_header)
+    VCardField.GROUPS -> stringResource(R.string.contact_edit_groups_header)
+    VCardField.FAVORITE -> stringResource(R.string.action_add_to_favorites)
+    VCardField.COMPANION_DATA -> stringResource(R.string.qr_field_name)
 }
 
 private fun fieldIcon(field: VCardField): ImageVector = when (field) {
@@ -204,4 +208,8 @@ private fun fieldIcon(field: VCardField): ImageVector = when (field) {
     VCardField.EVENTS -> Icons.Default.Event
     VCardField.NOTES -> Icons.Default.Notes
     VCardField.NICKNAME -> Icons.Outlined.Badge
+    VCardField.RELATIONS -> Icons.Default.People
+    VCardField.GROUPS -> Icons.Default.Group
+    VCardField.FAVORITE -> Icons.Default.Star
+    VCardField.COMPANION_DATA -> Icons.Default.Storage
 }

@@ -27,7 +27,11 @@ enum class VCardField(val key: String) {
     WEBSITES("websites"),
     EVENTS("events"),
     NOTES("notes"),
-    NICKNAME("nickname")
+    NICKNAME("nickname"),
+    RELATIONS("relations"),
+    GROUPS("groups"),
+    FAVORITE("favorite"),
+    COMPANION_DATA("companion_data")
 }
 
 object QrCodeUtils {
@@ -69,7 +73,11 @@ object QrCodeUtils {
         }
     }
 
-    fun generateVCard(contact: Contact, fields: Set<VCardField>): String {
+    fun generateVCard(
+        contact: Contact,
+        fields: Set<VCardField>,
+        companionDataProvider: ((String) -> String?)? = null
+    ): String {
         return buildString {
             append("BEGIN:VCARD\n")
             append("VERSION:3.0\n")
@@ -95,7 +103,10 @@ object QrCodeUtils {
             }
 
             if (VCardField.PHONES in fields) {
-                for (phone in contact.phones) {
+                val phones = contact.phones.ifEmpty {
+                    contact.phoneNumbers.map { PhoneNumberEntry(it) }
+                }
+                for (phone in phones) {
                     if (phone.number.isBlank()) continue
                     val typeStr = phoneTypeToVCard(phone.type)
                     append("TEL;TYPE=$typeStr:${phone.number}\n")
@@ -103,7 +114,10 @@ object QrCodeUtils {
             }
 
             if (VCardField.EMAILS in fields) {
-                for (email in contact.emailEntries) {
+                val emails = contact.emailEntries.ifEmpty {
+                    contact.emails.map { EmailEntry(it) }
+                }
+                for (email in emails) {
                     if (email.address.isBlank()) continue
                     val typeStr = emailTypeToVCard(email.type)
                     append("EMAIL;TYPE=$typeStr:${email.address}\n")
@@ -111,7 +125,10 @@ object QrCodeUtils {
             }
 
             if (VCardField.ADDRESSES in fields) {
-                for (addr in contact.addressEntries) {
+                val addresses = contact.addressEntries.ifEmpty {
+                    contact.addresses.map { PostalAddressEntry(it) }
+                }
+                for (addr in addresses) {
                     val typeStr = addressTypeToVCard(addr.type)
                     val structured = buildString {
                         append(";") // PO Box
@@ -132,6 +149,7 @@ object QrCodeUtils {
 
             if (VCardField.ORGANIZATION in fields) {
                 for (org in contact.organizations) {
+                    if (org.company.isBlank()) continue
                     append("ORG:${org.company.escapeVCard()}")
                     if (!org.department.isNullOrBlank()) append(";${org.department.escapeVCard()}")
                     append("\n")
@@ -146,19 +164,44 @@ object QrCodeUtils {
                 }
             }
 
+            if (VCardField.RELATIONS in fields) {
+                for (relation in contact.relations) {
+                    if (relation.name.isBlank()) continue
+                    append("X-HESTIA-RELATION;TYPE=${relationTypeToVCard(relation.type)}:${relation.name.escapeVCard()}\n")
+                }
+            }
+
             if (VCardField.EVENTS in fields) {
                 for (event in contact.events) {
                     if (event.date.isBlank()) continue
-                    if (event.type == CommonDataKinds.Event.TYPE_BIRTHDAY) {
-                        append("BDAY:${event.date}\n")
-                    } else {
-                        append("X-EVENT;TYPE=${event.label ?: "OTHER"}:${event.date}\n")
+                    when (event.type) {
+                        CommonDataKinds.Event.TYPE_BIRTHDAY -> append("BDAY:${event.date}\n")
+                        CommonDataKinds.Event.TYPE_ANNIVERSARY -> append("ANNIVERSARY:${event.date}\n")
+                        else -> append("X-HESTIA-EVENT;TYPE=${event.type}:${event.date}\n")
                     }
+                }
+            }
+
+            if (VCardField.GROUPS in fields) {
+                for (group in contact.groups) {
+                    if (group.isBlank()) continue
+                    append("CATEGORIES:${group.escapeVCard()}\n")
                 }
             }
 
             if (VCardField.NOTES in fields && !contact.notes.isNullOrBlank()) {
                 append("NOTE:${contact.notes.escapeVCard()}\n")
+            }
+
+            if (VCardField.FAVORITE in fields && contact.isFavorite) {
+                append("X-HESTIA-FAVORITE:true\n")
+            }
+
+            if (VCardField.COMPANION_DATA in fields && companionDataProvider != null) {
+                companionDataProvider(contact.id)?.let { b64 ->
+                    append("X-HESTIA-COMPANION:true\n")
+                    append("X-HESTIA-COMPANION-DATA;ENCODING=b:$b64\n")
+                }
             }
 
             append("END:VCARD")
@@ -172,9 +215,12 @@ object QrCodeUtils {
         if (contact.addressEntries.isNotEmpty()) fields += VCardField.ADDRESSES
         if (contact.organizations.isNotEmpty()) fields += VCardField.ORGANIZATION
         if (contact.websites.isNotEmpty()) fields += VCardField.WEBSITES
+        if (contact.relations.isNotEmpty()) fields += VCardField.RELATIONS
         if (contact.events.isNotEmpty()) fields += VCardField.EVENTS
+        if (contact.groups.isNotEmpty()) fields += VCardField.GROUPS
         if (!contact.notes.isNullOrBlank()) fields += VCardField.NOTES
         if (!contact.nickname.isNullOrBlank()) fields += VCardField.NICKNAME
+        if (contact.isFavorite) fields += VCardField.FAVORITE
         return fields
     }
 
@@ -460,6 +506,24 @@ object QrCodeUtils {
         CommonDataKinds.StructuredPostal.TYPE_HOME -> "HOME"
         CommonDataKinds.StructuredPostal.TYPE_WORK -> "WORK"
         else -> "HOME"
+    }
+
+    private fun relationTypeToVCard(type: Int): String = when (type) {
+        CommonDataKinds.Relation.TYPE_ASSISTANT -> "ASSISTANT"
+        CommonDataKinds.Relation.TYPE_BROTHER -> "BROTHER"
+        CommonDataKinds.Relation.TYPE_CHILD -> "CHILD"
+        CommonDataKinds.Relation.TYPE_DOMESTIC_PARTNER -> "DOMESTIC-PARTNER"
+        CommonDataKinds.Relation.TYPE_FATHER -> "FATHER"
+        CommonDataKinds.Relation.TYPE_FRIEND -> "FRIEND"
+        CommonDataKinds.Relation.TYPE_MANAGER -> "MANAGER"
+        CommonDataKinds.Relation.TYPE_MOTHER -> "MOTHER"
+        CommonDataKinds.Relation.TYPE_PARENT -> "PARENT"
+        CommonDataKinds.Relation.TYPE_PARTNER -> "PARTNER"
+        CommonDataKinds.Relation.TYPE_REFERRED_BY -> "REFERRED-BY"
+        CommonDataKinds.Relation.TYPE_RELATIVE -> "RELATIVE"
+        CommonDataKinds.Relation.TYPE_SISTER -> "SISTER"
+        CommonDataKinds.Relation.TYPE_SPOUSE -> "SPOUSE"
+        else -> "OTHER"
     }
 
     private fun String.escapeVCard(): String =
