@@ -255,17 +255,7 @@ fun ContactEditScreen(
                 notes = existing.notes ?: ""
                 photoUri = existing.photoUri
 
-                phones.clear()
-                val existingPhones = existing.phones.ifEmpty {
-                    existing.phoneNumbers.map { PhoneNumberEntry(it) }
-                }
-                if (existingPhones.isNotEmpty()) {
-                    phones.addAll(existingPhones.map {
-                        EditablePhone(number = it.number, type = it.type, label = it.label)
-                    })
-                } else {
-                    phones.add(EditablePhone(number = ""))
-                }
+                populateEditorFields(existing, phones, emails, addresses, events, organizations, websites, communities, relations, webCommunities)
                 if (!initialPhone.isNullOrBlank()) {
                     val cleanInitial = initialPhone.replace(Regex("[^0-9+]"), "")
                     val alreadyPresent = phones.any {
@@ -278,82 +268,6 @@ fun ContactEditScreen(
                             phones.add(EditablePhone(number = initialPhone))
                         }
                     }
-                }
-
-                emails.clear()
-                val existingEmails = existing.emailEntries.ifEmpty {
-                    existing.emails.map { EmailEntry(it) }
-                }
-                if (existingEmails.isNotEmpty()) {
-                    emails.addAll(existingEmails.map {
-                        EditableEmail(address = it.address, type = it.type, label = it.label)
-                    })
-                } else {
-                    emails.add(EditableEmail(address = ""))
-                }
-
-                addresses.clear()
-                if (existing.addressEntries.isNotEmpty()) {
-                    addresses.addAll(existing.addressEntries.map {
-                        EditableAddress(
-                            street = it.street ?: "",
-                            city = it.city ?: "",
-                            postcode = it.postcode ?: "",
-                            country = it.country ?: "",
-                            type = it.type,
-                            label = it.label
-                        )
-                    })
-                } else if (existing.addresses.isNotEmpty()) {
-                    addresses.addAll(existing.addresses.map { EditableAddress(street = it) })
-                } else {
-                    addresses.add(EditableAddress())
-                }
-
-                events.clear()
-                if (existing.events.isNotEmpty()) {
-                    events.addAll(existing.events.map {
-                        EditableEvent(date = it.date, type = it.type, label = it.label)
-                    })
-                } else {
-                    events.add(EditableEvent(date = ""))
-                }
-
-                organizations.clear()
-                if (existing.organizations.isNotEmpty()) {
-                    organizations.addAll(existing.organizations.map {
-                        EditableOrganization(company = it.company, title = it.title ?: "", department = it.department ?: "")
-                    })
-                } else {
-                    organizations.add(EditableOrganization(company = ""))
-                }
-
-                websites.clear()
-                communities.clear()
-                if (existing.websites.isNotEmpty()) {
-                    existing.websites.forEach { ws ->
-                        val matchIdx = webCommunities.indexOfFirst {
-                            ws.url.startsWith(it.urlPrefix, ignoreCase = true)
-                        }
-                        if (matchIdx >= 0) {
-                            communities.add(EditableCommunity(
-                                communityIndex = matchIdx,
-                                screenName = WebCommunityUtils.extractScreenName(ws.url, webCommunities[matchIdx].urlPrefix)
-                            ))
-                        } else {
-                            websites.add(EditableWebsite(url = ws.url, type = ws.type, label = ws.label))
-                        }
-                    }
-                }
-                if (websites.isEmpty()) websites.add(EditableWebsite(url = ""))
-
-                relations.clear()
-                if (existing.relations.isNotEmpty()) {
-                    relations.addAll(existing.relations.map {
-                        EditableRelation(name = it.name, type = it.type, label = it.label)
-                    })
-                } else {
-                    relations.add(EditableRelation(name = ""))
                 }
                 loadedContactId = contactId
             }
@@ -377,65 +291,7 @@ fun ContactEditScreen(
         nickname = imported.nickname ?: ""
         notes = imported.notes ?: ""
 
-        phones.clear()
-        val importedPhones = imported.phones.ifEmpty { imported.phoneNumbers.map { PhoneNumberEntry(it) } }
-        if (importedPhones.isNotEmpty()) {
-            phones.addAll(importedPhones.map { EditablePhone(number = it.number, type = it.type, label = it.label) })
-        } else {
-            phones.add(EditablePhone(number = ""))
-        }
-
-        emails.clear()
-        val importedEmails = imported.emailEntries.ifEmpty { imported.emails.map { EmailEntry(it) } }
-        if (importedEmails.isNotEmpty()) {
-            emails.addAll(importedEmails.map { EditableEmail(address = it.address, type = it.type, label = it.label) })
-        } else {
-            emails.add(EditableEmail(address = ""))
-        }
-
-        addresses.clear()
-        if (imported.addressEntries.isNotEmpty()) {
-            addresses.addAll(imported.addressEntries.map {
-                EditableAddress(street = it.street ?: "", city = it.city ?: "", postcode = it.postcode ?: "", country = it.country ?: "", type = it.type, label = it.label)
-            })
-        } else {
-            addresses.add(EditableAddress())
-        }
-
-        events.clear()
-        if (imported.events.isNotEmpty()) {
-            events.addAll(imported.events.map { EditableEvent(date = it.date, type = it.type, label = it.label) })
-        } else {
-            events.add(EditableEvent(date = ""))
-        }
-
-        organizations.clear()
-        if (imported.organizations.isNotEmpty()) {
-            organizations.addAll(imported.organizations.map { EditableOrganization(company = it.company, title = it.title ?: "", department = it.department ?: "") })
-        } else {
-            organizations.add(EditableOrganization(company = ""))
-        }
-
-        websites.clear()
-        communities.clear()
-        if (imported.websites.isNotEmpty()) {
-            imported.websites.forEach { ws ->
-                val matchIdx = webCommunities.indexOfFirst { ws.url.startsWith(it.urlPrefix, ignoreCase = true) }
-                if (matchIdx >= 0) {
-                    communities.add(EditableCommunity(communityIndex = matchIdx, screenName = WebCommunityUtils.extractScreenName(ws.url, webCommunities[matchIdx].urlPrefix)))
-                } else {
-                    websites.add(EditableWebsite(url = ws.url, type = ws.type, label = ws.label))
-                }
-            }
-        }
-        if (websites.isEmpty()) websites.add(EditableWebsite(url = ""))
-
-        relations.clear()
-        if (imported.relations.isNotEmpty()) {
-            relations.addAll(imported.relations.map { EditableRelation(name = it.name, type = it.type, label = it.label) })
-        } else {
-            relations.add(EditableRelation(name = ""))
-        }
+        populateEditorFields(imported, phones, emails, addresses, events, organizations, websites, communities, relations, webCommunities)
     }
 
     LaunchedEffect(availableAccounts) {
@@ -1642,6 +1498,107 @@ fun ContactEditScreen(
                 Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+}
+
+private fun populateEditorFields(
+    contact: Contact,
+    phones: MutableList<EditablePhone>,
+    emails: MutableList<EditableEmail>,
+    addresses: MutableList<EditableAddress>,
+    events: MutableList<EditableEvent>,
+    organizations: MutableList<EditableOrganization>,
+    websites: MutableList<EditableWebsite>,
+    communities: MutableList<EditableCommunity>,
+    relations: MutableList<EditableRelation>,
+    webCommunities: List<net.meekorah.hestia.domain.model.WebCommunity>
+) {
+    phones.clear()
+    val sourcePhones = contact.phones.ifEmpty {
+        contact.phoneNumbers.map { PhoneNumberEntry(it) }
+    }
+    if (sourcePhones.isNotEmpty()) {
+        phones.addAll(sourcePhones.map {
+            EditablePhone(number = it.number, type = it.type, label = it.label)
+        })
+    } else {
+        phones.add(EditablePhone(number = ""))
+    }
+
+    emails.clear()
+    val sourceEmails = contact.emailEntries.ifEmpty {
+        contact.emails.map { EmailEntry(it) }
+    }
+    if (sourceEmails.isNotEmpty()) {
+        emails.addAll(sourceEmails.map {
+            EditableEmail(address = it.address, type = it.type, label = it.label)
+        })
+    } else {
+        emails.add(EditableEmail(address = ""))
+    }
+
+    addresses.clear()
+    if (contact.addressEntries.isNotEmpty()) {
+        addresses.addAll(contact.addressEntries.map {
+            EditableAddress(
+                street = it.street ?: "",
+                city = it.city ?: "",
+                postcode = it.postcode ?: "",
+                country = it.country ?: "",
+                type = it.type,
+                label = it.label
+            )
+        })
+    } else if (contact.addresses.isNotEmpty()) {
+        addresses.addAll(contact.addresses.map { EditableAddress(street = it) })
+    } else {
+        addresses.add(EditableAddress())
+    }
+
+    events.clear()
+    if (contact.events.isNotEmpty()) {
+        events.addAll(contact.events.map {
+            EditableEvent(date = it.date, type = it.type, label = it.label)
+        })
+    } else {
+        events.add(EditableEvent(date = ""))
+    }
+
+    organizations.clear()
+    if (contact.organizations.isNotEmpty()) {
+        organizations.addAll(contact.organizations.map {
+            EditableOrganization(company = it.company, title = it.title ?: "", department = it.department ?: "")
+        })
+    } else {
+        organizations.add(EditableOrganization(company = ""))
+    }
+
+    websites.clear()
+    communities.clear()
+    if (contact.websites.isNotEmpty()) {
+        contact.websites.forEach { ws ->
+            val matchIdx = webCommunities.indexOfFirst {
+                ws.url.startsWith(it.urlPrefix, ignoreCase = true)
+            }
+            if (matchIdx >= 0) {
+                communities.add(EditableCommunity(
+                    communityIndex = matchIdx,
+                    screenName = WebCommunityUtils.extractScreenName(ws.url, webCommunities[matchIdx].urlPrefix)
+                ))
+            } else {
+                websites.add(EditableWebsite(url = ws.url, type = ws.type, label = ws.label))
+            }
+        }
+    }
+    if (websites.isEmpty()) websites.add(EditableWebsite(url = ""))
+
+    relations.clear()
+    if (contact.relations.isNotEmpty()) {
+        relations.addAll(contact.relations.map {
+            EditableRelation(name = it.name, type = it.type, label = it.label)
+        })
+    } else {
+        relations.add(EditableRelation(name = ""))
     }
 }
 
