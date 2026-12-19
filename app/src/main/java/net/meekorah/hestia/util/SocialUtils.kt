@@ -265,6 +265,29 @@ object SocialUtils {
     @Volatile
     private var cachedSocialApps: List<SocialAppInfo>? = null
 
+    private data class SocialAppDef(
+        val id: String,
+        val fallbackName: String,
+        val packages: List<String>,
+        val assetIcon: String? = null,
+        val action: (Context, String) -> Unit
+    )
+
+    private val SOCIAL_APP_DEFS = listOf(
+        SocialAppDef("whatsapp", "WhatsApp", listOf("com.whatsapp", "com.whatsapp.w4b"),
+            "file:///android_asset/icons/whatsapp.png") { ctx, num -> openWhatsApp(ctx, num) },
+        SocialAppDef("telegram", "Telegram", listOf("org.telegram.messenger", "org.thunderdog.challegram", "org.telegram.plus"),
+            "file:///android_asset/icons/telegram.png") { ctx, num -> openTelegram(ctx, num) },
+        SocialAppDef("signal", "Signal", listOf("org.thoughtcrime.securesms"),
+            "file:///android_asset/icons/signal.png") { ctx, num -> openSignal(ctx, num) },
+        SocialAppDef("viber", "Viber", listOf("com.viber.voip")) { ctx, num -> openViber(ctx, num) },
+        SocialAppDef("skype", "Skype", listOf("com.skype.raider")) { ctx, num -> openSkype(ctx, num) },
+        SocialAppDef("wechat", "WeChat", listOf("com.tencent.mm")) { ctx, num -> openWeChat(ctx, num) },
+        SocialAppDef("line", "LINE", listOf("jp.naver.line.android")) { ctx, num -> openLine(ctx, num) },
+        SocialAppDef("meet", "Meet", listOf("com.google.android.apps.tachyon")) { ctx, num -> openMeet(ctx, num) },
+        SocialAppDef("truecaller", "Truecaller", listOf("com.truecaller")) { ctx, num -> openTruecaller(ctx, num) },
+    )
+
     fun getInstalledSocialApps(context: Context, forceRefresh: Boolean = false): List<SocialAppInfo> {
         if (!forceRefresh) {
             cachedSocialApps?.let { return it }
@@ -272,151 +295,19 @@ object SocialUtils {
         val pm = context.packageManager
         val list = mutableListOf<SocialAppInfo>()
 
-        val waPkg = when {
-            isPackageInstalled(context, "com.whatsapp") -> "com.whatsapp"
-            isPackageInstalled(context, "com.whatsapp.w4b") -> "com.whatsapp.w4b"
-            else -> null
-        }
-        if (waPkg != null) {
-            val appInfo = runCatching { pm.getApplicationInfo(waPkg, 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "WhatsApp"
+        for (def in SOCIAL_APP_DEFS) {
+            val installedPkg = def.packages.firstOrNull { isPackageInstalled(context, it) } ?: continue
+            val appInfo = runCatching { pm.getApplicationInfo(installedPkg, 0) }.getOrNull()
+            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: def.fallbackName
             val icon = appInfo?.let { pm.getApplicationIcon(it) }
             list.add(
                 SocialAppInfo(
-                    id = "whatsapp",
+                    id = def.id,
                     name = label,
-                    packageName = waPkg,
+                    packageName = installedPkg,
                     iconDrawable = icon,
-                    assetIcon = "file:///android_asset/icons/whatsapp.png",
-                    action = { ctx, num -> openWhatsApp(ctx, num) }
-                )
-            )
-        }
-
-        val tgPkg = when {
-            isPackageInstalled(context, "org.telegram.messenger") -> "org.telegram.messenger"
-            isPackageInstalled(context, "org.thunderdog.challegram") -> "org.thunderdog.challegram"
-            isPackageInstalled(context, "org.telegram.plus") -> "org.telegram.plus"
-            else -> null
-        }
-        if (tgPkg != null) {
-            val appInfo = runCatching { pm.getApplicationInfo(tgPkg, 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Telegram"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "telegram",
-                    name = label,
-                    packageName = tgPkg,
-                    iconDrawable = icon,
-                    assetIcon = "file:///android_asset/icons/telegram.png",
-                    action = { ctx, num -> openTelegram(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "org.thoughtcrime.securesms")) {
-            val appInfo = runCatching { pm.getApplicationInfo("org.thoughtcrime.securesms", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Signal"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "signal",
-                    name = label,
-                    packageName = "org.thoughtcrime.securesms",
-                    iconDrawable = icon,
-                    assetIcon = "file:///android_asset/icons/signal.png",
-                    action = { ctx, num -> openSignal(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "com.viber.voip")) {
-            val appInfo = runCatching { pm.getApplicationInfo("com.viber.voip", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Viber"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "viber",
-                    name = label,
-                    packageName = "com.viber.voip",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openViber(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "com.skype.raider")) {
-            val appInfo = runCatching { pm.getApplicationInfo("com.skype.raider", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Skype"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "skype",
-                    name = label,
-                    packageName = "com.skype.raider",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openSkype(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "com.tencent.mm")) {
-            val appInfo = runCatching { pm.getApplicationInfo("com.tencent.mm", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "WeChat"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "wechat",
-                    name = label,
-                    packageName = "com.tencent.mm",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openWeChat(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "jp.naver.line.android")) {
-            val appInfo = runCatching { pm.getApplicationInfo("jp.naver.line.android", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "LINE"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "line",
-                    name = label,
-                    packageName = "jp.naver.line.android",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openLine(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "com.google.android.apps.tachyon")) {
-            val appInfo = runCatching { pm.getApplicationInfo("com.google.android.apps.tachyon", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Meet"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "meet",
-                    name = label,
-                    packageName = "com.google.android.apps.tachyon",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openMeet(ctx, num) }
-                )
-            )
-        }
-
-        if (isPackageInstalled(context, "com.truecaller")) {
-            val appInfo = runCatching { pm.getApplicationInfo("com.truecaller", 0) }.getOrNull()
-            val label = appInfo?.let { pm.getApplicationLabel(it).toString() } ?: "Truecaller"
-            val icon = appInfo?.let { pm.getApplicationIcon(it) }
-            list.add(
-                SocialAppInfo(
-                    id = "truecaller",
-                    name = label,
-                    packageName = "com.truecaller",
-                    iconDrawable = icon,
-                    action = { ctx, num -> openTruecaller(ctx, num) }
+                    assetIcon = def.assetIcon,
+                    action = def.action
                 )
             )
         }
