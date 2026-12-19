@@ -175,7 +175,7 @@ private fun detectCountryFromProfile(context: Context): String? {
     }
 }
 
-internal fun detectCountryIso(context: Context?): String {
+private fun detectCountryIso(context: Context?): String {
     if (context != null) {
         detectCountryFromProfile(context)?.let { return it }
         runCatching {

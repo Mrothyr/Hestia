@@ -73,9 +73,8 @@ private val COUNTRY_FLAG_COLORS = mapOf(
 
 private const val COUNTRY_TINT_ALPHA = 0.10f
 
-fun countryForContact(contact: Contact, context: android.content.Context? = null): String? {
+fun countryForContact(contact: Contact): String? {
     return countryFromAddresses(contact.addressEntries)
-        ?: context?.let { detectCountryIso(it) }
         ?: countryFromNumbers(contact.phoneNumbers)
 }
 
@@ -96,6 +95,6 @@ fun countryFlagBrush(countryIso: String?, surfaceColor: Color): Brush? {
     return Brush.horizontalGradient(tinted)
 }
 
-fun contactCountryBrush(contact: Contact, surfaceColor: Color, context: android.content.Context? = null): Brush? {
-    return countryFlagBrush(countryForContact(contact, context), surfaceColor)
+fun contactCountryBrush(contact: Contact, surfaceColor: Color): Brush? {
+    return countryFlagBrush(countryForContact(contact), surfaceColor)
 }
